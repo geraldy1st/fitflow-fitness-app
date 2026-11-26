@@ -26,8 +26,9 @@ export function useWorkoutTimer(initialSeconds = 60) {
     return () => window.clearInterval(intervalId);
   }, [running]);
 
-  const start = () => {
-    if (remaining <= 0) setRemaining(initialSeconds);
+  const start = (seconds = null) => {
+    if (Number.isFinite(seconds)) setRemaining(Math.max(0, seconds));
+    else if (remaining <= 0) setRemaining(initialSeconds);
     setRunning(true);
   };
   const pause = () => setRunning(false);

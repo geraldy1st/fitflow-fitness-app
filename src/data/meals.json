@@ -1,0 +1,46 @@
+[
+  {
+    "id": "breakfast-1",
+    "type": "Petit-déjeuner",
+    "name": "Bol skyr, avoine & fruits",
+    "ingredients": ["Skyr ou yaourt riche en protéines", "Flocons d'avoine", "Fruits rouges ou banane", "Quelques noix"],
+    "kcal": 480,
+    "protein": 32,
+    "carbs": 58,
+    "fat": 13,
+    "tags": ["végétarien"]
+  },
+  {
+    "id": "lunch-1",
+    "type": "Déjeuner",
+    "name": "Poulet, riz & légumes",
+    "ingredients": ["Poulet ou tofu", "Riz", "Brocoli et carottes", "Huile d'olive, citron, herbes"],
+    "kcal": 620,
+    "protein": 42,
+    "carbs": 72,
+    "fat": 16,
+    "tags": ["sans gluten"]
+  },
+  {
+    "id": "dinner-1",
+    "type": "Dîner",
+    "name": "Saumon, pommes de terre & salade",
+    "ingredients": ["Saumon ou pois chiches", "Pommes de terre", "Salade verte", "Yaourt citronné"],
+    "kcal": 650,
+    "protein": 36,
+    "carbs": 60,
+    "fat": 25,
+    "tags": ["sans gluten"]
+  },
+  {
+    "id": "snack-1",
+    "type": "Collation",
+    "name": "Toast beurre de cacahuète & fruit",
+    "ingredients": ["Pain complet", "Beurre de cacahuète", "Pomme ou poire"],
+    "kcal": 290,
+    "protein": 10,
+    "carbs": 38,
+    "fat": 12,
+    "tags": ["végétarien"]
+  }
+]

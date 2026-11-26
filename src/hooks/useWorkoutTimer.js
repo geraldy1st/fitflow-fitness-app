@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 export function useWorkoutTimer(initialSeconds = 60) {
   const [remaining, setRemaining] = useState(initialSeconds);
   const [running, setRunning] = useState(false);
+  const [runVersion, setRunVersion] = useState(0);
   const endAt = useRef(null);
 
   useEffect(() => {
@@ -24,11 +25,12 @@ export function useWorkoutTimer(initialSeconds = 60) {
     }, 250);
 
     return () => window.clearInterval(intervalId);
-  }, [running]);
+  }, [running, runVersion]);
 
   const start = (seconds = null) => {
     if (Number.isFinite(seconds)) setRemaining(Math.max(0, seconds));
     else if (remaining <= 0) setRemaining(initialSeconds);
+    setRunVersion((version) => version + 1);
     setRunning(true);
   };
   const pause = () => setRunning(false);

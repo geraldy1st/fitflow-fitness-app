@@ -18,6 +18,10 @@ Prototype responsive React + Vite app. It uses browser LocalStorage and a sample
 - Sample meal cards and responsive mobile bottom navigation.
 - Profile/session data saved in LocalStorage.
 
+## Deployment
+
+The production site is published with GitHub Actions from the Vite `dist` directory. GitHub Pages source should be set to **GitHub Actions** in repository Settings → Pages.
+
 ## Planned improvements
 
 - Replace demonstration placeholders with licensed exercise media.

@@ -106,8 +106,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .instructions-inline p{margin:3px 0}
 .meal-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .meal-card{display:flex;gap:12px;background:#171c17;border:1px solid #293029;border-radius:15px;padding:14px}
-.meal-illustration{width:58px;height:58px;display:grid;place-items:center;font-size:30px;background:#242e21;border-radius:12px;flex-shrink:0}
-.meal-info{min-width:0}
+.meal-heading{margin-top:30px;align-items:center}
+.meal-heading .subheading{margin:0}
+.meal-heading button{display:flex;align-items:center;gap:7px}
+.meal-info{min-width:0;flex:1}
 .meal-info small{color:#b8f35a;font-size:9px;letter-spacing:1px}
 .meal-info h3{font-size:14px;margin:5px 0}
 .meal-macros{display:flex;flex-wrap:wrap;gap:8px;color:#bac4b8;font-size:10px}

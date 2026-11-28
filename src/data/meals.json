@@ -42,5 +42,93 @@
     "carbs": 38,
     "fat": 12,
     "tags": ["végétarien"]
+  },
+  {
+    "id": "breakfast-2",
+    "type": "Petit-déjeuner",
+    "name": "Tartines œufs & avocat",
+    "ingredients": ["Pain complet", "Œufs", "Avocat", "Tomates cerises"],
+    "kcal": 430,
+    "protein": 23,
+    "carbs": 39,
+    "fat": 20,
+    "tags": ["végétarien"]
+  },
+  {
+    "id": "lunch-2",
+    "type": "Déjeuner",
+    "name": "Bowl quinoa, feta & pois chiches",
+    "ingredients": ["Quinoa", "Pois chiches", "Feta", "Concombre et tomate"],
+    "kcal": 590,
+    "protein": 25,
+    "carbs": 76,
+    "fat": 19,
+    "tags": ["végétarien"]
+  },
+  {
+    "id": "dinner-2",
+    "type": "Dîner",
+    "name": "Omelette aux épinards & pommes de terre",
+    "ingredients": ["Œufs", "Épinards", "Pommes de terre", "Fromage frais"],
+    "kcal": 520,
+    "protein": 29,
+    "carbs": 48,
+    "fat": 22,
+    "tags": ["végétarien", "sans gluten"]
+  },
+  {
+    "id": "snack-2",
+    "type": "Collation",
+    "name": "Fromage blanc, miel & amandes",
+    "ingredients": ["Fromage blanc", "Miel", "Amandes", "Cannelle"],
+    "kcal": 260,
+    "protein": 19,
+    "carbs": 23,
+    "fat": 10,
+    "tags": ["végétarien"]
+  },
+  {
+    "id": "breakfast-3",
+    "type": "Petit-déjeuner",
+    "name": "Porridge pomme & cannelle",
+    "ingredients": ["Flocons d'avoine", "Lait", "Pomme", "Graines de chia"],
+    "kcal": 410,
+    "protein": 16,
+    "carbs": 65,
+    "fat": 11,
+    "tags": ["végétarien"]
+  },
+  {
+    "id": "lunch-3",
+    "type": "Déjeuner",
+    "name": "Wrap de dinde & crudités",
+    "ingredients": ["Galette complète", "Dinde", "Laitue", "Carottes et yaourt"],
+    "kcal": 540,
+    "protein": 38,
+    "carbs": 61,
+    "fat": 15,
+    "tags": []
+  },
+  {
+    "id": "dinner-3",
+    "type": "Dîner",
+    "name": "Tofu sauté, nouilles & légumes",
+    "ingredients": ["Tofu", "Nouilles", "Poivron et courgette", "Sauce soja"],
+    "kcal": 610,
+    "protein": 28,
+    "carbs": 78,
+    "fat": 18,
+    "tags": ["végétarien"]
+  },
+  {
+    "id": "snack-3",
+    "type": "Collation",
+    "name": "Houmous & bâtonnets de légumes",
+    "ingredients": ["Houmous", "Carotte", "Concombre", "Pain pita"],
+    "kcal": 300,
+    "protein": 11,
+    "carbs": 39,
+    "fat": 12,
+    "tags": ["végétarien"]
   }
 ]

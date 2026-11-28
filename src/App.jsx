@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-  Activity, Apple, ArrowUpRight, BarChart3, Dumbbell, Flame,
+  Activity, Apple, ArrowUpRight, BarChart3, Dumbbell, Flame, RefreshCw,
   Home, Settings, User
 } from 'lucide-react';
 import exercises from './data/exercises.json';
@@ -23,6 +23,7 @@ export default function App() {
   const [profile, setProfile] = useLocalStorage('fitflow-profile', null);
   const [page, setPage] = useState('home');
   const [workout, setWorkout] = useState(null);
+  const [mealOffset, setMealOffset] = useState(0);
   const [completed, setCompleted] = useLocalStorage('fitflow-completed', 0);
   const targets = useMemo(
     () => profile ? calculateNutritionTargets(profile) : null,
@@ -217,11 +218,15 @@ export default function App() {
                 <MacroBar label="Lipides" amount={targets.fat} unit="g" color="orange" />
               </div>
             </div>
-            <h2 className="subheading">Idées de repas</h2>
-            <div className="meal-list">
-              {meals.map((meal) => (
+            <div className="section-heading meal-heading">
+              <h2 className="subheading">Idées de repas</h2>
+              <button onClick={() => setMealOffset((offset) => (offset + 4) % meals.length)}>
+                <RefreshCw size={15} /> Autres idées
+              </button>
+            </div>
+            <div className="meal-list" aria-live="polite">
+              {Array.from({ length: 4 }, (_, index) => meals[(mealOffset + index) % meals.length]).map((meal) => (
                 <article className="meal-card" key={meal.id}>
-                  <div className="meal-illustration">🥗</div>
                   <div className="meal-info">
                     <small>{meal.type.toUpperCase()}</small><h3>{meal.name}</h3>
                     <div className="meal-macros"><span>{meal.kcal} kcal</span><span>{meal.protein}g prot.</span><span>{meal.carbs}g gluc.</span></div>

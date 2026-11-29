@@ -1,15 +1,23 @@
 import { useMemo, useState } from 'react';
 import {
   Activity, Apple, ArrowUpRight, BarChart3, Dumbbell, Flame, RefreshCw,
-  Home, Settings, User
+  Home, Settings, User, Camera, Trash2
 } from 'lucide-react';
 import exercises from './data/exercises.json';
 import meals from './data/meals.json';
 import ProfileSetup from './components/ProfileSetup.jsx';
 import WorkoutPlayer from './components/WorkoutPlayer.jsx';
+import MealScanner from './components/MealScanner.jsx';
 import { useLocalStorage } from './hooks/useLocalStorage.js';
 import { calculateNutritionTargets } from './utils/calculations.js';
 import { generateWorkout } from './services/workoutService.js';
+
+function getLocalDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
 
 const navItems = [
   { id: 'home', label: 'Accueil', icon: Home },
@@ -25,10 +33,25 @@ export default function App() {
   const [workout, setWorkout] = useState(null);
   const [mealOffset, setMealOffset] = useState(0);
   const [completed, setCompleted] = useLocalStorage('fitflow-completed', 0);
+  const [mealLog, setMealLog] = useLocalStorage('fitflow-meal-log', []);
+  const [showMealScanner, setShowMealScanner] = useState(false);
+  const todayKey = getLocalDateKey();
+  const todaysMeals = mealLog.filter((meal) => meal.dateKey === todayKey);
+  const consumed = todaysMeals.reduce((total, meal) => ({
+    calories: total.calories + (Number(meal.totals?.calories) || 0),
+    protein: total.protein + (Number(meal.totals?.protein) || 0),
+    carbs: total.carbs + (Number(meal.totals?.carbs) || 0),
+    fat: total.fat + (Number(meal.totals?.fat) || 0)
+  }), { calories: 0, protein: 0, carbs: 0, fat: 0 });
   const targets = useMemo(
     () => profile ? calculateNutritionTargets(profile) : null,
     [profile]
   );
+
+  const confirmScannedMeal = (meal) => {
+    setMealLog((current) => [...current, { ...meal, dateKey: getLocalDateKey() }]);
+    setShowMealScanner(false);
+  };
 
   const generate = (mode) => {
     const routine = generateWorkout(profile, mode);
@@ -210,14 +233,64 @@ export default function App() {
         {page === 'nutrition' && (
           <div className="page-content">
             <PageTitle eyebrow="ALIMENTATION" title="Équilibre au quotidien" text="Idées de repas et repères nutritionnels estimatifs à adapter à tes besoins." />
-            <div className="macro-card nutrition-full">
-              <div className="macro-top"><div><small>CALORIES ESTIMÉES</small><h3>{targets.kcal.toLocaleString('fr-FR')} <small>kcal / jour</small></h3></div></div>
-              <div className="macro-bars">
-                <MacroBar label="Protéines" amount={targets.protein} unit="g" color="lime" />
-                <MacroBar label="Glucides" amount={targets.carbs} unit="g" color="blue" />
-                <MacroBar label="Lipides" amount={targets.fat} unit="g" color="orange" />
+            <section className="meal-scanner-banner">
+              <div className="meal-scanner-copy">
+                <span className="scanner-banner-chip"><SparklesInline /> ANALYSE PAR IA</span>
+                <h2>Ton repas, en un cliché.</h2>
+                <p>Photographie ton assiette pour obtenir une estimation des calories et des macros. Vérifie les portions avant de l’ajouter à ton journal.</p>
+                <button className="primary-btn" onClick={() => setShowMealScanner(true)}>
+                  <Camera size={17} /> Scanner mon repas
+                </button>
               </div>
+              <div className="meal-scanner-art"><ScanLineInline /></div>
+            </section>
+
+            <div className="macro-card nutrition-full">
+              <div className="macro-top">
+                <div><small>OBJECTIF CALORIQUE / JOUR</small><h3>{targets.kcal.toLocaleString('fr-FR')} <small>kcal</small></h3></div>
+                <div className="consumed-calories"><strong>{Math.round(consumed.calories).toLocaleString('fr-FR')}</strong><small>consommées</small></div>
+              </div>
+              <div className="daily-progress-track"><div style={{ width: `${Math.min(100, targets.kcal > 0 ? consumed.calories / targets.kcal * 100 : 0)}%` }} /></div>
+              <div className="macro-bars">
+                <DailyMacro label="Protéines" amount={consumed.protein} target={targets.protein} color="lime" />
+                <DailyMacro label="Glucides" amount={consumed.carbs} target={targets.carbs} color="blue" />
+                <DailyMacro label="Lipides" amount={consumed.fat} target={targets.fat} color="orange" />
+              </div>
+              <p className="daily-progress-note">Les objectifs sont des repères estimatifs. Les valeurs consommées proviennent de tes repas confirmés.</p>
             </div>
+
+            <div className="section-heading meal-heading">
+              <h2 className="subheading">Repas consommés aujourd’hui</h2>
+              <span className="meal-count">{todaysMeals.length} repas</span>
+            </div>
+            {todaysMeals.length === 0 ? (
+              <div className="empty-meal-log">
+                <div className="empty-meal-icon"><Apple size={21} /></div>
+                <strong>Ton journal est encore vide</strong>
+                <p>Scanne ton premier plat ou ajoute un repas pour suivre tes apports de la journée.</p>
+                <button onClick={() => setShowMealScanner(true)}><Camera size={15} /> Scanner un repas</button>
+              </div>
+            ) : (
+              <div className="consumed-meal-list">
+                {todaysMeals.map((meal) => (
+                  <article className="consumed-meal-card" key={meal.id}>
+                    <div className="consumed-meal-top">
+                      <div><small>{meal.type} · {new Date(meal.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</small><h3>{meal.name}</h3></div>
+                      <button className="remove-logged-meal" onClick={() => setMealLog((current) => current.filter((entry) => entry.id !== meal.id))} aria-label={`Supprimer ${meal.name}`}><Trash2 size={16} /></button>
+                    </div>
+                    <p className="consumed-food-names">{meal.items.map((item) => `${item.name} · ${item.quantityGrams} g`).join('  •  ')}</p>
+                    <div className="consumed-meal-macros">
+                      <strong>{meal.totals.calories} kcal</strong>
+                      <span>{meal.totals.protein} g prot.</span>
+                      <span>{meal.totals.carbs} g gluc.</span>
+                      <span>{meal.totals.fat} g lip.</span>
+                    </div>
+                    <small className="estimate-log-note">Estimation nutritionnelle approximative</small>
+                  </article>
+                ))}
+              </div>
+            )}
+
             <div className="section-heading meal-heading">
               <h2 className="subheading">Idées de repas</h2>
               <button onClick={() => setMealOffset((offset) => (offset + 4) % meals.length)}>
@@ -249,6 +322,8 @@ export default function App() {
         <footer className="app-footer">FITFLOW <span>•</span> MOVE WITH PURPOSE</footer>
       </main>
 
+      {showMealScanner && <MealScanner onClose={() => setShowMealScanner(false)} onConfirm={confirmScannedMeal} />}
+
       <nav className="bottom-nav">
         {navItems.map((item) => (
           <button key={item.id} className={page === item.id ? 'active' : ''} onClick={() => setPage(item.id)}>
@@ -256,6 +331,19 @@ export default function App() {
           </button>
         ))}
       </nav>
+    </div>
+  );
+}
+
+function SparklesInline() { return <span aria-hidden="true">✦</span>; }
+function ScanLineInline() { return <span aria-hidden="true">◎</span>; }
+
+function DailyMacro({ label, amount, target, color }) {
+  const percentage = target > 0 ? Math.min(100, (amount / target) * 100) : 0;
+  return (
+    <div className="macro-row">
+      <div className="macro-label"><span>{label}</span><strong>{Math.round(amount)} / {target} g</strong></div>
+      <div className="bar-track"><div className={'bar-fill ' + color} style={{ width: percentage + '%' }} /></div>
     </div>
   );
 }

@@ -197,3 +197,37 @@ button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:1050px){.sidebar{width:205px}.main-area{margin-left:205px;padding:0 25px 50px}.hero-copy h2{font-size:35px}.hero-art{width:42%}.art-person{font-size:110px}}
 @media(max-width:760px){.sidebar{display:none}.main-area{margin-left:0;padding:0 16px 100px}.topbar{height:64px;justify-content:space-between}.mobile-brand{display:flex;font-size:21px}.mobile-brand .brand-mark{width:29px;height:29px;border-radius:9px}.mobile-brand .brand-mark svg{width:17px}.today-label{font-size:9px}.page-content{padding-top:25px}.welcome h1{font-size:26px}.welcome-icon{font-size:28px}.hero-workout{padding:22px 20px;min-height:265px}.hero-copy{max-width:72%}.hero-copy h2{font-size:34px}.hero-copy p{max-width:215px;font-size:12px}.hero-art{width:42%;opacity:.75}.art-ring{width:185px;height:185px}.art-person{font-size:80px}.art-stats{right:10px;bottom:13px;padding:8px 10px}.stats-grid{gap:8px}.stat-card{padding:12px 9px;min-height:94px;grid-template-columns:28px 1fr;column-gap:7px}.stat-icon{width:27px;height:27px}.stat-icon svg{width:15px}.stat-card strong{font-size:16px}.stat-card small{font-size:8px;letter-spacing:.2px}.section-block{margin-top:26px}.section-heading h2{font-size:18px}.mode-grid{gap:9px}.mode-card{padding:12px;gap:9px;min-height:88px}.mode-icon{width:36px;height:36px;font-size:20px}.mode-card strong{font-size:12px}.mode-card p{font-size:10px;line-height:1.4}.mode-card>svg{width:16px}.macro-card{padding:17px}.meal-list{grid-template-columns:1fr}.page-title h1{font-size:28px}.page-title p:not(.eyebrow){font-size:13px}.setup-card{padding:24px 18px}.setup-card h1{font-size:29px}.player-shell{padding:0 16px 22px}.exercise-visual{height:190px}.exercise-emoji{font-size:85px}.player-body h1{font-size:25px}.timer-display{font-size:48px}.player-footer button{font-size:12px;padding:12px 8px}.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:70px;background:#171c17;border-top:1px solid #2a322a;display:flex;justify-content:space-around;align-items:center;z-index:10;padding-bottom:env(safe-area-inset-bottom)}.bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;color:#7f8a80;min-width:52px;padding:5px}.bottom-nav button.active{color:#b8f35a}.bottom-nav span{font-size:9px}.app-footer{margin-top:25px}.catalog-card{gap:11px}.catalog-details h3{font-size:16px}.catalog-emoji.large{width:48px;height:48px;font-size:24px}.instructions-inline{font-size:11px}.fineprint{text-align:left}}
 @media(max-width:410px){.hero-art{opacity:.38;width:47%}.hero-copy{max-width:100%}.hero-copy p{max-width:240px}.stats-grid{grid-template-columns:1fr 1fr}.stat-card:last-child{grid-column:1/-1}.mode-grid{grid-template-columns:1fr}.timer-actions{gap:6px}.timer-actions button{padding:8px}.goal-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.set-row{gap:6px;padding:8px}}
+
+
+/* Nutrition scanner and daily food journal */
+.meal-scanner-banner{position:relative;overflow:hidden;display:flex;align-items:center;min-height:215px;padding:25px 28px;border:1px solid #465a35;border-radius:19px;background:linear-gradient(112deg,#283b20,#1b281a 68%,#172218);margin-bottom:16px}
+.meal-scanner-copy{position:relative;z-index:1;max-width:75%}
+.scanner-banner-chip{display:inline-flex;align-items:center;gap:6px;font-size:9px;letter-spacing:1.3px;color:#d0f59c;background:#ffffff0c;border:1px solid #667b4b;border-radius:99px;padding:6px 9px}
+.meal-scanner-copy h2{font:700 27px 'Space Grotesk';letter-spacing:-.8px;margin:14px 0 7px}
+.meal-scanner-copy p{font-size:11px;color:#a9b89f;line-height:1.55;max-width:420px;margin:0 0 14px}
+.meal-scanner-copy .primary-btn{font-size:12px;padding:11px 14px}
+.meal-scanner-art{position:absolute;right:8%;top:50%;transform:translateY(-50%);width:130px;height:130px;border:1px solid #829b5c;border-radius:29px;rotate:12deg;display:grid;place-items:center;color:#c4f47b;font-size:75px;opacity:.42;box-shadow:0 0 0 15px #ffffff05,0 0 0 32px #ffffff03}
+.consumed-calories{display:grid;justify-items:end;gap:3px}
+.consumed-calories strong{font:700 22px 'Space Grotesk';color:#c8f77c}
+.consumed-calories small{font-size:9px;color:#889687}
+.daily-progress-track{height:8px;background:#303a30;border-radius:99px;overflow:hidden;margin-top:9px}
+.daily-progress-track>div{height:100%;border-radius:99px;background:#b8f35a;transition:width .25s}
+.daily-progress-note{font-size:10px;color:#7e8b7c;margin:13px 0 0;line-height:1.5}
+.meal-count{font-size:10px;color:#879486}
+.empty-meal-log{border:1px dashed #3d4b39;background:#171e17;border-radius:15px;padding:22px 18px;display:flex;align-items:center;flex-direction:column;text-align:center;gap:8px}
+.empty-meal-icon{width:45px;height:45px;display:grid;place-items:center;border-radius:13px;background:#283623;color:#b8f35a}
+.empty-meal-log>strong{font:600 14px 'Space Grotesk'}
+.empty-meal-log>p{font-size:11px;line-height:1.5;color:#8d998b;max-width:360px;margin:0}
+.empty-meal-log>button{display:flex;align-items:center;gap:6px;border:0;background:transparent;color:#b8f35a;font-size:11px;padding:6px}
+.consumed-meal-list{display:grid;gap:10px}
+.consumed-meal-card{border:1px solid #303a2f;background:#171d17;border-radius:14px;padding:14px 15px}
+.consumed-meal-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.consumed-meal-top small{font-size:9px;color:#b8f35a;letter-spacing:.5px}
+.consumed-meal-top h3{font:600 15px 'Space Grotesk';margin:5px 0 0}
+.remove-logged-meal{width:32px;height:32px;display:grid;place-items:center;border:1px solid #45332e;border-radius:9px;background:#2a211e;color:#d09b8d;flex-shrink:0}
+.consumed-food-names{font-size:10px;line-height:1.5;color:#879486;margin:9px 0}
+.consumed-meal-macros{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:10px;color:#aeb9aa}
+.consumed-meal-macros strong{color:#d0f597;font-size:12px}
+.estimate-log-note{display:block;color:#707d70;font-size:9px;margin-top:9px}
+@media(max-width:760px){.meal-scanner-banner{min-height:205px;padding:20px}.meal-scanner-copy{max-width:85%}.meal-scanner-copy h2{font-size:24px}.meal-scanner-art{right:-6px;width:105px;height:105px;font-size:60px;opacity:.28}.consumed-meal-macros{gap:8px}.consumed-calories strong{font-size:18px}}
+@media(max-width:410px){.meal-scanner-copy{max-width:100%}.meal-scanner-art{right:-42px;opacity:.17}.meal-scanner-copy p{max-width:240px}.meal-scanner-copy h2{font-size:22px}}

@@ -20,4 +20,6 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Build production bundle
+        env:
+          VITE_MEAL_ANALYSIS_URL: ${{ vars.VITE_MEAL_ANALYSIS_URL }}
         run: npm run build

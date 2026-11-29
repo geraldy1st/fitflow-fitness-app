@@ -31,6 +31,8 @@ jobs:
         run: npm ci
 
       - name: Build Vite app
+        env:
+          VITE_MEAL_ANALYSIS_URL: ${{ vars.VITE_MEAL_ANALYSIS_URL }}
         run: npm run build
 
       - name: Upload Pages artifact

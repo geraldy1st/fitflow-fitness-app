@@ -1,35 +1,57 @@
 # FitFlow — fitness & nutrition MVP
 
-Prototype responsive React + Vite app. It uses browser LocalStorage and a sample JSON exercise/meal catalog. Nutrition numbers are illustrative estimates and not medical advice.
+Prototype responsive React + Vite app. Profile, workout progress and confirmed meal journal entries are stored in the browser with LocalStorage.
 
 ## Start locally
 
 1. Install Node.js 20+.
-2. Run `npm install`.
-3. Run `npm run dev` and open the URL Vite displays.
-4. Production build: `npm run build`.
+2. Run \`npm install\`.
+3. Copy \`.env.example\` to \`.env.local\` and set \`VITE_MEAL_ANALYSIS_URL\` if the Supabase Edge Function is deployed.
+4. Run \`npm run dev\` and open the URL Vite displays.
+5. Production build: \`npm run build\`.
 
 ## Features
 
 - Profile setup: age, sex (for BMR formula), weight, height, goal, activity and equipment.
 - Approximate BMR/maintenance calories and macro estimates.
 - Exercise catalog and random home/equipment workout generation.
-- Session reader, set completion, per-set reps/load logging, rest timer (+/- 15 sec, pause, skip).
-- Sample meal cards and responsive mobile bottom navigation.
-- Profile/session data saved in LocalStorage.
+- Session player, set completion, per-set reps/load logging and rest timer.
+- Meal ideas and a photo meal scanner with editable food names and serving sizes.
+- Nutrition estimates with calories, protein, carbohydrates and fat.
+- Daily meal journal: only confirmed meals are added; totals update from confirmed entries.
+- Profile, workout count and meal log saved in browser LocalStorage.
+
+## Meal photo analysis setup (Supabase + OpenAI)
+
+The scanner UI and the server-side Edge Function are in the repository. The AI endpoint is deliberately disabled until you configure your own Supabase project and OpenAI API key.
+
+1. Create a Supabase project and copy its **project reference**.
+2. Install the Supabase CLI, log in and link the repository:
+   - \`supabase login\`
+   - \`supabase link --project-ref YOUR_PROJECT_REF\`
+3. Apply the global rate-limit table and RPC:
+   - \`supabase db push\`
+   - The migration is \`supabase/migrations/202611290001_meal_scan_rate_limit.sql\`.
+4. Add the OpenAI key as a Supabase secret (never in GitHub, React or a \`VITE_*\` variable):
+   - \`supabase secrets set OPENAI_API_KEY=YOUR_OPENAI_API_KEY\`
+   - Optional: \`supabase secrets set OPENAI_MEAL_MODEL=gpt-4.1-mini\`
+   - Optional: \`supabase secrets set FITFLOW_ALLOWED_ORIGINS=https://geraldy1st.github.io,http://localhost:5173\`
+5. Deploy the function:
+   - \`supabase functions deploy meal-scan\`
+   - The function configuration sets \`verify_jwt = false\` because this prototype does not yet have user accounts. It checks the browser origin and applies a global database-backed quota of 8 scans per IP hash per 10 minutes. Before wider public use, add user authentication or a CAPTCHA and review abuse protection and spending limits.
+6. In GitHub, open **Settings → Secrets and variables → Actions → Variables**, then create:
+   - Name: \`VITE_MEAL_ANALYSIS_URL\`
+   - Value: \`https://YOUR_PROJECT_REF.supabase.co/functions/v1/meal-scan\`
+7. Push a commit or rerun **Deploy to GitHub Pages**. The workflow injects this public endpoint URL into the Vite build.
+
+For local development, set the same URL in \`.env.local\`. That file is ignored by Git.
+
+The OpenAI key stays in Supabase Edge Function secrets. The image is resized in the browser, sent to the function for one analysis request, and not added to FitFlow's LocalStorage. The app saves the confirmed food items and estimated macros, not the photo. The endpoint requests \`store: false\` from the Responses API.
 
 ## Deployment
 
-The production site is published with GitHub Actions from the Vite `dist` directory. GitHub Pages source should be set to **GitHub Actions** in repository Settings → Pages.
-
-## Planned improvements
-
-- Replace demonstration placeholders with licensed exercise media.
-- Improve workout generation and exercise substitutions.
-- Add meal preferences, dietary/allergy filters and meal regeneration.
-- Backend/auth/database with Supabase.
-- AI recommendations through a server-side API route; never expose API keys in browser code.
+The production site is published with GitHub Actions from the Vite \`dist\` directory. GitHub Pages source should be set to **GitHub Actions** in repository Settings → Pages.
 
 ## Safety note
 
-Calorie and macro figures are generalized estimates, not medical advice or strict prescriptions. Seek professional guidance for individual medical or nutritional needs.
+Photo-based portion sizes and nutrition values are approximations, not exact measurements or medical advice. Visible images cannot reliably reveal hidden ingredients, cooking fats or exact serving weights. Review the result before confirming it. Calorie and macro targets are generalized estimates, not strict prescriptions.

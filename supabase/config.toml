@@ -1,0 +1,4 @@
+project_id = "fitflow"
+
+[functions.meal-scan]
+verify_jwt = false

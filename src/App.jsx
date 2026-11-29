@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
 import {
   Activity, Apple, ArrowUpRight, BarChart3, Dumbbell, Flame, RefreshCw,
-  Home, Settings, User, Camera, Trash2
+  Home, Settings, User, Camera, Trash2, CalendarDays
 } from 'lucide-react';
 import exercises from './data/exercises.json';
 import meals from './data/meals.json';
 import ProfileSetup from './components/ProfileSetup.jsx';
 import WorkoutPlayer from './components/WorkoutPlayer.jsx';
 import MealScanner from './components/MealScanner.jsx';
+import WeeklyAgenda, { getDateKey } from './components/WeeklyAgenda.jsx';
 import { useLocalStorage } from './hooks/useLocalStorage.js';
 import { calculateNutritionTargets } from './utils/calculations.js';
 import { generateWorkout } from './services/workoutService.js';
@@ -24,6 +25,7 @@ const navItems = [
   { id: 'workout', label: 'Séance', icon: Dumbbell },
   { id: 'catalog', label: 'Catalogue', icon: Activity },
   { id: 'nutrition', label: 'Nutrition', icon: Apple },
+  { id: 'agenda', label: 'Agenda', icon: CalendarDays },
   { id: 'profile', label: 'Profil', icon: User }
 ];
 
@@ -31,11 +33,14 @@ export default function App() {
   const [profile, setProfile] = useLocalStorage('fitflow-profile', null);
   const [page, setPage] = useState('home');
   const [workout, setWorkout] = useState(null);
+  const [workoutMeta, setWorkoutMeta] = useState(null);
   const [mealOffset, setMealOffset] = useState(0);
   const [completed, setCompleted] = useLocalStorage('fitflow-completed', 0);
   const [mealLog, setMealLog] = useLocalStorage('fitflow-meal-log', []);
   const [showMealScanner, setShowMealScanner] = useState(false);
-  const todayKey = getLocalDateKey();
+  const [plannedItems, setPlannedItems] = useLocalStorage('fitflow-planned-items', []);
+  const [workoutHistory, setWorkoutHistory] = useLocalStorage('fitflow-workout-history', []);
+  const todayKey = getDateKey();
   const todaysMeals = mealLog.filter((meal) => meal.dateKey === todayKey);
   const consumed = todaysMeals.reduce((total, meal) => ({
     calories: total.calories + (Number(meal.totals?.calories) || 0),
@@ -49,13 +54,76 @@ export default function App() {
   );
 
   const confirmScannedMeal = (meal) => {
-    setMealLog((current) => [...current, { ...meal, dateKey: getLocalDateKey() }]);
+    setMealLog((current) => [...current, { ...meal, dateKey: getDateKey() }]);
     setShowMealScanner(false);
   };
 
   const generate = (mode) => {
     const routine = generateWorkout(profile, mode);
-    if (routine.length) setWorkout(routine);
+    if (routine.length) {
+      setWorkoutMeta({ dateKey: getDateKey(), title: mode === 'home' ? 'Séance à la maison' : 'Séance avec matériel', originPage: page });
+      setWorkout(routine);
+    }
+  };
+
+  const startPlannedWorkout = (item) => {
+    if (!item.exercises?.length) return;
+    setWorkoutMeta({ ...item, originPage: 'agenda' });
+    setWorkout(item.exercises);
+  };
+
+  const closeWorkout = () => {
+    const originPage = workoutMeta?.originPage || 'home';
+    setWorkout(null);
+    setWorkoutMeta(null);
+    setPage(originPage);
+  };
+
+  const finishWorkout = (session) => {
+    const entry = {
+      id: `session-${Date.now()}`,
+      dateKey: workoutMeta?.dateKey || getDateKey(),
+      plannedItemId: workoutMeta?.id || null,
+      title: workoutMeta?.title || 'Séance libre',
+      startedAt: session.startedAt,
+      completedAt: new Date().toISOString(),
+      status: session.allDone ? 'completed' : 'partial',
+      totalSets: session.totalSets,
+      completedSets: session.doneSets,
+      exercises: session.exercises
+    };
+    setWorkoutHistory((current) => [...current, entry]);
+    if (session.allDone) setCompleted((value) => value + 1);
+    closeWorkout();
+  };
+
+  const savePlannedItem = (item) => {
+    setPlannedItems((current) => {
+      const exists = current.some((entry) => entry.id === item.id);
+      return exists ? current.map((entry) => entry.id === item.id ? item : entry) : [...current, item];
+    });
+  };
+
+  const deletePlannedItem = (id) => setPlannedItems((current) => current.filter((item) => item.id !== id));
+  const addPlannedItems = (items) => setPlannedItems((current) => [...current, ...items]);
+
+  const consumePlannedMeal = (item) => {
+    const entry = {
+      id: `meal-plan-${Date.now()}`,
+      agendaPlanId: item.id,
+      name: item.title,
+      type: item.mealType || 'Repas',
+      dateKey: item.dateKey,
+      createdAt: new Date().toISOString(),
+      items: [{ name: item.title, quantityGrams: null }],
+      totals: {
+        calories: Number(item.kcal) || 0,
+        protein: Number(item.protein) || 0,
+        carbs: Number(item.carbs) || 0,
+        fat: Number(item.fat) || 0
+      }
+    };
+    setMealLog((current) => [...current, entry]);
   };
 
   if (!profile) return <ProfileSetup onSave={setProfile} />;
@@ -63,11 +131,8 @@ export default function App() {
     return (
       <WorkoutPlayer
         workout={workout}
-        onClose={() => {
-          setWorkout(null);
-          setCompleted((value) => value + 1);
-          setPage('home');
-        }}
+        onClose={closeWorkout}
+        onFinish={finishWorkout}
       />
     );
   }
@@ -278,7 +343,7 @@ export default function App() {
                       <div><small>{meal.type} · {new Date(meal.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</small><h3>{meal.name}</h3></div>
                       <button className="remove-logged-meal" onClick={() => setMealLog((current) => current.filter((entry) => entry.id !== meal.id))} aria-label={`Supprimer ${meal.name}`}><Trash2 size={16} /></button>
                     </div>
-                    <p className="consumed-food-names">{meal.items.map((item) => `${item.name} · ${item.quantityGrams} g`).join('  •  ')}</p>
+                    <p className="consumed-food-names">{meal.items.map((item) => item.quantityGrams ? `${item.name} · ${item.quantityGrams} g` : item.name).join('  •  ')}</p>
                     <div className="consumed-meal-macros">
                       <strong>{meal.totals.calories} kcal</strong>
                       <span>{meal.totals.protein} g prot.</span>
@@ -310,6 +375,22 @@ export default function App() {
             </div>
             <p className="fineprint">Les calories et macronutriments sont des estimations générales, pas une prescription alimentaire.</p>
           </div>
+        )}
+
+        {page === 'agenda' && (
+          <WeeklyAgenda
+            profile={profile}
+            exercises={exercises}
+            mealSuggestions={meals}
+            plannedItems={plannedItems}
+            onSaveItem={savePlannedItem}
+            onDeleteItem={deletePlannedItem}
+            onBulkAdd={addPlannedItems}
+            workoutHistory={workoutHistory}
+            mealLog={mealLog}
+            onStartWorkout={startPlannedWorkout}
+            onConsumeMeal={consumePlannedMeal}
+          />
         )}
 
         {page === 'profile' && (

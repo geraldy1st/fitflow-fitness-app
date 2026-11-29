@@ -35,6 +35,12 @@ function mondayOf(date, offset = 0) {
   return getDateKey(result);
 }
 
+function weekOffsetForDate(dateKey) {
+  const baseMonday = fromDateKey(mondayOf(new Date()));
+  const targetMonday = fromDateKey(mondayOf(fromDateKey(dateKey)));
+  return Math.round((targetMonday.getTime() - baseMonday.getTime()) / (7 * 24 * 60 * 60 * 1000));
+}
+
 function shortDate(key) {
   return fromDateKey(key).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '');
 }
@@ -402,7 +408,13 @@ export default function WeeklyAgenda({
             <div className="agenda-modal-body">
               <div className="agenda-form-row">
                 <label>Date
-                  <input type="date" min={todayKey} value={form.dateKey} onChange={(event) => updateForm({ dateKey: event.target.value })} required />
+                  <input type="date" min={todayKey} value={form.dateKey} onChange={(event) => {
+                    const nextDate = event.target.value;
+                    if (!nextDate) return;
+                    updateForm({ dateKey: nextDate });
+                    setSelectedDate(nextDate);
+                    setWeekOffset(weekOffsetForDate(nextDate));
+                  }} required />
                 </label>
                 <label>Heure
                   <input type="time" value={form.time} onChange={(event) => updateForm({ time: event.target.value })} required />

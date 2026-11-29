@@ -1,0 +1,478 @@
+import { useMemo, useState } from 'react';
+import {
+  ArrowLeftRight, CalendarDays, Check, ChevronLeft, ChevronRight,
+  Clock3, Copy, Dumbbell, Edit3, ListPlus, Plus, Utensils, X, Trash2,
+  Play, Sparkles, CalendarCheck, CircleDot
+} from 'lucide-react';
+import { generateWorkout } from '../services/workoutService.js';
+
+const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+const MEAL_TYPES = ['Petit-déjeuner', 'Déjeuner', 'Dîner', 'Collation'];
+
+export function getDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return year + '-' + month + '-' + day;
+}
+
+function fromDateKey(key) {
+  const [year, month, day] = key.split('-').map(Number);
+  return new Date(year, month - 1, day, 12, 0, 0);
+}
+
+function addDays(key, amount) {
+  const date = fromDateKey(key);
+  date.setDate(date.getDate() + amount);
+  return getDateKey(date);
+}
+
+function mondayOf(date, offset = 0) {
+  const result = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+  const weekday = (result.getDay() + 6) % 7;
+  result.setDate(result.getDate() - weekday + offset * 7);
+  return getDateKey(result);
+}
+
+function shortDate(key) {
+  return fromDateKey(key).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '');
+}
+
+function fullDate(key) {
+  return fromDateKey(key).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+function makeId(prefix) {
+  return prefix + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+}
+
+function defaultMealSuggestion(meals, id) {
+  return meals.find((meal) => meal.id === id) || meals[0];
+}
+
+export default function WeeklyAgenda({
+  profile,
+  exercises,
+  mealSuggestions,
+  plannedItems,
+  onSaveItem,
+  onDeleteItem,
+  onBulkAdd,
+  workoutHistory,
+  mealLog,
+  onStartWorkout,
+  onConsumeMeal
+}) {
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [selectedDate, setSelectedDate] = useState(getDateKey());
+  const [modal, setModal] = useState(null);
+  const [form, setForm] = useState(null);
+  const [notice, setNotice] = useState('');
+
+  const todayKey = getDateKey();
+  const weekStart = mondayOf(new Date(), weekOffset);
+  const weekDates = useMemo(
+    () => Array.from({ length: 7 }, (_, index) => addDays(weekStart, index)),
+    [weekStart]
+  );
+  const weekEnd = weekDates[6];
+  const isSelectedEditable = selectedDate >= todayKey;
+  const isCurrentWeek = weekOffset === 0;
+  const selectedPlans = plannedItems.filter((item) => item.dateKey === selectedDate)
+    .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+  const selectedWorkouts = workoutHistory.filter((item) => item.dateKey === selectedDate)
+    .sort((a, b) => String(a.startedAt || '').localeCompare(String(b.startedAt || '')));
+  const selectedMeals = mealLog.filter((item) => item.dateKey === selectedDate)
+    .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+  const weekPlannedWorkouts = plannedItems.filter((item) => item.type === 'workout' && item.dateKey >= weekStart && item.dateKey <= weekEnd).length;
+  const weekPlannedMeals = plannedItems.filter((item) => item.type === 'meal' && item.dateKey >= weekStart && item.dateKey <= weekEnd).length;
+  const weekDoneWorkouts = workoutHistory.filter((item) => item.dateKey >= weekStart && item.dateKey <= weekEnd && item.status === 'completed').length;
+  const weekConsumedMeals = mealLog.filter((item) => item.dateKey >= weekStart && item.dateKey <= weekEnd).length;
+
+  const updateForm = (changes) => setForm((current) => ({ ...current, ...changes }));
+
+  const openCreate = (type) => {
+    if (!isSelectedEditable) return;
+    const now = new Date();
+    const defaultTime = type === 'workout' ? '18:00' : '12:30';
+    if (type === 'workout') {
+      const routine = generateWorkout(profile, 'home');
+      setForm({
+        id: makeId('plan-workout'),
+        type,
+        dateKey: selectedDate,
+        time: defaultTime,
+        title: 'Séance full body',
+        notes: '',
+        mode: 'home',
+        exercises: routine
+      });
+    } else {
+      const suggestion = defaultMealSuggestion(mealSuggestions, mealSuggestions[0]?.id);
+      setForm({
+        id: makeId('plan-meal'),
+        type,
+        dateKey: selectedDate,
+        time: defaultTime,
+        mealType: 'Déjeuner',
+        title: suggestion?.name || '',
+        kcal: suggestion?.kcal || 0,
+        protein: suggestion?.protein || 0,
+        carbs: suggestion?.carbs || 0,
+        fat: suggestion?.fat || 0,
+        ingredients: suggestion?.ingredients || []
+      });
+    }
+    setModal(type);
+    setNotice('');
+  };
+
+  const openEdit = (item) => {
+    if (item.dateKey < todayKey) return;
+    setForm({ ...item, exercises: item.exercises ? [...item.exercises] : undefined });
+    setModal(item.type);
+    setNotice('');
+  };
+
+  const regenerateWorkout = (mode) => {
+    const routine = generateWorkout(profile, mode);
+    updateForm({ mode, exercises: routine, title: mode === 'home' ? 'Séance à la maison' : 'Séance avec matériel' });
+  };
+
+  const addExercise = (exerciseId) => {
+    const exercise = exercises.find((item) => item.id === exerciseId);
+    if (!exercise) return;
+    if (form.exercises.some((item) => item.id === exercise.id)) {
+      setNotice('Cet exercice est déjà dans la séance.');
+      return;
+    }
+    updateForm({ exercises: [...form.exercises, exercise] });
+  };
+
+  const chooseMeal = (mealId) => {
+    const meal = defaultMealSuggestion(mealSuggestions, mealId);
+    if (!meal) return;
+    updateForm({
+      suggestionId: meal.id,
+      title: meal.name,
+      kcal: meal.kcal,
+      protein: meal.protein,
+      carbs: meal.carbs,
+      fat: meal.fat,
+      ingredients: meal.ingredients || []
+    });
+  };
+
+  const saveForm = (event) => {
+    event.preventDefault();
+    if (!form || form.dateKey < todayKey) {
+      setNotice('Tu peux planifier uniquement aujourd’hui ou une date future.');
+      return;
+    }
+
+    if (form.type === 'workout' && (!form.exercises || form.exercises.length === 0)) {
+      setNotice('Ajoute au moins un exercice à cette séance.');
+      return;
+    }
+    if (form.type === 'meal' && !form.title.trim()) {
+      setNotice('Donne un nom à ton repas.');
+      return;
+    }
+
+    const cleanItem = form.type === 'workout'
+      ? { ...form, title: form.title.trim(), exercises: form.exercises, updatedAt: new Date().toISOString() }
+      : {
+          ...form,
+          title: form.title.trim(),
+          kcal: Math.max(0, Number(form.kcal) || 0),
+          protein: Math.max(0, Number(form.protein) || 0),
+          carbs: Math.max(0, Number(form.carbs) || 0),
+          fat: Math.max(0, Number(form.fat) || 0),
+          ingredients: Array.isArray(form.ingredients) ? form.ingredients : [],
+          updatedAt: new Date().toISOString()
+        };
+
+    onSaveItem(cleanItem);
+    setSelectedDate(cleanItem.dateKey);
+    setModal(null);
+    setForm(null);
+    setNotice('Planning enregistré.');
+  };
+
+  const copyPreviousWeek = () => {
+    if (weekOffset < 0) return;
+    const previousStart = addDays(weekStart, -7);
+    const previousEnd = addDays(previousStart, 6);
+    const source = plannedItems.filter((item) => item.dateKey >= previousStart && item.dateKey <= previousEnd);
+    const copies = source.map((item) => {
+      const targetDate = addDays(item.dateKey, 7);
+      if (targetDate < todayKey) return null;
+      return { ...item, id: makeId('copy'), dateKey: targetDate, copiedFrom: item.id, createdAt: new Date().toISOString() };
+    }).filter(Boolean);
+
+    const existingKeys = new Set(plannedItems.map((item) => [item.dateKey, item.type, item.time, item.title].join('|')));
+    const uniqueCopies = copies.filter((item) => !existingKeys.has([item.dateKey, item.type, item.time, item.title].join('|')));
+    if (!uniqueCopies.length) {
+      setNotice(source.length ? 'Les événements de la semaine précédente sont déjà présents ou concernent des jours passés.' : 'Aucun événement à copier depuis la semaine précédente.');
+      return;
+    }
+    onBulkAdd(uniqueCopies);
+    setNotice(uniqueCopies.length + ' événement(s) copié(s) dans cette semaine.');
+  };
+
+  const weekLabel = weekStart.slice(0, 4) === weekEnd.slice(0, 4)
+    ? shortDate(weekStart) + ' – ' + fromDateKey(weekEnd).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+    : shortDate(weekStart) + ' – ' + fromDateKey(weekEnd).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  return (
+    <div className="page-content agenda-page">
+      <div className="agenda-page-heading">
+        <div>
+          <p className="eyebrow">ORGANISATION PERSONNELLE</p>
+          <h1>Mon agenda</h1>
+          <p>Planifie tes entraînements et tes repas, puis retrouve ce que tu as réellement accompli.</p>
+        </div>
+        <div className="agenda-heading-icon"><CalendarDays size={28} /></div>
+      </div>
+
+      <section className="agenda-week-card">
+        <div className="agenda-week-top">
+          <div>
+            <p className="eyebrow">VUE HEBDOMADAIRE</p>
+            <h2>{weekLabel}</h2>
+          </div>
+          <div className="agenda-week-actions">
+            <button className="agenda-icon-btn" onClick={() => { setWeekOffset((value) => value - 1); setSelectedDate(addDays(weekStart, -7)); }} aria-label="Semaine précédente"><ChevronLeft size={18} /></button>
+            <button className="agenda-today-btn" onClick={() => { setWeekOffset(0); setSelectedDate(todayKey); }}>Aujourd’hui</button>
+            <button className="agenda-icon-btn" onClick={() => { setWeekOffset((value) => value + 1); setSelectedDate(addDays(weekStart, 7)); }} aria-label="Semaine suivante"><ChevronRight size={18} /></button>
+          </div>
+        </div>
+
+        <div className="agenda-week-grid">
+          {weekDates.map((dateKey, index) => {
+            const plans = plannedItems.filter((item) => item.dateKey === dateKey);
+            const workouts = workoutHistory.filter((item) => item.dateKey === dateKey);
+            const meals = mealLog.filter((item) => item.dateKey === dateKey);
+            const isToday = dateKey === todayKey;
+            return (
+              <button
+                type="button"
+                key={dateKey}
+                onClick={() => setSelectedDate(dateKey)}
+                className={'agenda-day-button ' + (selectedDate === dateKey ? 'selected ' : '') + (isToday ? 'today ' : '') + (dateKey < todayKey ? 'past' : '')}
+              >
+                <span>{DAYS[index]}</span>
+                <strong>{fromDateKey(dateKey).getDate()}</strong>
+                <span className="agenda-day-dots">
+                  {plans.some((item) => item.type === 'workout') || workouts.length > 0 ? <i className="workout-dot" /> : null}
+                  {plans.some((item) => item.type === 'meal') || meals.length > 0 ? <i className="meal-dot" /> : null}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="agenda-legend">
+          <span><i className="workout-dot" /> Sport</span>
+          <span><i className="meal-dot" /> Repas</span>
+          <span><i className="today-outline" /> Aujourd’hui</span>
+        </div>
+
+        <div className="agenda-week-stats">
+          <div><strong>{weekPlannedWorkouts}</strong><span>séances prévues</span></div>
+          <div><strong>{weekDoneWorkouts}</strong><span>séances terminées</span></div>
+          <div><strong>{weekPlannedMeals}</strong><span>repas prévus</span></div>
+          <div><strong>{weekConsumedMeals}</strong><span>repas consommés</span></div>
+        </div>
+      </section>
+
+      <section className="agenda-day-section">
+        <div className="agenda-day-heading">
+          <div>
+            <p className="eyebrow">{selectedDate === todayKey ? 'AUJOURD’HUI' : selectedDate < todayKey ? 'JOUR PASSÉ' : 'À VENIR'}</p>
+            <h2>{fullDate(selectedDate)}</h2>
+          </div>
+          {isSelectedEditable && (
+            <div className="agenda-add-actions">
+              <button className="agenda-add-meal" onClick={() => openCreate('meal')}><Plus size={15} /> Repas</button>
+              <button className="primary-btn agenda-add-workout" onClick={() => openCreate('workout')}><Plus size={15} /> Séance</button>
+            </div>
+          )}
+        </div>
+
+        {!isSelectedEditable && (
+          <div className="agenda-readonly-note"><CalendarCheck size={16} /> Les journées passées sont consultables. Le planning n’est pas modifiable rétroactivement.</div>
+        )}
+
+        <div className="agenda-content-grid">
+          <section className="agenda-column">
+            <div className="agenda-column-title"><Dumbbell size={17} /><h3>Planning prévu</h3><span>{selectedPlans.length}</span></div>
+            {selectedPlans.length === 0 ? (
+              <div className="agenda-empty"><CircleDot size={18} /><p>Aucune activité planifiée pour cette journée.</p></div>
+            ) : (
+              <div className="agenda-event-list">
+                {selectedPlans.map((item) => {
+                  const linkedWorkout = item.type === 'workout' && workoutHistory.find((entry) => entry.plannedItemId === item.id);
+                  const linkedMeal = item.type === 'meal' && mealLog.find((entry) => entry.agendaPlanId === item.id);
+                  const done = Boolean(linkedWorkout || linkedMeal);
+                  return (
+                    <article className={'agenda-event-card ' + (item.type === 'meal' ? 'meal-event' : 'workout-event')} key={item.id}>
+                      <div className="agenda-event-top">
+                        <span className="agenda-event-time"><Clock3 size={13} /> {item.time || 'Heure à définir'}</span>
+                        <span className={'agenda-event-status ' + (done ? 'done' : '')}>{done ? 'Réalisé' : item.dateKey < todayKey ? 'Non réalisé' : 'Planifié'}</span>
+                      </div>
+                      <div className="agenda-event-title">
+                        {item.type === 'workout' ? <Dumbbell size={17} /> : <Utensils size={17} />}
+                        <div><strong>{item.title}</strong><small>{item.type === 'workout' ? (item.exercises?.length || 0) + ' exercices' : item.mealType || 'Repas'}</small></div>
+                      </div>
+                      {item.type === 'workout' && item.exercises?.length > 0 && (
+                        <p className="agenda-event-description">{item.exercises.map((exercise) => exercise.name).join(' · ')}</p>
+                      )}
+                      {item.type === 'meal' && (
+                        <div className="agenda-event-macros"><span>≈ {item.kcal} kcal</span><span>{item.protein} g prot.</span><span>{item.carbs} g gluc.</span><span>{item.fat} g lip.</span></div>
+                      )}
+                      {item.type === 'meal' && !done && item.dateKey <= todayKey && (
+                        <button className="agenda-mark-consumed" onClick={() => onConsumeMeal(item)}><Check size={14} /> Marquer comme consommé</button>
+                      )}
+                      <div className="agenda-event-actions">
+                        {item.type === 'workout' && item.dateKey === todayKey && !done && (
+                          <button className="agenda-start-btn" onClick={() => onStartWorkout(item)}><Play size={14} /> Démarrer</button>
+                        )}
+                        {isSelectedEditable && (
+                          <>
+                            <button onClick={() => openEdit(item)} aria-label="Modifier"><Edit3 size={14} /> Modifier</button>
+                            <button className="delete" onClick={() => onDeleteItem(item.id)} aria-label="Supprimer"><Trash2 size={14} /> Supprimer</button>
+                          </>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          <section className="agenda-column">
+            <div className="agenda-column-title"><Check size={17} /><h3>Réalisé / consommé</h3><span>{selectedWorkouts.length + selectedMeals.length}</span></div>
+            {selectedWorkouts.length === 0 && selectedMeals.length === 0 ? (
+              <div className="agenda-empty"><CalendarCheck size={18} /><p>Les séances terminées et les repas confirmés apparaîtront ici.</p></div>
+            ) : (
+              <div className="agenda-event-list">
+                {selectedWorkouts.map((entry) => (
+                  <article className="agenda-event-card actual-workout" key={entry.id}>
+                    <div className="agenda-event-top"><span className="agenda-event-time"><Dumbbell size={13} /> {entry.startedAt ? new Date(entry.startedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : 'Séance'}</span><span className={'agenda-event-status ' + (entry.status === 'completed' ? 'done' : '')}>{entry.status === 'completed' ? 'Terminée' : 'Partielle'}</span></div>
+                    <strong className="agenda-actual-title">{entry.title}</strong>
+                    <p className="agenda-event-description">{(entry.exercises || []).map((exercise) => exercise.name + ' (' + exercise.completedSets + '/' + exercise.totalSets + ')').join(' · ')}</p>
+                  </article>
+                ))}
+                {selectedMeals.map((entry) => (
+                  <article className="agenda-event-card actual-meal" key={entry.id}>
+                    <div className="agenda-event-top"><span className="agenda-event-time"><Utensils size={13} /> {entry.createdAt ? new Date(entry.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : 'Repas'}</span><span className="agenda-event-status done">Consommé</span></div>
+                    <strong className="agenda-actual-title">{entry.name}</strong>
+                    <div className="agenda-event-macros"><span>{entry.totals?.calories || 0} kcal</span><span>{entry.totals?.protein || 0} g prot.</span><span>{entry.totals?.carbs || 0} g gluc.</span><span>{entry.totals?.fat || 0} g lip.</span></div>
+                    <small className="agenda-estimate-note">Valeurs nutritionnelles estimatives</small>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+
+        {notice && <div className="agenda-notice" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Fermer"><X size={14} /></button></div>}
+        {!isSelectedEditable && <div className="agenda-future-hint">Tu peux naviguer dans les semaines passées pour consulter ton historique et dans les semaines futures pour préparer ton programme.</div>}
+      </section>
+
+      <div className="agenda-copy-footer">
+        <button className="agenda-copy-btn" onClick={copyPreviousWeek} disabled={weekOffset < 0}>
+          <Copy size={15} /> Reprendre le planning de la semaine précédente
+        </button>
+      </div>
+
+      {modal && form && (
+        <div className="agenda-modal-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) { setModal(null); setForm(null); } }}>
+          <form className="agenda-modal" onSubmit={saveForm}>
+            <header className="agenda-modal-header">
+              <div className="agenda-modal-icon">{modal === 'workout' ? <Dumbbell size={20} /> : <Utensils size={20} />}</div>
+              <div><p className="eyebrow">{form.id.startsWith('plan-') ? 'NOUVEL ÉVÉNEMENT' : 'MODIFIER LE PLANNING'}</p><h2>{modal === 'workout' ? 'Planifier une séance' : 'Planifier un repas'}</h2></div>
+              <button type="button" className="agenda-icon-btn" onClick={() => { setModal(null); setForm(null); }} aria-label="Fermer"><X size={18} /></button>
+            </header>
+
+            <div className="agenda-modal-body">
+              <div className="agenda-form-row">
+                <label>Date
+                  <input type="date" min={todayKey} value={form.dateKey} onChange={(event) => updateForm({ dateKey: event.target.value })} required />
+                </label>
+                <label>Heure
+                  <input type="time" value={form.time} onChange={(event) => updateForm({ time: event.target.value })} required />
+                </label>
+              </div>
+
+              {modal === 'workout' ? (
+                <>
+                  <label className="agenda-form-label">Nom de la séance
+                    <input value={form.title} onChange={(event) => updateForm({ title: event.target.value })} maxLength={80} required />
+                  </label>
+                  <div className="agenda-form-section">
+                    <div className="agenda-form-section-heading"><strong>Générer une routine</strong><Sparkles size={15} /></div>
+                    <div className="agenda-mode-switch">
+                      <button type="button" className={form.mode === 'home' ? 'active' : ''} onClick={() => regenerateWorkout('home')}>Sans matériel</button>
+                      <button type="button" className={form.mode === 'equipped' ? 'active' : ''} onClick={() => regenerateWorkout('equipped')}>Avec matériel</button>
+                    </div>
+                  </div>
+                  <div className="agenda-form-section">
+                    <div className="agenda-form-section-heading"><strong>Exercices prévus ({form.exercises.length})</strong></div>
+                    <div className="agenda-exercise-chips">
+                      {form.exercises.map((exercise) => (
+                        <div key={exercise.id}><span>{exercise.name}</span><button type="button" onClick={() => updateForm({ exercises: form.exercises.filter((item) => item.id !== exercise.id) })} aria-label={'Retirer ' + exercise.name}><X size={13} /></button></div>
+                      ))}
+                    </div>
+                    <div className="agenda-add-exercise-row">
+                      <select defaultValue="" onChange={(event) => { addExercise(event.target.value); event.target.value = ''; }}>
+                        <option value="" disabled>Ajouter un exercice du catalogue…</option>
+                        {exercises.map((exercise) => <option key={exercise.id} value={exercise.id}>{exercise.name}</option>)}
+                      </select>
+                      <ListPlus size={17} />
+                    </div>
+                  </div>
+                  <label className="agenda-form-label">Notes (facultatif)
+                    <textarea value={form.notes || ''} onChange={(event) => updateForm({ notes: event.target.value })} rows={2} maxLength={300} placeholder="Ex. : séance légère, travailler la technique…" />
+                  </label>
+                </>
+              ) : (
+                <>
+                  <label className="agenda-form-label">Choisir une idée de repas
+                    <select value={form.suggestionId || ''} onChange={(event) => chooseMeal(event.target.value)}>
+                      <option value="">Repas personnalisé</option>
+                      {mealSuggestions.map((meal) => <option key={meal.id} value={meal.id}>{meal.type} · {meal.name}</option>)}
+                    </select>
+                  </label>
+                  <label className="agenda-form-label">Nom du repas
+                    <input value={form.title} onChange={(event) => updateForm({ title: event.target.value })} maxLength={90} required />
+                  </label>
+                  <label className="agenda-form-label">Moment de la journée
+                    <select value={form.mealType} onChange={(event) => updateForm({ mealType: event.target.value })}>
+                      {MEAL_TYPES.map((type) => <option key={type}>{type}</option>)}
+                    </select>
+                  </label>
+                  <div className="agenda-form-macros">
+                    <label>Calories<input type="number" min="0" max="5000" value={form.kcal} onChange={(event) => updateForm({ kcal: event.target.value })} /></label>
+                    <label>Protéines (g)<input type="number" min="0" max="500" value={form.protein} onChange={(event) => updateForm({ protein: event.target.value })} /></label>
+                    <label>Glucides (g)<input type="number" min="0" max="700" value={form.carbs} onChange={(event) => updateForm({ carbs: event.target.value })} /></label>
+                    <label>Lipides (g)<input type="number" min="0" max="500" value={form.fat} onChange={(event) => updateForm({ fat: event.target.value })} /></label>
+                  </div>
+                  <p className="agenda-modal-helper">Ces valeurs sont prévisionnelles et ne seront pas comptées comme consommées avant validation du repas.</p>
+                </>
+              )}
+
+              {notice && <p className="agenda-form-error" role="alert">{notice}</p>}
+            </div>
+            <footer className="agenda-modal-footer">
+              <button type="button" className="agenda-cancel-button" onClick={() => { setModal(null); setForm(null); }}>Annuler</button>
+              <button type="submit" className="primary-btn"><Check size={16} /> Enregistrer</button>
+            </footer>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import {
-  ArrowLeftRight, CalendarDays, Check, ChevronLeft, ChevronRight,
+  CalendarDays, Check, ChevronLeft, ChevronRight,
   Clock3, Copy, Dumbbell, Edit3, ListPlus, Plus, Utensils, X, Trash2,
   Play, Sparkles, CalendarCheck, CircleDot
 } from 'lucide-react';
 import { generateWorkout } from '../services/workoutService.js';
+import './WeeklyAgenda.css';
 
 const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const MEAL_TYPES = ['Petit-déjeuner', 'Déjeuner', 'Dîner', 'Collation'];
@@ -93,7 +94,6 @@ export default function WeeklyAgenda({
 
   const openCreate = (type) => {
     if (!isSelectedEditable) return;
-    const now = new Date();
     const defaultTime = type === 'workout' ? '18:00' : '12:30';
     if (type === 'workout') {
       const routine = generateWorkout(profile, 'home');
@@ -312,14 +312,16 @@ export default function WeeklyAgenda({
             ) : (
               <div className="agenda-event-list">
                 {selectedPlans.map((item) => {
-                  const linkedWorkout = item.type === 'workout' && workoutHistory.find((entry) => entry.plannedItemId === item.id);
+                  const linkedWorkouts = item.type === 'workout' ? workoutHistory.filter((entry) => entry.plannedItemId === item.id) : [];
+                  const linkedWorkout = linkedWorkouts.find((entry) => entry.status === 'completed') || linkedWorkouts[linkedWorkouts.length - 1];
                   const linkedMeal = item.type === 'meal' && mealLog.find((entry) => entry.agendaPlanId === item.id);
-                  const done = Boolean(linkedWorkout || linkedMeal);
+                  const done = Boolean(linkedMeal || (linkedWorkout && linkedWorkout.status === 'completed'));
+                  const partial = Boolean(linkedWorkout && linkedWorkout.status === 'partial' && !done);
                   return (
                     <article className={'agenda-event-card ' + (item.type === 'meal' ? 'meal-event' : 'workout-event')} key={item.id}>
                       <div className="agenda-event-top">
                         <span className="agenda-event-time"><Clock3 size={13} /> {item.time || 'Heure à définir'}</span>
-                        <span className={'agenda-event-status ' + (done ? 'done' : '')}>{done ? 'Réalisé' : item.dateKey < todayKey ? 'Non réalisé' : 'Planifié'}</span>
+                        <span className={'agenda-event-status ' + (done ? 'done' : '')}>{done ? 'Réalisé' : partial ? 'Partielle' : item.dateKey < todayKey ? 'Non réalisé' : 'Planifié'}</span>
                       </div>
                       <div className="agenda-event-title">
                         {item.type === 'workout' ? <Dumbbell size={17} /> : <Utensils size={17} />}
@@ -331,7 +333,7 @@ export default function WeeklyAgenda({
                       {item.type === 'meal' && (
                         <div className="agenda-event-macros"><span>≈ {item.kcal} kcal</span><span>{item.protein} g prot.</span><span>{item.carbs} g gluc.</span><span>{item.fat} g lip.</span></div>
                       )}
-                      {item.type === 'meal' && !done && item.dateKey <= todayKey && (
+                      {item.type === 'meal' && !done && item.dateKey === todayKey && (
                         <button className="agenda-mark-consumed" onClick={() => onConsumeMeal(item)}><Check size={14} /> Marquer comme consommé</button>
                       )}
                       <div className="agenda-event-actions">

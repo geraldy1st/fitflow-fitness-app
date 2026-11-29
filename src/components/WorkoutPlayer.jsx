@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, Clock3, Pause, Play, RotateCcw, SkipForward, Timer, X } from 'lucide-react';
 import { useWorkoutTimer } from '../hooks/useWorkoutTimer.js';
 
-export default function WorkoutPlayer({ workout, onClose }) {
+export default function WorkoutPlayer({ workout, onClose, onFinish }) {
   const [index, setIndex] = useState(0);
+  const [startedAt] = useState(() => new Date().toISOString());
   const [logs, setLogs] = useState(() => workout.map((exercise) => ({
     completed: Array(exercise.sets || 3).fill(false),
     reps: Array(exercise.sets || 3).fill(exercise.reps || ''),
@@ -39,6 +40,27 @@ export default function WorkoutPlayer({ workout, onClose }) {
 
   const format = (seconds) => String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
   const move = (delta) => setIndex((current) => Math.min(workout.length - 1, Math.max(0, current + delta)));
+
+  const finishSession = () => {
+    onFinish?.({
+      startedAt,
+      totalSets,
+      doneSets,
+      allDone,
+      exercises: workout.map((item, exerciseIndex) => ({
+        id: item.id,
+        name: item.name,
+        muscleGroup: item.muscleGroup,
+        completedSets: logs[exerciseIndex].completed.filter(Boolean).length,
+        totalSets: logs[exerciseIndex].completed.length,
+        sets: logs[exerciseIndex].completed.map((completed, setIndex) => ({
+          completed,
+          reps: logs[exerciseIndex].reps[setIndex],
+          weight: logs[exerciseIndex].weights[setIndex]
+        }))
+      }))
+    });
+  };
 
   return (
     <div className="player-overlay">
@@ -102,11 +124,12 @@ export default function WorkoutPlayer({ workout, onClose }) {
 
           <footer className="player-footer">
             <button className="secondary-btn" onClick={() => move(-1)} disabled={index === 0}><ChevronLeft /> Précédent</button>
-            <button className="primary-btn" onClick={() => index === workout.length - 1 ? onClose() : move(1)}>
-              {index === workout.length - 1 ? (allDone ? 'Terminer la séance' : 'Finir') : 'Exercice suivant'} <ChevronRight />
+            <button className="primary-btn" onClick={() => index === workout.length - 1 ? finishSession() : move(1)}>
+              {index === workout.length - 1 ? (allDone ? 'Terminer la séance' : 'Enregistrer la séance') : 'Exercice suivant'} <ChevronRight />
             </button>
           </footer>
           {allDone && <div className="completion-banner"><Check size={18} /> Toutes les séries sont terminées, bravo !</div>}
+          {!allDone && index === workout.length - 1 && <p className="partial-session-note">Tu peux enregistrer une séance partielle. Les séries cochées seront conservées dans ton historique.</p>}
         </div>
       </div>
     </div>

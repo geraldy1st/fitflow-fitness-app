@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import './MealScanner.css';
 import {
   AlertCircle, Camera, Check, ChevronDown, ImagePlus, LoaderCircle,
   Minus, Plus, ScanLine, Sparkles, Trash2, Upload, X

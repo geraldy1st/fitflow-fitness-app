@@ -5,10 +5,10 @@ Prototype responsive React + Vite app. Profile, workout progress and confirmed m
 ## Start locally
 
 1. Install Node.js 20+.
-2. Run \`npm install\`.
-3. Copy \`.env.example\` to \`.env.local\` and set \`VITE_MEAL_ANALYSIS_URL\` if the Supabase Edge Function is deployed.
-4. Run \`npm run dev\` and open the URL Vite displays.
-5. Production build: \`npm run build\`.
+2. Run `npm install`.
+3. Copy `.env.example` to `.env.local` and set `VITE_MEAL_ANALYSIS_URL` if the Supabase Edge Function is deployed.
+4. Run `npm run dev` and open the URL Vite displays.
+5. Production build: `npm run build`.
 
 ## Features
 
@@ -27,30 +27,30 @@ The scanner UI and the server-side Edge Function are in the repository. The AI e
 
 1. Create a Supabase project and copy its **project reference**.
 2. Install the Supabase CLI, log in and link the repository:
-   - \`supabase login\`
-   - \`supabase link --project-ref YOUR_PROJECT_REF\`
+   - `supabase login`
+   - `supabase link --project-ref YOUR_PROJECT_REF`
 3. Apply the global rate-limit table and RPC:
-   - \`supabase db push\`
-   - The migration is \`supabase/migrations/202611290001_meal_scan_rate_limit.sql\`.
-4. Add the OpenAI key as a Supabase secret (never in GitHub, React or a \`VITE_*\` variable):
-   - \`supabase secrets set OPENAI_API_KEY=YOUR_OPENAI_API_KEY\`
-   - Optional: \`supabase secrets set OPENAI_MEAL_MODEL=gpt-4.1-mini\`
-   - Optional: \`supabase secrets set FITFLOW_ALLOWED_ORIGINS=https://geraldy1st.github.io,http://localhost:5173\`
+   - `supabase db push`
+   - The migration is `supabase/migrations/202611290001_meal_scan_rate_limit.sql`.
+4. Add the OpenAI key as a Supabase secret (never in GitHub, React or a `VITE_*` variable):
+   - `supabase secrets set OPENAI_API_KEY=YOUR_OPENAI_API_KEY`
+   - Optional: `supabase secrets set OPENAI_MEAL_MODEL=gpt-4.1-mini`
+   - Optional: `supabase secrets set FITFLOW_ALLOWED_ORIGINS=https://geraldy1st.github.io,http://localhost:5173`
 5. Deploy the function:
-   - \`supabase functions deploy meal-scan\`
-   - The function configuration sets \`verify_jwt = false\` because this prototype does not yet have user accounts. It checks the browser origin and applies a global database-backed quota of 8 scans per IP hash per 10 minutes. Before wider public use, add user authentication or a CAPTCHA and review abuse protection and spending limits.
+   - `supabase functions deploy meal-scan`
+   - The function configuration sets `verify_jwt = false` because this prototype does not yet have user accounts. It checks the browser origin and applies a global database-backed quota of 8 scans per IP hash per 10 minutes. Before wider public use, add user authentication or a CAPTCHA and review abuse protection and spending limits.
 6. In GitHub, open **Settings → Secrets and variables → Actions → Variables**, then create:
-   - Name: \`VITE_MEAL_ANALYSIS_URL\`
-   - Value: \`https://YOUR_PROJECT_REF.supabase.co/functions/v1/meal-scan\`
+   - Name: `VITE_MEAL_ANALYSIS_URL`
+   - Value: `https://YOUR_PROJECT_REF.supabase.co/functions/v1/meal-scan`
 7. Push a commit or rerun **Deploy to GitHub Pages**. The workflow injects this public endpoint URL into the Vite build.
 
-For local development, set the same URL in \`.env.local\`. That file is ignored by Git.
+For local development, set the same URL in `.env.local`. That file is ignored by Git.
 
-The OpenAI key stays in Supabase Edge Function secrets. The image is resized in the browser, sent to the function for one analysis request, and not added to FitFlow's LocalStorage. The app saves the confirmed food items and estimated macros, not the photo. The endpoint requests \`store: false\` from the Responses API.
+The OpenAI key stays in Supabase Edge Function secrets. The image is resized in the browser, sent to the function for one analysis request, and not added to FitFlow's LocalStorage. The app saves the confirmed food items and estimated macros, not the photo. The endpoint requests `store: false` from the Responses API.
 
 ## Deployment
 
-The production site is published with GitHub Actions from the Vite \`dist\` directory. GitHub Pages source should be set to **GitHub Actions** in repository Settings → Pages.
+The production site is published with GitHub Actions from the Vite `dist` directory. GitHub Pages source should be set to **GitHub Actions** in repository Settings → Pages.
 
 ## Safety note
 

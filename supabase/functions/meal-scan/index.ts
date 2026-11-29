@@ -4,9 +4,6 @@ const DEFAULT_ORIGINS = [
   "http://127.0.0.1:5173",
 ];
 
-const rateBuckets = new Map<string, { count: number; resetAt: number }>();
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_REQUESTS_PER_WINDOW = 8;
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
 
 const schema = {
@@ -64,22 +61,6 @@ function cleanNumber(value: unknown, min = 0, max = 10000) {
   return Math.round(Math.min(max, Math.max(min, parsed)) * 10) / 10;
 }
 
-function limitForClient(ip: string) {
-  const now = Date.now();
-  const bucket = rateBuckets.get(ip);
-  if (!bucket || bucket.resetAt <= now) {
-    rateBuckets.set(ip, { count: 1, resetAt: now + WINDOW_MS });
-    return { allowed: true, retryAfter: 0 };
-  }
-  if (bucket.count >= MAX_REQUESTS_PER_WINDOW) {
-    return {
-      allowed: false,
-      retryAfter: Math.max(1, Math.ceil((bucket.resetAt - now) / 1000))
-    };
-  }
-  bucket.count += 1;
-  return { allowed: true, retryAfter: 0 };
-}
 
 function getOutputText(payload: Record<string, unknown>) {
   if (typeof payload.output_text === "string") return payload.output_text;
@@ -126,17 +107,6 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: "La photo est trop volumineuse." }, 413, headers);
   }
 
-  const ip = (req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "unknown")
-    .split(",")[0].trim().slice(0, 100);
-  const rate = limitForClient(ip);
-  if (!rate.allowed) {
-    return jsonResponse(
-      { error: "Limite d’analyses atteinte. Réessaie un peu plus tard." },
-      429,
-      { ...headers, "Retry-After": String(rate.retryAfter) }
-    );
-  }
-
   const apiKey = Deno.env.get("OPENAI_API_KEY");
   if (!apiKey) {
     return jsonResponse({ error: "Le service d’analyse IA n’est pas configuré." }, 503, headers);
@@ -155,7 +125,60 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: "Format de photo invalide ou fichier trop volumineux." }, 400, headers);
   }
 
-  const imageMime = "image/" + match[1];
+  // Global quota stored in Supabase Postgres; only hashed client IPs are persisted.
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  let serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  if (!serviceKey) {
+    try {
+      const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
+      serviceKey = secretKeys.default || "";
+    } catch {
+      serviceKey = "";
+    }
+  }
+  if (!supabaseUrl || !serviceKey) {
+    return jsonResponse({ error: "Le service de limitation d’usage n’est pas configuré." }, 503, headers);
+  }
+
+  const ip = (req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "unknown")
+    .split(",")[0].trim().slice(0, 100);
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(ip + ":" + serviceKey)
+  );
+  const ipHash = Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, "0")).join("");
+
+  let quotaResponse: Response;
+  try {
+    quotaResponse = await fetch(supabaseUrl + "/rest/v1/rpc/consume_meal_scan_quota", {
+      method: "POST",
+      headers: {
+        "apikey": serviceKey,
+        "Authorization": "Bearer " + serviceKey,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ p_ip_hash: ipHash, p_limit: 8, p_window_seconds: 600 })
+    });
+  } catch {
+    return jsonResponse({ error: "Impossible de vérifier la limite d’analyses. Réessaie plus tard." }, 503, headers);
+  }
+
+  if (!quotaResponse.ok) {
+    console.error("Meal scan quota check failed:", quotaResponse.status);
+    return jsonResponse({ error: "Le contrôle de quota n’est pas encore installé dans Supabase." }, 503, headers);
+  }
+
+  const quotaRows = await quotaResponse.json().catch(() => []);
+  const quota = Array.isArray(quotaRows) ? quotaRows[0] : quotaRows;
+  if (!quota?.allowed) {
+    return jsonResponse(
+      { error: "Tu as atteint la limite de 8 analyses par tranche de 10 minutes. Réessaie un peu plus tard." },
+      429,
+      { ...headers, "Retry-After": String(quota?.retry_after || 600) }
+    );
+  }
+
   const model = Deno.env.get("OPENAI_MEAL_MODEL") || "gpt-4.1-mini";
 
   const prompt = [

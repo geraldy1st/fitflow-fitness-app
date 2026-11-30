@@ -523,3 +523,6 @@ button:disabled{opacity:.4;cursor:not-allowed}
   .timer-complete-button{min-height:38px;margin-top:6px}
   .workout-player-v2 .timer-controls button{padding:6px 8px}
 }
+
+.workout-player-v2 .player-progress{height:3px;min-height:3px;flex-shrink:0}
+.workout-player-v2 .player-shell{align-content:stretch}

@@ -12,6 +12,7 @@ import WeeklyAgenda, { getDateKey } from './components/WeeklyAgenda.jsx';
 import { useLocalStorage } from './hooks/useLocalStorage.js';
 import { calculateNutritionTargets } from './utils/calculations.js';
 import { generateWorkout } from './services/workoutService.js';
+import { localizeExercise, localeTag, t } from './i18n.js';
 
 function getLocalDateKey(date = new Date()) {
   const year = date.getFullYear();
@@ -31,6 +32,7 @@ const navItems = [
 
 export default function App() {
   const [profile, setProfile] = useLocalStorage('fitflow-profile', null);
+  const locale = profile?.language || 'fr';
   const [page, setPage] = useState('home');
   const [workout, setWorkout] = useState(null);
   const [workoutMeta, setWorkoutMeta] = useState(null);
@@ -126,11 +128,14 @@ export default function App() {
     setMealLog((current) => [...current, entry]);
   };
 
-  if (!profile) return <ProfileSetup onSave={setProfile} />;
+  if (!profile) return <ProfileSetup locale={locale} onSave={setProfile} />;
   if (workout) {
     return (
       <WorkoutPlayer
         workout={workout}
+        profile={profile}
+        onUpdateProfile={setProfile}
+        locale={locale}
         onClose={closeWorkout}
         onFinish={finishWorkout}
       />
@@ -138,10 +143,10 @@ export default function App() {
   }
 
   const greeting = profile.goal === 'gain'
-    ? 'Prêt à progresser ?'
+    ? t('Prêt à progresser ?', locale)
     : profile.goal === 'loss'
-      ? 'Chaque pas compte.'
-      : 'On bouge aujourd’hui ?';
+      ? t('Chaque pas compte.', locale)
+      : t('On bouge aujourd’hui ?', locale);
 
   return (
     <div className="app-shell">
@@ -153,7 +158,7 @@ export default function App() {
         <nav>
           {navItems.map((item) => (
             <button key={item.id} className={page === item.id ? 'active' : ''} onClick={() => setPage(item.id)}>
-              <item.icon size={19} /><span>{item.label}</span>
+              <item.icon size={19} /><span>{t(item.label, locale)}</span>
             </button>
           ))}
         </nav>
@@ -172,8 +177,8 @@ export default function App() {
             <div className="brand-mark"><Activity /></div>
             <span>fit<span>flow</span></span>
           </div>
-          <div className="today-label">TON ESPACE FITNESS</div>
-          <button className="avatar" onClick={() => setPage('profile')} aria-label="Ouvrir le profil">
+          <div className="today-label">{t('TON ESPACE FITNESS', locale)}</div>
+          <button className="avatar" onClick={() => setPage('profile')} aria-label={t('Ouvrir le profil', locale)}>
             {(profile.name || 'U').slice(0, 1).toUpperCase()}
           </button>
         </header>
@@ -212,7 +217,7 @@ export default function App() {
               </div>
               <div className="stat-card">
                 <span className="stat-icon orange"><Flame /></span>
-                <strong>{targets.kcal.toLocaleString('fr-FR')}</strong><small>KCAL / JOUR (EST.)</small>
+                <strong>{targets.kcal.toLocaleString(localeTag(locale))}</strong><small>KCAL / JOUR (EST.)</small>
               </div>
               <div className="stat-card">
                 <span className="stat-icon"><BarChart3 /></span>
@@ -244,7 +249,7 @@ export default function App() {
               </div>
               <div className="macro-card">
                 <div className="macro-top">
-                  <div><small>OBJECTIF ÉNERGIE (EST.)</small><h3>{targets.kcal.toLocaleString('fr-FR')} <small>kcal</small></h3></div>
+                  <div><small>OBJECTIF ÉNERGIE (EST.)</small><h3>{targets.kcal.toLocaleString(localeTag(locale))} <small>kcal</small></h3></div>
                   <div className="macro-ring"><span>3</span><small>macros</small></div>
                 </div>
                 <div className="macro-bars">
@@ -269,7 +274,7 @@ export default function App() {
               </button>
             </div>
             <h2 className="subheading">Aperçu des exercices</h2>
-            <ExerciseRows items={exercises} />
+            <ExerciseRows items={exercises} locale={locale} />
           </div>
         )}
 
@@ -312,8 +317,8 @@ export default function App() {
 
             <div className="macro-card nutrition-full">
               <div className="macro-top">
-                <div><small>OBJECTIF CALORIQUE / JOUR</small><h3>{targets.kcal.toLocaleString('fr-FR')} <small>kcal</small></h3></div>
-                <div className="consumed-calories"><strong>{Math.round(consumed.calories).toLocaleString('fr-FR')}</strong><small>consommées</small></div>
+                <div><small>OBJECTIF CALORIQUE / JOUR</small><h3>{targets.kcal.toLocaleString(localeTag(locale))} <small>kcal</small></h3></div>
+                <div className="consumed-calories"><strong>{Math.round(consumed.calories).toLocaleString(localeTag(locale))}</strong><small>consommées</small></div>
               </div>
               <div className="daily-progress-track"><div style={{ width: `${Math.min(100, targets.kcal > 0 ? consumed.calories / targets.kcal * 100 : 0)}%` }} /></div>
               <div className="macro-bars">
@@ -380,6 +385,7 @@ export default function App() {
         {page === 'agenda' && (
           <WeeklyAgenda
             profile={profile}
+            locale={locale}
             exercises={exercises}
             mealSuggestions={meals}
             plannedItems={plannedItems}
@@ -396,19 +402,19 @@ export default function App() {
         {page === 'profile' && (
           <div className="page-content">
             <PageTitle eyebrow="TON PROFIL" title="Paramètres personnels" text="Modifie tes informations et tes préférences." />
-            <ProfileSetup initialProfile={profile} onSave={(nextProfile) => { setProfile(nextProfile); setPage('home'); }} />
+            <ProfileSetup locale={locale} initialProfile={profile} onSave={(nextProfile) => { setProfile(nextProfile); setPage('home'); }} />
           </div>
         )}
 
         <footer className="app-footer">FITFLOW <span>•</span> MOVE WITH PURPOSE</footer>
       </main>
 
-      {showMealScanner && <MealScanner onClose={() => setShowMealScanner(false)} onConfirm={confirmScannedMeal} />}
+      {showMealScanner && <MealScanner locale={locale} onClose={() => setShowMealScanner(false)} onConfirm={confirmScannedMeal} />}
 
       <nav className="bottom-nav">
         {navItems.map((item) => (
           <button key={item.id} className={page === item.id ? 'active' : ''} onClick={() => setPage(item.id)}>
-            <item.icon size={20} /><span>{item.label}</span>
+            <item.icon size={20} /><span>{t(item.label, locale)}</span>
           </button>
         ))}
       </nav>
@@ -442,7 +448,7 @@ function MacroBar({ label, amount, unit, color }) {
   );
 }
 
-function ExerciseRows({ items }) {
+function ExerciseRows({ items, locale = 'fr' }) {
   return (
     <div className="exercise-list">
       {items.map((exercise) => (

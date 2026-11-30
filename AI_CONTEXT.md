@@ -103,7 +103,7 @@ Objectifs et éléments implémentés :
 - Commande de plein écran natif lorsqu'elle est disponible.
 - CSS spécifique aux petits écrans et au mode paysage.
 
-Points à vérifier avant fusion :
+Vérifications fonctionnelles complémentaires à réaliser sur appareils réels :
 1. Lancer `npm run build` ou vérifier le job GitHub Actions correspondant.
 2. Vérifier le rendu sur mobile portrait, mobile paysage et desktop.
 3. Vérifier les transitions série → repos → série suivante, puis exercice suivant.

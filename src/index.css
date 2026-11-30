@@ -388,3 +388,20 @@ button:disabled{opacity:.4;cursor:not-allowed}
   .set-prescription strong{font-size:14px}
   .focus-player-footer{grid-column:1/-1;grid-row:4;height:62px}
 }
+
+.exercise-heading-tools{flex-shrink:0;display:flex;align-items:center;gap:7px}
+.exercise-help-button{border:1px solid #354132;background:#171e17;color:#b0bea9;border-radius:9px;padding:9px 10px;font-size:10px;font-weight:700}
+.exercise-help-button:hover,.edit-sets-button:hover{border-color:#829c5b;color:#d8f5b0}
+.exercise-instructions-list{padding-left:22px;margin:4px 0 18px;color:#c4cec0;font-size:13px;line-height:1.7}
+.exercise-instructions-list li{padding-left:5px;margin:8px 0}
+.exercise-tip{display:grid;gap:5px;border:1px solid #405137;background:#202a1d;border-radius:11px;padding:12px;color:#c3d0ba;font-size:12px;line-height:1.55}
+.exercise-tip strong{color:#c8f77c;font-size:9px;letter-spacing:1px;text-transform:uppercase}
+.instructions-empty{color:#97a392;font-size:12px;line-height:1.5}
+@media(max-width:760px){
+  .exercise-heading-tools{gap:5px}
+  .exercise-help-button{padding:8px 8px;font-size:9px}
+}
+@media(max-width:370px){
+  .exercise-heading-tools{gap:4px}
+  .exercise-help-button,.edit-sets-button{padding:7px;font-size:8px}
+}

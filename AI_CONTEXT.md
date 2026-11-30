@@ -149,7 +149,18 @@ Le socle de cette évolution a été fusionné via la [PR #3](https://github.com
 5. Changer la langue dans Profil et vérifier le retour après rechargement ; vérifier les noms traduits et que l’agenda/historique existants restent présents.
 6. Vérifier que l’absence de support audio/Wake Lock n’empêche pas l’entraînement.
 
-## 7. Règles de contribution à respecter
+## 7. Sifflet réel et son personnalisé (30 novembre 2026)
+
+- Le sifflet synthétique Web Audio a été remplacé par un véritable son court de sifflet d'arbitre de football.
+- Fichier embarqué : `public/audio/football-referee-whistle.wav`, servi avec `import.meta.env.BASE_URL` pour respecter le chemin GitHub Pages.
+- Provenance : « Referee whistle sound.wav » de Rosa-Orenes256, Freesound sound ID 538422, sous Creative Commons 0 / CC0 (domaine public). Source : https://freesound.org/people/Rosa-Orenes256/sounds/538422/ . La page source décrit explicitement un arbitre qui souffle dans son sifflet pour des sports comme le football ; elle affiche CC0.
+- Dans « Personnaliser tes séries », section « Son des alertes », l'utilisateur peut choisir un fichier audio local (MP3, WAV, M4A, AAC, OGG, OPUS ou WEBM), jusqu'à 10 Mo, écouter un aperçu, puis revenir au sifflet de football d'origine.
+- Le son choisi est conservé sur l'appareil dans IndexedDB (`fitflow-media`, store `audio`, clé `workout-signal`) ; le binaire n'est pas sérialisé dans LocalStorage ni envoyé au serveur. Le son personnalisé est propre à ce navigateur/appareil.
+- Le bouton de volume du lecteur continue de mettre en sourdine les signaux ; le guidage vocal est indépendant. Les alertes d'avertissement de 10 secondes restent un bref bip Web Audio, tandis que les transitions utilisent le sifflet choisi.
+- Fichiers touchés : `public/audio/football-referee-whistle.wav`, `public/audio/SOURCES.md`, `src/utils/workoutSoundStorage.js`, `src/components/WorkoutPlayer.jsx`, `src/index.css`, `src/i18n.js`.
+- À vérifier : build Vite, test du sifflet embarqué, import/lecture/rechargement/suppression d'un son personnalisé, fonctionnement du son après minuterie longue sur Chrome Android et Safari iOS, mode muet et traductions FR/EN/ES.
+
+## 8. Règles de contribution à respecter
 
 1. **Lire avant de modifier.** Au début d'une nouvelle session, lire ce fichier, le `README.md`, puis les fichiers source directement concernés. Vérifier la branche et l'état du dépôt.
 2. **Le code fait foi.** Si une information de ce contexte contredit le code actuel, investiguer et mettre à jour ce document.
@@ -171,7 +182,7 @@ Le socle de cette évolution a été fusionné via la [PR #3](https://github.com
 - **État :** fusionné dans `main` et déployé.
 - **À suivre :** essais fonctionnels sur téléphones réels (portrait/paysage, audio, synthèse vocale, Wake Lock, plein écran) et ajout ultérieur de vraies images/vidéos de démonstration dans le catalogue.
 
-## 8. Format conseillé pour les prochaines notes
+## 9. Format conseillé pour les prochaines notes
 
 À la fin d'une tâche importante, ajouter ou actualiser un bref bloc :
 

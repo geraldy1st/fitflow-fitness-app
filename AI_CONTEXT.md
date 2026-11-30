@@ -114,7 +114,7 @@ Vérifications fonctionnelles complémentaires à réaliser sur appareils réels
 
 ## 6. Évolution du lecteur : blocs 30/60/10, Tabata et langues
 
-Branche de travail : `feature/tabata-language`. PR : [#3](https://github.com/geraldy1st/fitflow-fitness-app/pull/3). Cette évolution est en cours de revue ; ne pas la considérer publiée avant fusion et déploiement GitHub Pages.
+Le socle de cette évolution a été fusionné via la [PR #3](https://github.com/geraldy1st/fitflow-fitness-app/pull/3) (commit `9d2df7f5513274ecca246e6efe15a5e772a20723`) et déployé avec succès. Les raffinements post-fusion de la branche `feature/tabata-language` sont destinés à la PR complémentaire #4 ; ne pas les considérer publiés avant fusion et déploiement.
 
 ### Organisation de l’écran d’entraînement
 - Lecteur vertical fixe, sans défilement.
@@ -136,8 +136,9 @@ Branche de travail : `feature/tabata-language`. PR : [#3](https://github.com/ger
 - Préférence persistée dans le profil LocalStorage : `language` = `fr` (par défaut), `en` ou `es`.
 - Dictionnaire et helpers centralisés dans `src/i18n.js` : `t`, `localizeExercise`, `localizeMeal`, `localeTag`.
 - Le choix est présent dans `ProfileSetup.jsx`. L’application transmet la langue active à l’accueil, la navigation, le catalogue, le lecteur, l’agenda et le scanner nutritionnel.
+- Le scanner transmet désormais `locale` à `supabase/functions/meal-scan/index.ts`. Le prompt demande au modèle de produire `mealName`, les noms d’aliments et les incertitudes en français, anglais ou espagnol selon la langue choisie ; les messages d’erreur connus du service sont également traduits dans l’interface.
 - Les données existantes du profil sont conservées ; l’absence de `language` doit rester équivalente au français.
-- Les noms d’exercices et les repas prédéfinis ont des traductions. Les noms libres, noms de repas saisis par l’utilisateur et réponses libres du service IA ne sont pas traduits automatiquement.
+- Les noms d’exercices et les repas prédéfinis ont des traductions. Les contenus saisis librement par l’utilisateur (noms de séances, aliments ou notes) et les anciennes entrées du journal restent dans leur langue d’origine ; seuls les textes d’interface et les contenus générés après l’activation de la langue sont localisés.
 - Les données stockées et les valeurs de catégories doivent rester compatibles avec l’historique existant ; traduire l’affichage sans modifier les identifiants canoniques ni les clés LocalStorage.
 
 ### Vérifications manuelles recommandées

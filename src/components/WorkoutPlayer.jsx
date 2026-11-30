@@ -193,6 +193,7 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
     if (completedForExercise + 1 < setCount) {
       previousRemainingRef.current = (exercise.restSeconds || 60) + 1;
       timer.start(exercise.restSeconds || 60);
+      playWhistle('start');
       if (voiceEnabled) speak(t('Série terminée. Temps de repos.', locale));
     } else {
       timer.reset(0);
@@ -235,7 +236,7 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
       setCustomSoundName(file.name);
       setSoundError('');
     } catch (error) {
-      setSoundError(error?.message || t('Impossible d’enregistrer ce son sur cet appareil.', locale));
+      setSoundError(t(error?.message || 'Impossible d’enregistrer ce son sur cet appareil.', locale));
     }
   };
 
@@ -248,7 +249,7 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
       setCustomSoundName('');
       setSoundError('');
     } catch (error) {
-      setSoundError(error?.message || t('Impossible de restaurer le sifflet de football.', locale));
+      setSoundError(t(error?.message || 'Impossible de restaurer le sifflet de football.', locale));
     }
   };
 
@@ -301,8 +302,8 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
         setCustomSoundUrl(url);
         setCustomSoundName(record.name || t('Son personnalisé', locale));
       })
-      .catch(() => {
-        if (active) setSoundError(t('Le son enregistré sur cet appareil n’a pas pu être chargé.', locale));
+      .catch((error) => {
+        if (active) setSoundError(t(error?.message || 'Le son enregistré sur cet appareil n’a pas pu être chargé.', locale));
       });
 
     return () => {

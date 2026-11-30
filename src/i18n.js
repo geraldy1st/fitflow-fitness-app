@@ -295,6 +295,57 @@ Object.assign(dictionaries.es, {
   'Poids':'Peso'
 });
 
+const localizedMealContent = {
+  'breakfast-1': {
+    en: { name:'Skyr, oats & fruit bowl', ingredients:['Skyr or high-protein yogurt','Rolled oats','Berries or banana','A few nuts'] },
+    es: { name:'Bol de skyr, avena y fruta', ingredients:['Skyr o yogur alto en proteínas','Copos de avena','Frutos rojos o plátano','Unos frutos secos'] }
+  },
+  'lunch-1': {
+    en: { name:'Chicken, rice & vegetables', ingredients:['Chicken or tofu','Rice','Broccoli and carrots','Olive oil, lemon and herbs'] },
+    es: { name:'Pollo, arroz y verduras', ingredients:['Pollo o tofu','Arroz','Brócoli y zanahorias','Aceite de oliva, limón y hierbas'] }
+  },
+  'dinner-1': {
+    en: { name:'Salmon, potatoes & salad', ingredients:['Salmon or chickpeas','Potatoes','Green salad','Lemon yogurt'] },
+    es: { name:'Salmón, patatas y ensalada', ingredients:['Salmón o garbanzos','Patatas','Ensalada verde','Yogur al limón'] }
+  },
+  'snack-1': {
+    en: { name:'Peanut butter & fruit toast', ingredients:['Wholegrain bread','Peanut butter','Apple or pear'] },
+    es: { name:'Tostada de crema de cacahuete y fruta', ingredients:['Pan integral','Crema de cacahuete','Manzana o pera'] }
+  },
+  'breakfast-2': {
+    en: { name:'Egg & avocado toast', ingredients:['Wholegrain bread','Eggs','Avocado','Cherry tomatoes'] },
+    es: { name:'Tostadas de huevo y aguacate', ingredients:['Pan integral','Huevos','Aguacate','Tomates cherry'] }
+  },
+  'lunch-2': {
+    en: { name:'Quinoa, feta & chickpea bowl', ingredients:['Quinoa','Chickpeas','Feta','Cucumber and tomato'] },
+    es: { name:'Bowl de quinoa, feta y garbanzos', ingredients:['Quinoa','Garbanzos','Feta','Pepino y tomate'] }
+  },
+  'dinner-2': {
+    en: { name:'Spinach omelette & potatoes', ingredients:['Eggs','Spinach','Potatoes','Cream cheese'] },
+    es: { name:'Tortilla de espinacas y patatas', ingredients:['Huevos','Espinacas','Patatas','Queso fresco'] }
+  },
+  'snack-2': {
+    en: { name:'Cottage cheese, honey & almonds', ingredients:['Cottage cheese','Honey','Almonds','Cinnamon'] },
+    es: { name:'Queso fresco batido, miel y almendras', ingredients:['Queso fresco batido','Miel','Almendras','Canela'] }
+  },
+  'breakfast-3': {
+    en: { name:'Apple & cinnamon porridge', ingredients:['Oats','Milk','Apple','Chia seeds'] },
+    es: { name:'Gachas de avena con manzana y canela', ingredients:['Copos de avena','Leche','Manzana','Semillas de chía'] }
+  },
+  'lunch-3': {
+    en: { name:'Turkey & salad wrap', ingredients:['Wholegrain wrap','Turkey','Lettuce','Carrots and yogurt'] },
+    es: { name:'Wrap de pavo y verduras frescas', ingredients:['Tortilla integral','Pavo','Lechuga','Zanahorias y yogur'] }
+  },
+  'dinner-3': {
+    en: { name:'Stir-fried tofu, noodles & vegetables', ingredients:['Tofu','Noodles','Pepper and zucchini','Soy sauce'] },
+    es: { name:'Tofu salteado, noodles y verduras', ingredients:['Tofu','Fideos','Pimiento y calabacín','Salsa de soja'] }
+  },
+  'snack-3': {
+    en: { name:'Hummus & vegetable sticks', ingredients:['Hummus','Carrot','Cucumber','Pita bread'] },
+    es: { name:'Hummus y bastones de verduras', ingredients:['Hummus','Zanahoria','Pepino','Pan de pita'] }
+  }
+};
+
 export function t(value, locale = 'fr') {
   if (!value || locale === 'fr') return value;
   return dictionaries[locale]?.[value] || value;
@@ -309,7 +360,8 @@ export function localizeExercise(exercise, locale = 'fr') {
 
 export function localizeMeal(meal, locale = 'fr') {
   if (locale === 'fr') return meal;
-  return { ...meal, type: mealTranslations[locale]?.[meal.type] || meal.type };
+  const translated = localizedMealContent[meal.id]?.[locale] || {};
+  return { ...meal, ...translated, type: mealTranslations[locale]?.[meal.type] || meal.type };
 }
 
 export function localeTag(locale = 'fr') {

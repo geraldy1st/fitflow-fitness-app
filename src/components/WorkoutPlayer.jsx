@@ -11,6 +11,7 @@ export default function WorkoutPlayer({ workout, onClose, onFinish }) {
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
+  const [instructionsOpen, setInstructionsOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const audioContextRef = useRef(null);
@@ -189,6 +190,7 @@ export default function WorkoutPlayer({ workout, onClose, onFinish }) {
     const nextIndex = Math.min(workout.length - 1, Math.max(0, index + delta));
     if (nextIndex !== index) {
       setEditorOpen(false);
+      setInstructionsOpen(false);
       timer.reset(workout[nextIndex].restSeconds || 60);
       setIndex(nextIndex);
       if (voiceEnabled && 'speechSynthesis' in window) {
@@ -297,7 +299,10 @@ export default function WorkoutPlayer({ workout, onClose, onFinish }) {
             <h1>{exercise.name}</h1>
             <p className="muscle-label">{exercise.muscleGroup}</p>
           </div>
-          <button className="edit-sets-button" onClick={() => setEditorOpen(true)}>Modifier</button>
+          <div className="exercise-heading-tools">
+            <button className="exercise-help-button" onClick={() => setInstructionsOpen(true)}>Consignes</button>
+            <button className="edit-sets-button" onClick={() => setEditorOpen(true)}>Modifier</button>
+          </div>
         </section>
 
         <section className="focus-work-area">
@@ -357,6 +362,28 @@ export default function WorkoutPlayer({ workout, onClose, onFinish }) {
             {nextSetIndex === -1 && index < workout.length - 1 ? <ChevronRight size={19} /> : null}
           </button>
         </footer>
+
+
+        {instructionsOpen && (
+          <div className="set-editor-backdrop" role="presentation" onClick={() => setInstructionsOpen(false)}>
+            <section className="set-editor instructions-editor" role="dialog" aria-modal="true" aria-labelledby="exercise-instructions-title" onClick={(event) => event.stopPropagation()}>
+              <header>
+                <div>
+                  <span>TECHNIQUE & CONSEILS</span>
+                  <h2 id="exercise-instructions-title">{exercise.name}</h2>
+                </div>
+                <button className="icon-btn" onClick={() => setInstructionsOpen(false)} aria-label="Fermer"><X size={18} /></button>
+              </header>
+              {exercise.instructions?.length ? (
+                <ol className="exercise-instructions-list">
+                  {exercise.instructions.map((step, i) => <li key={i}>{step}</li>)}
+                </ol>
+              ) : <p className="instructions-empty">Aucune consigne détaillée n'est renseignée pour cet exercice.</p>}
+              {exercise.tips && <p className="exercise-tip"><strong>Conseil</strong>{exercise.tips}</p>}
+              <button className="primary-btn editor-done-button" onClick={() => setInstructionsOpen(false)}>Compris</button>
+            </section>
+          </div>
+        )}
 
         {editorOpen && (
           <div className="set-editor-backdrop" role="presentation" onClick={() => setEditorOpen(false)}>

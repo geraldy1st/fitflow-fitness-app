@@ -112,7 +112,43 @@ Vérifications fonctionnelles complémentaires à réaliser sur appareils réels
 6. Confirmer que le composant conserve le contrat de `onFinish` et que `onClose` fonctionne comme avant.
 7. Pour toute évolution ultérieure, vérifier à nouveau le build et le déploiement Pages.
 
-## 6. Règles de contribution à respecter
+## 6. Évolution du lecteur : blocs 30/60/10, Tabata et langues
+
+Branche de travail : `feature/tabata-language`. PR : [#3](https://github.com/geraldy1st/fitflow-fitness-app/pull/3). Cette évolution est en cours de revue ; ne pas la considérer publiée avant fusion et déploiement GitHub Pages.
+
+### Organisation de l’écran d’entraînement
+- Lecteur vertical fixe, sans défilement.
+- Répartition visuelle approximative de l’espace disponible : démonstration (image/vidéo) 30 %, chronomètre et commandes 60 %, résumé des séries 10 %.
+- Le bouton principal « Série terminée » est en bas du bloc chronomètre.
+- Le résumé des séries garde un compte très lisible, des points de progression, la prescription en répétitions et, si définie, la charge.
+- Les répétitions/charges et les consignes restent dans des panneaux secondaires.
+
+### Mode manuel et mode Tabata
+- Paramètre de profil `showSetCompleteButton` : `true` par défaut pour préserver l’expérience existante.
+- Quand ce bouton est masqué depuis « Personnaliser tes séries », le lecteur bascule en mode Tabata automatique.
+- Préférences profil : `tabataWorkSeconds` (20 s par défaut), `tabataRestSeconds` (10 s par défaut) et `tabataSoundEnabled`.
+- Le mode Tabata démarre par un intervalle d’effort. À expiration, le lecteur valide automatiquement une série, joue un signal sonore de type sifflet lorsque le son est activé, puis lance un repos facultatif. À la fin du repos, le prochain effort démarre automatiquement.
+- À la fin des séries d’un exercice, le lecteur démarre automatiquement l’exercice suivant ; après le dernier, il enregistre la séance complète.
+- Les durées d’effort et de repos sont modifiables (effort 5–300 s, repos 0–180 s). Un repos à 0 permet un enchaînement direct.
+- Le son et le guidage vocal restent facultatifs. Les API audio, de synthèse vocale, de vibration et de Screen Wake Lock dépendent du navigateur/appareil.
+
+### Langues
+- Préférence persistée dans le profil LocalStorage : `language` = `fr` (par défaut), `en` ou `es`.
+- Dictionnaire et helpers centralisés dans `src/i18n.js` : `t`, `localizeExercise`, `localizeMeal`, `localeTag`.
+- Le choix est présent dans `ProfileSetup.jsx`. L’application transmet la langue active à l’accueil, la navigation, le catalogue, le lecteur, l’agenda et le scanner nutritionnel.
+- Les données existantes du profil sont conservées ; l’absence de `language` doit rester équivalente au français.
+- Les noms d’exercices et les repas prédéfinis ont des traductions. Les noms libres, noms de repas saisis par l’utilisateur et réponses libres du service IA ne sont pas traduits automatiquement.
+- Les données stockées et les valeurs de catégories doivent rester compatibles avec l’historique existant ; traduire l’affichage sans modifier les identifiants canoniques ni les clés LocalStorage.
+
+### Vérifications manuelles recommandées
+1. Confirmer portrait/paysage et les proportions de blocs sur plusieurs hauteurs d’écran.
+2. En manuel : valider plusieurs séries, démarrer/pause/ajuster le repos, puis passer à l’exercice suivant.
+3. En Tabata : faire plusieurs cycles avec repos > 0 puis repos = 0, vérifier les sons et le passage automatique entre exercices.
+4. Vérifier qu’une séance complète Tabata est enregistrée comme terminée dans l’agenda, avec le détail des séries.
+5. Changer la langue dans Profil et vérifier le retour après rechargement ; vérifier les noms traduits et que l’agenda/historique existants restent présents.
+6. Vérifier que l’absence de support audio/Wake Lock n’empêche pas l’entraînement.
+
+## 7. Règles de contribution à respecter
 
 1. **Lire avant de modifier.** Au début d'une nouvelle session, lire ce fichier, le `README.md`, puis les fichiers source directement concernés. Vérifier la branche et l'état du dépôt.
 2. **Le code fait foi.** Si une information de ce contexte contredit le code actuel, investiguer et mettre à jour ce document.
@@ -134,7 +170,7 @@ Vérifications fonctionnelles complémentaires à réaliser sur appareils réels
 - **État :** fusionné dans `main` et déployé.
 - **À suivre :** essais fonctionnels sur téléphones réels (portrait/paysage, audio, synthèse vocale, Wake Lock, plein écran) et ajout ultérieur de vraies images/vidéos de démonstration dans le catalogue.
 
-## 7. Format conseillé pour les prochaines notes
+## 8. Format conseillé pour les prochaines notes
 
 À la fin d'une tâche importante, ajouter ou actualiser un bref bloc :
 

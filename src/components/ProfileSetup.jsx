@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Activity, Check, Dumbbell, Ruler, Target, UserRound, Weight } from 'lucide-react';
+import { Activity, Check, Dumbbell, Globe2, Ruler, Target, UserRound, Weight } from 'lucide-react';
+import { t } from '../i18n.js';
 
 const equipmentOptions = [
   { id: 'none', label: 'Sans matériel' },
@@ -16,20 +17,28 @@ const goalOptions = [
   { id: 'endurance', label: 'Endurance', desc: 'Cardio et capacité physique' }
 ];
 
-export default function ProfileSetup({ initialProfile, onSave }) {
-  const [profile, setProfile] = useState(initialProfile || {
-    name: '',
-    age: 25,
-    sex: 'female',
-    weight: 65,
-    height: 165,
-    level: 'beginner',
-    goal: 'maintain',
-    activity: 'light',
-    equipment: ['none']
-  });
+const defaultProfile = {
+  name: '',
+  age: 25,
+  sex: 'female',
+  weight: 65,
+  height: 165,
+  level: 'beginner',
+  goal: 'maintain',
+  activity: 'light',
+  equipment: ['none'],
+  language: 'fr',
+  showSetCompleteButton: true,
+  tabataWorkSeconds: 20,
+  tabataRestSeconds: 10,
+  tabataSoundEnabled: true
+};
 
+export default function ProfileSetup({ initialProfile, onSave, locale = 'fr' }) {
+  const [profile, setProfile] = useState({ ...defaultProfile, ...(initialProfile || {}) });
+  const language = profile.language || locale;
   const update = (key, value) => setProfile((current) => ({ ...current, [key]: value }));
+
   const toggleEquipment = (id) => {
     const current = profile.equipment || [];
     if (id === 'none') {
@@ -42,64 +51,73 @@ export default function ProfileSetup({ initialProfile, onSave }) {
 
   const submit = (event) => {
     event.preventDefault();
-    if (!profile.equipment?.length) {
-      update('equipment', ['none']);
-      onSave({ ...profile, age: Number(profile.age), weight: Number(profile.weight), height: Number(profile.height), equipment: ['none'] });
-      return;
-    }
     onSave({
       ...profile,
       age: Number(profile.age),
       weight: Number(profile.weight),
-      height: Number(profile.height)
+      height: Number(profile.height),
+      equipment: profile.equipment?.length ? profile.equipment : ['none'],
+      language: profile.language || 'fr',
+      showSetCompleteButton: profile.showSetCompleteButton !== false,
+      tabataWorkSeconds: Math.max(5, Math.min(300, Number(profile.tabataWorkSeconds) || 20)),
+      tabataRestSeconds: Math.max(0, Math.min(180, Number(profile.tabataRestSeconds ?? 10) || 0))
     });
   };
 
   return (
     <div className="setup-wrap">
       <form className="setup-card" onSubmit={submit}>
-        <div className="eyebrow">PERSONNALISATION</div>
-        <h1>Construisons ton<br /><span>plan de départ.</span></h1>
-        <p className="muted">Quelques informations pour adapter tes séances et tes recommandations.</p>
+        <div className="eyebrow">{t('PERSONNALISATION', language)}</div>
+        <h1>{t('Construisons ton', language)}<br /><span>{t('plan de départ.', language)}</span></h1>
+        <p className="muted">{t('Quelques informations pour adapter tes séances et tes recommandations.', language)}</p>
 
         <section className="form-section">
-          <h3><UserRound size={18} /> Profil</h3>
+          <h3><UserRound size={18} /> {t('Profil', language)}</h3>
           <div className="form-grid">
-            <label>Prénom ou pseudo
-              <input value={profile.name || ''} onChange={(e) => update('name', e.target.value)} placeholder="Comment t'appeler ?" maxLength="40" />
+            <label>{t('Prénom ou pseudo', language)}
+              <input value={profile.name || ''} onChange={(e) => update('name', e.target.value)} placeholder={t('Comment t’appeler ?', language)} maxLength="40" />
             </label>
-            <label>Âge
+            <label>{t('Âge', language)}
               <input type="number" min="16" max="100" required value={profile.age} onChange={(e) => update('age', e.target.value)} />
             </label>
-            <label>Sexe utilisé pour l'estimation BMR
+            <label>{t("Sexe utilisé pour l'estimation BMR", language)}
               <select value={profile.sex} onChange={(e) => update('sex', e.target.value)}>
-                <option value="female">Femme</option>
-                <option value="male">Homme</option>
-                <option value="other">Autre / non spécifié</option>
+                <option value="female">{t('Femme', language)}</option>
+                <option value="male">{t('Homme', language)}</option>
+                <option value="other">{t('Autre / non spécifié', language)}</option>
               </select>
             </label>
-            <label><Weight size={14} /> Poids (kg)
+            <label><Weight size={14} /> {t('Poids (kg)', language)}
               <input type="number" min="30" max="300" required value={profile.weight} onChange={(e) => update('weight', e.target.value)} />
             </label>
-            <label><Ruler size={14} /> Taille (cm)
+            <label><Ruler size={14} /> {t('Taille (cm)', language)}
               <input type="number" min="100" max="240" required value={profile.height} onChange={(e) => update('height', e.target.value)} />
             </label>
-            <label><Activity size={14} /> Niveau
+            <label><Activity size={14} /> {t('Niveau', language)}
               <select value={profile.level} onChange={(e) => update('level', e.target.value)}>
-                <option value="beginner">Débutant</option>
-                <option value="intermediate">Intermédiaire</option>
-                <option value="advanced">Avancé</option>
+                <option value="beginner">{t('Débutant', language)}</option>
+                <option value="intermediate">{t('Intermédiaire', language)}</option>
+                <option value="advanced">{t('Avancé', language)}</option>
               </select>
             </label>
           </div>
         </section>
 
         <section className="form-section">
-          <h3><Target size={18} /> Objectif principal</h3>
+          <h3><Globe2 size={18} /> {t('Langue de l’application', language)}</h3>
+          <select value={language} onChange={(e) => update('language', e.target.value)}>
+            <option value="fr">{t('Français', language)}</option>
+            <option value="en">{t('Anglais', language)}</option>
+            <option value="es">{t('Espagnol', language)}</option>
+          </select>
+        </section>
+
+        <section className="form-section">
+          <h3><Target size={18} /> {t('Objectif principal', language)}</h3>
           <div className="goal-grid">
             {goalOptions.map((goal) => (
               <button type="button" key={goal.id} className={'goal-option ' + (profile.goal === goal.id ? 'selected' : '')} onClick={() => update('goal', goal.id)}>
-                <strong>{goal.label}</strong><small>{goal.desc}</small>
+                <strong>{t(goal.label, language)}</strong><small>{t(goal.desc, language)}</small>
                 {profile.goal === goal.id && <Check size={17} />}
               </button>
             ))}
@@ -107,28 +125,28 @@ export default function ProfileSetup({ initialProfile, onSave }) {
         </section>
 
         <section className="form-section">
-          <h3><Dumbbell size={18} /> Matériel disponible</h3>
+          <h3><Dumbbell size={18} /> {t('Matériel disponible', language)}</h3>
           <div className="equipment-grid">
             {equipmentOptions.map((item) => (
               <button type="button" key={item.id} className={'equip-option ' + (profile.equipment?.includes(item.id) ? 'selected' : '')} onClick={() => toggleEquipment(item.id)}>
-                {profile.equipment?.includes(item.id) && <Check size={15} />} {item.label}
+                {profile.equipment?.includes(item.id) && <Check size={15} />} {t(item.label, language)}
               </button>
             ))}
           </div>
         </section>
 
         <section className="form-section">
-          <h3><Activity size={18} /> Activité quotidienne</h3>
+          <h3><Activity size={18} /> {t('Activité quotidienne', language)}</h3>
           <select value={profile.activity} onChange={(e) => update('activity', e.target.value)}>
-            <option value="sedentary">Sédentaire</option>
-            <option value="light">Légèrement actif</option>
-            <option value="moderate">Modérément actif</option>
-            <option value="active">Très actif</option>
+            <option value="sedentary">{t('Sédentaire', language)}</option>
+            <option value="light">{t('Légèrement actif', language)}</option>
+            <option value="moderate">{t('Modérément actif', language)}</option>
+            <option value="active">{t('Très actif', language)}</option>
           </select>
         </section>
 
-        <button className="primary-btn wide" type="submit">{initialProfile ? 'Enregistrer mon profil' : 'Créer mon profil'} <span>→</span></button>
-        <p className="fineprint">Estimations générales, non médicales. Elles ne remplacent pas les conseils d'un professionnel.</p>
+        <button className="primary-btn wide" type="submit">{t(initialProfile ? 'Enregistrer mon profil' : 'Créer mon profil', language)} <span>→</span></button>
+        <p className="fineprint">{t('Estimations générales, non médicales. Elles ne remplacent pas les conseils d’un professionnel.', language)}</p>
       </form>
     </div>
   );

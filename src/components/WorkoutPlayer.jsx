@@ -351,11 +351,16 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
     : t('TEMPS DE REPOS', locale);
 
   const saveSeriesSettings = () => {
+    const nextSoundEnabled = profile?.tabataSoundEnabled === undefined && !showSetCompleteButton
+      ? true
+      : soundEnabled;
     updateProfile({
       showSetCompleteButton,
       tabataWorkSeconds: Math.max(5, Math.min(300, Number(profile?.tabataWorkSeconds) || 20)),
-      tabataRestSeconds: Math.max(0, Math.min(180, Number(profile?.tabataRestSeconds ?? 10) || 0))
+      tabataRestSeconds: Math.max(0, Math.min(180, Number(profile?.tabataRestSeconds ?? 10) || 0)),
+      tabataSoundEnabled: nextSoundEnabled
     });
+    setSoundEnabled(nextSoundEnabled);
     setEditorOpen(false);
   };
 
@@ -522,7 +527,7 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
                   </div>
                 )}
               </div>
-              <button className="primary-btn editor-done-button" onClick={() => { saveSeriesSettings(); if (!showSetCompleteButton) setSoundEnabled(true); }}>{t('Enregistrer', locale)}</button>
+              <button className="primary-btn editor-done-button" onClick={saveSeriesSettings}>{t('Enregistrer', locale)}</button>
             </section>
           </div>
         )}

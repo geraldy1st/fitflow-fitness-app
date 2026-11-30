@@ -83,7 +83,6 @@ Le workflow de déploiement utilise Node.js 22, `npm ci` et `npm run build`. Il 
 
 ## 5. État de la refonte du lecteur d'entraînement
 
-<badge>Not a markdown tag</badge>
 Refonte fusionnée dans `main` via la PR [#2](https://github.com/geraldy1st/fitflow-fitness-app/pull/2), commit de merge squash `ac6cf384f2ce3957adf3b99be2f1f074274a8095`.
 
 - Build sur la branche de la PR : réussi (workflow Build FitFlow, run 28).
@@ -97,7 +96,7 @@ Objectifs et éléments implémentés :
 - Progression des séries sous forme de grand compteur et de points, sans liste de cases à cocher sur l'écran principal.
 - Résumé des répétitions et de la charge pour la série active.
 - Bouton principal large « SÉRIE TERMINÉE » ; au terme d'un exercice, proposition de passer à l'exercice suivant ou d'enregistrer la séance.
-- Édition des répétitions et charges dans une fenêtre secondaire « Modifier ».
+- Édition des répétitions et charges dans une fenêtre secondaire « Modifier » ; les consignes techniques sont accessibles via le panneau « Consignes ».
 - Contrôles du temps de repos (pause, relance, +/- 15 s, passer).
 - Sons et guidage vocal optionnels ; retour vocal/signal à la fin du repos et avertissement à dix secondes.
 - Demande de Screen Wake Lock lorsqu'elle est prise en charge par le navigateur.

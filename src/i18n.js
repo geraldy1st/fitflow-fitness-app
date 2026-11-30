@@ -391,6 +391,24 @@ Object.assign(dictionaries.es, {
   'STRENGTH':'FUERZA','CORE':'CORE','CARDIO':'CARDIO'
 });
 
+
+Object.assign(dictionaries.en, {
+  'VOIX':'VOICE',
+  'Séance full body':'Full body workout',
+  'Séance à la maison':'At-home workout',
+  'Séance avec matériel':'Workout with equipment',
+  'Aperçu du repas à analyser':'Preview of the meal to analyze',
+  'Nom de l’aliment':'Food name'
+});
+Object.assign(dictionaries.es, {
+  'VOIX':'VOZ',
+  'Séance full body':'Entrenamiento de cuerpo completo',
+  'Séance à la maison':'Entrenamiento en casa',
+  'Séance avec matériel':'Entrenamiento con equipamiento',
+  'Aperçu du repas à analyser':'Vista previa de la comida que se va a analizar',
+  'Nom de l’aliment':'Nombre del alimento'
+});
+
 export function t(value, locale = 'fr') {
   if (!value || locale === 'fr') return value;
   return dictionaries[locale]?.[value] || value;

@@ -265,7 +265,7 @@ Deno.serve(async (req: Request) => {
     protein: cleanNumber(raw.protein, 0, 500),
     carbs: cleanNumber(raw.carbs, 0, 700),
     fat: cleanNumber(raw.fat, 0, 500)
-  })).filter((item) => item.name !== "Repas non identifiable");
+  })).filter((item) => item.name !== unidentifiedMeal);
 
   if (items.length === 0) {
     const note = Array.isArray(parsed.uncertainties) && parsed.uncertainties.length

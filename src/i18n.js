@@ -251,6 +251,50 @@ const mealTranslations = {
   es: { 'Petit-déjeuner':'Desayuno','Déjeuner':'Comida','Dîner':'Cena','Collation':'Tentempié' }
 };
 
+
+Object.assign(dictionaries.en, {
+  'Comment t’appeler ?':'What should we call you?',
+  'Bouton « Série terminée »':'“Set complete” button',
+  'Afficher le bouton de validation manuelle':'Show the manual completion button',
+  'Chaque intervalle d’effort valide automatiquement une série. Le sifflet signale les transitions.':'Each work interval automatically completes a set. The whistle signals each transition.',
+  'Exercice précédent':'Previous exercise',
+  'Réinitialiser le minuteur':'Reset timer',
+  'Retirer 15 secondes':'Subtract 15 seconds',
+  'Ajouter 15 secondes':'Add 15 seconds',
+  'Fermer':'Close',
+  'Guidage vocal activé.':'Voice guidance enabled.',
+  'SÉRIES':'SETS',
+  'Série':'Set',
+  'Séries':'Sets',
+  'Exercice':'Exercise',
+  'Français':'French',
+  'Anglais':'English',
+  'Espagnol':'Spanish',
+  'Démonstration':'DEMO',
+  'Poids':'Weight'
+});
+Object.assign(dictionaries.es, {
+  'Comment t’appeler ?':'¿Cómo te llamamos?',
+  'Bouton « Série terminée »':'Botón «Serie completada»',
+  'Afficher le bouton de validation manuelle':'Mostrar el botón de confirmación manual',
+  'Chaque intervalle d’effort valide automatiquement une série. Le sifflet signale les transitions.':'Cada intervalo de esfuerzo completa una serie automáticamente. El silbato señala cada transición.',
+  'Exercice précédent':'Ejercicio anterior',
+  'Réinitialiser le minuteur':'Reiniciar temporizador',
+  'Retirer 15 secondes':'Quitar 15 segundos',
+  'Ajouter 15 secondes':'Añadir 15 segundos',
+  'Fermer':'Cerrar',
+  'Guidage vocal activé.':'Guía por voz activada.',
+  'SÉRIES':'SERIES',
+  'Série':'Serie',
+  'Séries':'Series',
+  'Exercice':'Ejercicio',
+  'Français':'Francés',
+  'Anglais':'Inglés',
+  'Espagnol':'Español',
+  'Démonstration':'DEMO',
+  'Poids':'Peso'
+});
+
 export function t(value, locale = 'fr') {
   if (!value || locale === 'fr') return value;
   return dictionaries[locale]?.[value] || value;

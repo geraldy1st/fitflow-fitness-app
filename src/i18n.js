@@ -346,6 +346,51 @@ const localizedMealContent = {
   }
 };
 
+
+Object.assign(dictionaries.en, {
+  'KCAL / JOUR (EST.)':'KCAL / DAY (EST.)',
+  'macros':'macros',
+  'JPG, PNG ou WEBP · 12 Mo maximum':'JPG, PNG or WEBP · 12 MB maximum',
+  'Une photo ne révèle pas toujours le poids exact, l’huile, les sauces ou les ingrédients cachés. Les résultats seront à vérifier et à corriger avant l’ajout.':'A photo cannot always reveal exact weight, oil, sauces or hidden ingredients. Review and correct the results before adding them.',
+  'Ces chiffres restent approximatifs, même après correction des portions. Vérifie les aliments, les quantités et les matières grasses avant de confirmer.':'These figures remain estimates, even after portion corrections. Review the foods, quantities and fats before confirming.',
+  'Cette photo ne peut pas être lue. Essaie un fichier JPG, PNG ou WEBP.':'This photo cannot be read. Try a JPG, PNG or WEBP file.',
+  'Impossible de préparer cette image sur cet appareil.':'Could not prepare this image on this device.',
+  'La compression de la photo a échoué. Essaie une autre image.':'Photo compression failed. Try another image.',
+  'Impossible de lire la photo.':'Could not read the photo.',
+  'Événement(s) copié(s) dans cette semaine.':'event(s) copied to this week.',
+  'Aucun événement à copier depuis la semaine précédente.':'There are no events to copy from the previous week.',
+  'Les événements de la semaine précédente sont déjà présents ou concernent des jours passés.':'Last week’s events are already present or fall on past days.',
+  'Cet exercice est déjà dans la séance.':'This exercise is already in the workout.',
+  'Tu peux planifier uniquement aujourd’hui ou une date future.':'You can only plan today or a future date.',
+  'Ajoute au moins un exercice à cette séance.':'Add at least one exercise to this workout.',
+  'Donne un nom à ton repas.':'Give your meal a name.',
+  'Planning enregistré.':'Plan saved.',
+  'événement(s) copié(s) dans cette semaine.':'event(s) copied to this week.',
+  'Ces valeurs sont prévisionnelles et ne seront pas comptées comme consommées avant validation du repas.':'These values are planned and will not count as eaten until you confirm the meal.',
+  'STRENGTH':'STRENGTH','CORE':'CORE','CARDIO':'CARDIO'
+});
+Object.assign(dictionaries.es, {
+  'KCAL / JOUR (EST.)':'KCAL / DÍA (EST.)',
+  'macros':'macros',
+  'JPG, PNG ou WEBP · 12 Mo maximum':'JPG, PNG o WEBP · 12 MB máximo',
+  'Une photo ne révèle pas toujours le poids exact, l’huile, les sauces ou les ingrédients cachés. Les résultats seront à vérifier et à corriger avant l’ajout.':'Una foto no siempre revela el peso exacto, el aceite, las salsas o los ingredientes ocultos. Revisa y corrige los resultados antes de añadirlos.',
+  'Ces chiffres restent approximatifs, même après correction des portions. Vérifie les aliments, les quantités et les matières grasses avant de confirmer.':'Estas cifras siguen siendo aproximadas incluso después de corregir las porciones. Revisa los alimentos, las cantidades y las grasas antes de confirmar.',
+  'Cette photo ne peut pas être lue. Essaie un fichier JPG, PNG ou WEBP.':'No se puede leer esta foto. Prueba un archivo JPG, PNG o WEBP.',
+  'Impossible de préparer cette image sur cet appareil.':'No se puede preparar esta imagen en este dispositivo.',
+  'La compression de la photo a échoué. Essaie une autre image.':'No se pudo comprimir la foto. Prueba otra imagen.',
+  'Impossible de lire la photo.':'No se puede leer la foto.',
+  'Aucun événement à copier depuis la semaine précédente.':'No hay eventos que copiar de la semana anterior.',
+  'Les événements de la semaine précédente sont déjà présents ou concernent des jours passés.':'Los eventos de la semana anterior ya existen o corresponden a días pasados.',
+  'Cet exercice est déjà dans la séance.':'Este ejercicio ya está en la sesión.',
+  'Tu peux planifier uniquement aujourd’hui ou une date future.':'Solo puedes planificar hoy o una fecha futura.',
+  'Ajoute au moins un exercice à cette séance.':'Añade al menos un ejercicio a esta sesión.',
+  'Donne un nom à ton repas.':'Pon un nombre a tu comida.',
+  'Planning enregistré.':'Plan guardado.',
+  'événement(s) copié(s) dans cette semaine.':'evento(s) copiado(s) a esta semana.',
+  'Ces valeurs sont prévisionnelles et ne seront pas comptées comme consommées avant validation du repas.':'Estos valores son previstos y no contarán como consumidos hasta que confirmes la comida.',
+  'STRENGTH':'FUERZA','CORE':'CORE','CARDIO':'CARDIO'
+});
+
 export function t(value, locale = 'fr') {
   if (!value || locale === 'fr') return value;
   return dictionaries[locale]?.[value] || value;

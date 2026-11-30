@@ -33,7 +33,7 @@ function makeEditableItem(item, index) {
 
   return {
     id: ['food-', Date.now(), '-', index].join(''),
-    name: String(item.name || t('Aliment', locale)).slice(0, 90),
+    name: String(item.name || 'Aliment').slice(0, 90),
     quantityGrams: quantity,
     baseQuantityGrams: quantity,
     ...macros,
@@ -56,7 +56,7 @@ function compressImage(file) {
 
       if (!context) {
         URL.revokeObjectURL(objectUrl);
-        reject(new Error(t('Impossible de préparer cette image sur cet appareil.', locale)));
+        reject(new Error('Impossible de préparer cette image sur cet appareil.'));
         return;
       }
 
@@ -64,13 +64,13 @@ function compressImage(file) {
       URL.revokeObjectURL(objectUrl);
       canvas.toBlob((blob) => {
         if (!blob) {
-          reject(new Error(t('La compression de la photo a échoué. Essaie une autre image.', locale)));
+          reject(new Error('La compression de la photo a échoué. Essaie une autre image.'));
           return;
         }
 
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error(t('Impossible de lire la photo.', locale)));
+        reader.onerror = () => reject(new Error('Impossible de lire la photo.'));
         reader.readAsDataURL(blob);
       }, 'image/jpeg', 0.82);
     };

@@ -494,3 +494,36 @@ Object.assign(dictionaries.en, {
 Object.assign(dictionaries.es, {
   'Séance libre':'Entrenamiento libre'
 });
+
+Object.assign(dictionaries.en, {
+  'Son personnalisé':'Custom sound',
+  'Le son enregistré sur cet appareil n’a pas pu être chargé.':'The sound saved on this device could not be loaded.',
+  'Choisis un fichier audio MP3, WAV, M4A ou OGG.':'Choose an MP3, WAV, M4A or OGG audio file.',
+  'Le fichier audio doit faire 10 Mo maximum.':'The audio file must be 10 MB or smaller.',
+  'Impossible d’enregistrer ce son sur cet appareil.':'Could not save this sound on this device.',
+  'Impossible de restaurer le sifflet de football.':'Could not restore the football whistle.',
+  'Son des alertes':'Alert sound',
+  'Son utilisé':'Sound in use',
+  'Sifflet de football (par défaut)':'Football referee whistle (default)',
+  'Choisir un fichier audio depuis le téléphone':'Choose an audio file from your phone',
+  'Choisir un son':'Choose a sound',
+  'Écouter':'Preview',
+  'Sifflet par défaut':'Default whistle',
+  'MP3, WAV, M4A ou OGG · 10 Mo max. Conservé uniquement sur cet appareil.':'MP3, WAV, M4A or OGG · 10 MB max. Saved only on this device.'
+});
+Object.assign(dictionaries.es, {
+  'Son personnalisé':'Sonido personalizado',
+  'Le son enregistré sur cet appareil n’a pas pu être chargé.':'No se pudo cargar el sonido guardado en este dispositivo.',
+  'Choisis un fichier audio MP3, WAV, M4A ou OGG.':'Elige un archivo de audio MP3, WAV, M4A u OGG.',
+  'Le fichier audio doit faire 10 Mo maximum.':'El archivo de audio debe tener un máximo de 10 MB.',
+  'Impossible d’enregistrer ce son sur cet appareil.':'No se pudo guardar este sonido en este dispositivo.',
+  'Impossible de restaurer le sifflet de football.':'No se pudo restaurar el silbato de fútbol.',
+  'Son des alertes':'Sonido de las alertas',
+  'Son utilisé':'Sonido actual',
+  'Sifflet de football (par défaut)':'Silbato de árbitro de fútbol (predeterminado)',
+  'Choisir un fichier audio depuis le téléphone':'Elegir un archivo de audio del teléfono',
+  'Choisir un son':'Elegir un sonido',
+  'Écouter':'Escuchar',
+  'Sifflet par défaut':'Silbato predeterminado',
+  'MP3, WAV, M4A ou OGG · 10 Mo max. Conservé uniquement sur cet appareil.':'MP3, WAV, M4A u OGG · Máx. 10 MB. Se guarda solo en este dispositivo.'
+});

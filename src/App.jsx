@@ -12,7 +12,7 @@ import WeeklyAgenda, { getDateKey } from './components/WeeklyAgenda.jsx';
 import { useLocalStorage } from './hooks/useLocalStorage.js';
 import { calculateNutritionTargets } from './utils/calculations.js';
 import { generateWorkout } from './services/workoutService.js';
-import { localizeExercise, localeTag, t } from './i18n.js';
+import { localizeExercise, localizeMeal, localeTag, t } from './i18n.js';
 
 function getLocalDateKey(date = new Date()) {
   const year = date.getFullYear();
@@ -217,11 +217,11 @@ export default function App() {
               </div>
               <div className="stat-card">
                 <span className="stat-icon orange"><Flame /></span>
-                <strong>{targets.kcal.toLocaleString(localeTag(locale))}</strong><small>KCAL / JOUR (EST.)</small>
+                <strong>{targets.kcal.toLocaleString(localeTag(locale))}</strong><small>{t('KCAL / JOUR (EST.)', locale)}</small>
               </div>
               <div className="stat-card">
                 <span className="stat-icon"><BarChart3 /></span>
-                <strong>{profile.level === 'beginner' ? 'Débutant' : profile.level === 'intermediate' ? 'Intermédiaire' : 'Avancé'}</strong>
+                <strong>{t(profile.level === 'beginner' ? 'Débutant' : profile.level === 'intermediate' ? 'Intermédiaire' : 'Avancé', locale)}</strong>
                 <small>{t('TON NIVEAU', locale)}</small>
               </div>
             </div>
@@ -282,7 +282,9 @@ export default function App() {
           <div className="page-content">
             <PageTitle eyebrow={t('BIBLIOTHÈQUE', locale)} title={t('Catalogue d’exercices', locale)} text={t('Consulte les mouvements disponibles dans le prototype.', locale)} />
             <div className="exercise-list">
-              {exercises.map((exercise) => (
+              {exercises.map((rawExercise) => {
+                const exercise = localizeExercise(rawExercise, locale);
+                return (
                 <article className="catalog-card" key={exercise.id}>
                   <div className="catalog-emoji large">{exercise.type === 'cardio' ? '⚡' : exercise.type === 'core' ? '🧘' : '💪'}</div>
                   <div className="catalog-details">
@@ -292,10 +294,10 @@ export default function App() {
                     <div className="instructions-inline">
                       {exercise.instructions.map((step, index) => <p key={index}>{index + 1}. {step}</p>)}
                     </div>
-                    <span className="tiny-pill">{exercise.equipment.includes('none') ? 'Poids du corps' : 'Matériel'}</span>
+                    <span className="tiny-pill">{exercise.equipment.includes('none') ? t('Poids du corps', locale) : t('Matériel', locale)}</span>
                   </div>
                 </article>
-              ))}
+              ); })}
             </div>
           </div>
         )}
@@ -322,9 +324,9 @@ export default function App() {
               </div>
               <div className="daily-progress-track"><div style={{ width: `${Math.min(100, targets.kcal > 0 ? consumed.calories / targets.kcal * 100 : 0)}%` }} /></div>
               <div className="macro-bars">
-                <DailyMacro label="Protéines" amount={consumed.protein} target={targets.protein} color="lime" />
-                <DailyMacro label="Glucides" amount={consumed.carbs} target={targets.carbs} color="blue" />
-                <DailyMacro label="Lipides" amount={consumed.fat} target={targets.fat} color="orange" />
+                <DailyMacro label={t('Protéines', locale)} amount={consumed.protein} target={targets.protein} color="lime" />
+                <DailyMacro label={t('Glucides', locale)} amount={consumed.carbs} target={targets.carbs} color="blue" />
+                <DailyMacro label={t('Lipides', locale)} amount={consumed.fat} target={targets.fat} color="orange" />
               </div>
               <p className="daily-progress-note">{t('Les objectifs sont des repères estimatifs. Les valeurs consommées proviennent de tes repas confirmés.', locale)}</p>
             </div>
@@ -345,15 +347,15 @@ export default function App() {
                 {todaysMeals.map((meal) => (
                   <article className="consumed-meal-card" key={meal.id}>
                     <div className="consumed-meal-top">
-                      <div><small>{meal.type} · {new Date(meal.createdAt).toLocaleTimeString(localeTag(locale), { hour: '2-digit', minute: '2-digit' })}</small><h3>{meal.name}</h3></div>
+                      <div><small>{t(meal.type, locale)} · {new Date(meal.createdAt).toLocaleTimeString(localeTag(locale), { hour: '2-digit', minute: '2-digit' })}</small><h3>{meal.name}</h3></div>
                       <button className="remove-logged-meal" onClick={() => setMealLog((current) => current.filter((entry) => entry.id !== meal.id))} aria-label={`Supprimer ${meal.name}`}><Trash2 size={16} /></button>
                     </div>
                     <p className="consumed-food-names">{meal.items.map((item) => item.quantityGrams ? `${item.name} · ${item.quantityGrams} g` : item.name).join('  •  ')}</p>
                     <div className="consumed-meal-macros">
                       <strong>{meal.totals.calories} kcal</strong>
-                      <span>{meal.totals.protein} g prot.</span>
-                      <span>{meal.totals.carbs} g gluc.</span>
-                      <span>{meal.totals.fat} g lip.</span>
+                      <span>{meal.totals.protein} g {t('Protéines', locale).toLowerCase()}</span>
+                      <span>{meal.totals.carbs} g {t('Glucides', locale).toLowerCase()}</span>
+                      <span>{meal.totals.fat} g {t('Lipides', locale).toLowerCase()}</span>
                     </div>
                     <small className="estimate-log-note">{t('Estimation nutritionnelle approximative', locale)}</small>
                   </article>
@@ -368,11 +370,11 @@ export default function App() {
               </button>
             </div>
             <div className="meal-list" aria-live="polite">
-              {Array.from({ length: 4 }, (_, index) => meals[(mealOffset + index) % meals.length]).map((meal) => (
+              {Array.from({ length: 4 }, (_, index) => meals[(mealOffset + index) % meals.length]).map((rawMeal) => { const meal = localizeMeal(rawMeal, locale); return (
                 <article className="meal-card" key={meal.id}>
                   <div className="meal-info">
-                    <small>{meal.type.toUpperCase()}</small><h3>{meal.name}</h3>
-                    <div className="meal-macros"><span>{meal.kcal} kcal</span><span>{meal.protein}g prot.</span><span>{meal.carbs}g gluc.</span></div>
+                    <small>{t(meal.type, locale).toUpperCase()}</small><h3>{meal.name}</h3>
+                    <div className="meal-macros"><span>{meal.kcal} kcal</span><span>{meal.protein}g {t('Protéines', locale).toLowerCase()}</span><span>{meal.carbs}g {t('Glucides', locale).toLowerCase()}</span></div>
                     <p>{meal.ingredients.join(' · ')}</p>
                   </div>
                 </article>

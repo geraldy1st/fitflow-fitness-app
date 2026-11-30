@@ -235,7 +235,7 @@ export default function WeeklyAgenda({
     : shortDate(weekStart, locale) + ' – ' + fromDateKey(weekEnd).toLocaleDateString(localeTag(locale), { day: 'numeric', month: 'short', year: 'numeric' });
 
   return (
-    <div className="page-content agenda-page">
+    <div className="page-content agenda-page" lang={locale}>
       <div className="agenda-page-heading">
         <div>
           <p className="eyebrow">{t('ORGANISATION PERSONNELLE', locale)}</p>
@@ -335,7 +335,7 @@ export default function WeeklyAgenda({
                       </div>
                       <div className="agenda-event-title">
                         {item.type === 'workout' ? <Dumbbell size={17} /> : <Utensils size={17} />}
-                        <div><strong>{item.title}</strong><small>{item.type === 'workout' ? (item.exercises?.length || 0) + ' ' + t('exercices', locale) : t(item.mealType || 'Repas', locale)}</small></div>
+                        <div><strong>{t(item.title, locale)}</strong><small>{item.type === 'workout' ? (item.exercises?.length || 0) + ' ' + t('exercices', locale) : t(item.mealType || 'Repas', locale)}</small></div>
                       </div>
                       {item.type === 'workout' && item.exercises?.length > 0 && (
                         <p className="agenda-event-description">{item.exercises.map((exercise) => localizeExercise(exercise, locale).name).join(' · ')}</p>
@@ -373,7 +373,7 @@ export default function WeeklyAgenda({
                 {selectedWorkouts.map((entry) => (
                   <article className="agenda-event-card actual-workout" key={entry.id}>
                     <div className="agenda-event-top"><span className="agenda-event-time"><Dumbbell size={13} /> {entry.startedAt ? new Date(entry.startedAt).toLocaleTimeString(localeTag(locale), { hour: '2-digit', minute: '2-digit' }) : t('Séance', locale)}</span><span className={'agenda-event-status ' + (entry.status === 'completed' ? 'done' : '')}>{entry.status === 'completed' ? t('Terminée', locale) : t('Partielle', locale)}</span></div>
-                    <strong className="agenda-actual-title">{entry.title}</strong>
+                    <strong className="agenda-actual-title">{t(entry.title, locale)}</strong>
                     <p className="agenda-event-description">{(entry.exercises || []).map((exercise) => localizeExercise(exercise, locale).name + ' (' + exercise.completedSets + '/' + exercise.totalSets + ')').join(' · ')}</p>
                   </article>
                 ))}

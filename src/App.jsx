@@ -250,7 +250,7 @@ export default function App() {
               <div className="macro-card">
                 <div className="macro-top">
                   <div><small>{t('OBJECTIF ÉNERGIE (EST.)', locale)}</small><h3>{targets.kcal.toLocaleString(localeTag(locale))} <small>kcal</small></h3></div>
-                  <div className="macro-ring"><span>3</span><small>macros</small></div>
+                  <div className="macro-ring"><span>3</span><small>{t('macros', locale)}</small></div>
                 </div>
                 <div className="macro-bars">
                   <MacroBar label={t('Protéines', locale)} amount={targets.protein} unit="g" color="lime" />
@@ -378,7 +378,7 @@ export default function App() {
                     <p>{meal.ingredients.join(' · ')}</p>
                   </div>
                 </article>
-              ))}
+              ); })}
             </div>
             <p className="fineprint">{t('Les calories et macronutriments sont des estimations générales, pas une prescription alimentaire.', locale)}</p>
           </div>

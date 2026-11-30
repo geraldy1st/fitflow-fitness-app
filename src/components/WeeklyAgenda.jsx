@@ -110,7 +110,7 @@ export default function WeeklyAgenda({
         type,
         dateKey: selectedDate,
         time: defaultTime,
-        title: 'Séance full body',
+        title: t('Séance full body', locale),
         notes: '',
         mode: 'home',
         exercises: routine
@@ -144,7 +144,7 @@ export default function WeeklyAgenda({
 
   const regenerateWorkout = (mode) => {
     const routine = generateWorkout(profile, mode);
-    updateForm({ mode, exercises: routine, title: mode === 'home' ? 'Séance à la maison' : 'Séance avec matériel' });
+    updateForm({ mode, exercises: routine, title: t(mode === 'home' ? 'Séance à la maison' : 'Séance avec matériel', locale) });
   };
 
   const addExercise = (exerciseId) => {

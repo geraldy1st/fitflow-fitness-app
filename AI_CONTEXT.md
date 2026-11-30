@@ -1,0 +1,135 @@
+# FitFlow — AI project context
+
+> Document de continuité pour les assistants IA qui contribuent au dépôt.  
+> Dernière mise à jour : 30 novembre 2026.  
+> Le code du dépôt reste la source de vérité : ce document est un résumé de travail et peut devenir obsolète.
+
+## 1. Mission du projet
+
+FitFlow est une application web mobile-first de fitness et de nutrition. L'objectif produit est de proposer une expérience simple et motivante pour organiser les entraînements, suivre les séries réellement effectuées et journaliser les repas.
+
+- Dépôt : https://github.com/geraldy1st/fitflow-fitness-app
+- Application publiée : https://geraldy1st.github.io/fitflow-fitness-app/
+- Langue de l'interface : français.
+- Cible principale : téléphone, avec une expérience adaptée à l'ordinateur.
+- Direction visuelle : fond sombre vert/noir, accent vert lime (#b8f35a), typographies DM Sans et Space Grotesk, composants arrondis et contrastés.
+
+## 2. Stack et architecture
+
+- React 18 avec composants fonctionnels et hooks.
+- Vite 6 pour le serveur de développement et le build.
+- JavaScript (ES modules), CSS global dans `src/index.css`.
+- Lucide React pour les icônes.
+- Persistance prototype principalement dans le navigateur via LocalStorage.
+- Déploiement GitHub Pages par GitHub Actions.
+- Base Vite configurée pour le chemin GitHub Pages : `/fitflow-fitness-app/`.
+
+Commandes usuelles :
+
+```bash
+npm install
+npm run dev
+npm run build
+npm run preview
+```
+
+Le workflow de déploiement utilise Node.js 22, `npm ci` et `npm run build`. Il publie le dossier `dist` lorsque des commits arrivent sur `main`.
+
+## 3. Parcours et fonctionnalités existantes
+
+### Profil et objectifs
+- Écran de configuration du profil via `src/components/ProfileSetup.jsx`.
+- Profil, objectifs et informations utiles au calcul nutritionnel conservés dans le navigateur.
+- Estimations de métabolisme et de besoins énergétiques : ce sont des estimations générales, pas des prescriptions médicales.
+
+### Entraînement
+- Catalogue d'exercices dans `src/data/exercises.json`.
+- Génération de séances selon le profil et l'équipement.
+- Lecteur de séance dans `src/components/WorkoutPlayer.jsx`.
+- Hook de repos dans `src/hooks/useWorkoutTimer.js`.
+- Le suivi d'une séance expose `onFinish` et transmet le nombre de séries validées ainsi que le détail par exercice/série. Préserver ce contrat : l'historique de l'agenda en dépend.
+- Les résultats des séances terminées ou partielles sont enregistrés depuis `src/App.jsx` dans `fitflow-workout-history`.
+
+### Agenda hebdomadaire
+- Interface dans `src/components/WeeklyAgenda.jsx` et son CSS associé.
+- Navigation semaine précédente/suivante et vue lundi-dimanche.
+- Planification de séances et de repas, modification et suppression des éléments futurs.
+- Affichage distinct des éléments planifiés et des activités réellement effectuées.
+- Les éléments planifiés et l'historique d'entraînement sont stockés dans LocalStorage (clés utilisées dans le code, notamment `fitflow-planned-items` et `fitflow-workout-history`).
+- Les repas consommés du journal apparaissent dans l'agenda.
+
+### Nutrition et journal alimentaire
+- Suggestions de repas et journal alimentaire.
+- Composant de scan photo : `src/components/MealScanner.jsx` et CSS associé.
+- Les éléments estimés sont modifiables ; seuls les repas confirmés sont ajoutés au journal.
+- Clé LocalStorage du journal : `fitflow-meal-log`.
+
+### Analyse photo par IA — backend à configurer
+- Une fonction Supabase Edge Function est présente dans `supabase/functions/meal-scan/index.ts`.
+- Migration de quota : `supabase/migrations/202611290001_meal_scan_rate_limit.sql`.
+- L'interface appelle `VITE_MEAL_ANALYSIS_URL`, mais l'analyse réelle reste inactive tant que le projet Supabase, le secret serveur `OPENAI_API_KEY`, la fonction et la variable GitHub Actions ne sont pas configurés.
+- Ne jamais placer de clé OpenAI dans le code client, dans une variable `VITE_*`, ou dans le dépôt.
+- Voir `README.md` pour les étapes de configuration.
+
+## 4. Décisions produit et expérience utilisateur
+
+- Priorité au mobile et aux actions rapides.
+- Réduire les manipulations du téléphone pendant l'entraînement : l'utilisateur peut avoir posé son appareil au sol ou l'avoir rangé.
+- Les informations importantes doivent être très grandes, visibles à distance et compréhensibles en un coup d'œil.
+- Éviter les écrans d'entraînement qui nécessitent de défiler.
+- Distinguer explicitement les activités prévues de celles réellement effectuées.
+- Privilégier les interactions simples et les retours audio facultatifs pendant l'effort.
+- Préserver l'identité sombre/verte de FitFlow et la cohérence des composants.
+
+## 5. État de la refonte du lecteur d'entraînement
+
+Branche de travail : `feature/workout-player-focus`.  
+Cette refonte est en cours de validation et ne doit pas être considérée comme publiée sur `main` tant que la PR n'est pas fusionnée et que le déploiement Pages n'a pas réussi.
+
+Objectifs et éléments implémentés dans la branche :
+- Lecteur occupant la hauteur de l'écran, sans défilement de la page.
+- Ordre visuel : média de l'exercice, identité de l'exercice, chronomètre de repos et résumé numérique des séries.
+- Utilisation d'une vidéo via `videoUrl`, d'une image via `imageUrl` ou d'un `demoUrl` compatible ; affichage d'un pictogramme de remplacement en l'absence de média.
+- Progression des séries sous forme de grand compteur et de points, sans liste de cases à cocher sur l'écran principal.
+- Résumé des répétitions et de la charge pour la série active.
+- Bouton principal large « SÉRIE TERMINÉE » ; au terme d'un exercice, proposition de passer à l'exercice suivant ou d'enregistrer la séance.
+- Édition des répétitions et charges dans une fenêtre secondaire « Modifier ».
+- Contrôles du temps de repos (pause, relance, +/- 15 s, passer).
+- Sons et guidage vocal optionnels ; retour vocal/signal à la fin du repos et avertissement à dix secondes.
+- Demande de Screen Wake Lock lorsqu'elle est prise en charge par le navigateur.
+- Commande de plein écran natif lorsqu'elle est disponible.
+- CSS spécifique aux petits écrans et au mode paysage.
+
+Points à vérifier avant fusion :
+1. Lancer `npm run build` ou vérifier le job GitHub Actions correspondant.
+2. Vérifier le rendu sur mobile portrait, mobile paysage et desktop.
+3. Vérifier les transitions série → repos → série suivante, puis exercice suivant.
+4. Vérifier le marquage d'une séance partielle et d'une séance complète dans l'agenda.
+5. Vérifier les sons, la synthèse vocale et le verrouillage d'écran sur les navigateurs qui les prennent en charge ; ces capacités ne sont pas universelles.
+6. Confirmer que le composant conserve le contrat de `onFinish` et que `onClose` fonctionne comme avant.
+7. Ne pas affirmer que la nouvelle interface est publiée avant un déploiement réussi.
+
+## 6. Règles de contribution à respecter
+
+1. **Lire avant de modifier.** Au début d'une nouvelle session, lire ce fichier, le `README.md`, puis les fichiers source directement concernés. Vérifier la branche et l'état du dépôt.
+2. **Le code fait foi.** Si une information de ce contexte contredit le code actuel, investiguer et mettre à jour ce document.
+3. **Préserver les contrats.** Examiner les props, callbacks, formats de données et clés LocalStorage utilisés par les autres composants avant une refonte.
+4. **Éviter les régressions.** Ne pas supprimer de fonctionnalité existante sans décision explicite. Privilégier des modifications ciblées.
+5. **Sécurité.** Aucun secret, jeton, clé API ou identifiant privé dans le code client ou dans les commits. Les secrets doivent rester côté serveur.
+6. **Données utilisateur.** Le prototype stocke beaucoup de données localement : toute modification de schéma LocalStorage doit prévoir compatibilité ou migration.
+7. **Responsive.** Vérifier au minimum 320 px de largeur et les hauteurs d'écran réduites.
+8. **Accessibilité.** Garder des libellés accessibles sur les boutons icon-only, des contrastes suffisants et des contrôles de taille confortable.
+9. **Valider avant publication.** Exécuter le build et regarder les jobs GitHub Actions. Une modification sur une branche de fonctionnalité n'est pas encore en production.
+10. **Mettre ce fichier à jour.** Après chaque fonctionnalité significative, noter ce qui a changé, les décisions validées, les éventuelles limites et les prochaines étapes.
+
+## 7. Format conseillé pour les prochaines notes
+
+À la fin d'une tâche importante, ajouter ou actualiser un bref bloc :
+
+- **Date :** YYYY-MM-DD
+- **Fonctionnalité :** description
+- **Fichiers touchés :** chemins concernés
+- **Décisions :** choix validés
+- **Validation :** build/tests/Actions et résultat
+- **État :** en cours, fusionné ou publié
+- **À suivre :** prochaine étape concrète

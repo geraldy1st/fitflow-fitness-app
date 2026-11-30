@@ -10,6 +10,10 @@ Prototype responsive React + Vite app. Profile, workout progress and confirmed m
 4. Run `npm run dev` and open the URL Vite displays.
 5. Production build: `npm run build`.
 
+## Development context for AI contributors
+
+The repository also maintains [`AI_CONTEXT.md`](./AI_CONTEXT.md), a continuity note covering the product direction, architecture, current feature status, validated decisions and contribution guardrails. Read it before continuing work across sessions, then verify the current source code and Git branch because the note is a summary and may lag behind implementation.
+
 ## Features
 
 - Profile setup: age, sex (for BMR formula), weight, height, goal, activity and equipment.

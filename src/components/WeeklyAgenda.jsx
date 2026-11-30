@@ -117,13 +117,14 @@ export default function WeeklyAgenda({
       });
     } else {
       const suggestion = defaultMealSuggestion(mealSuggestions, mealSuggestions[0]?.id);
+      const displaySuggestion = suggestion ? localizeMeal(suggestion, locale) : null;
       setForm({
         id: makeId('plan-meal'),
         type,
         dateKey: selectedDate,
         time: defaultTime,
         mealType: 'Déjeuner',
-        title: suggestion?.name || '',
+        title: displaySuggestion?.name || '',
         kcal: suggestion?.kcal || 0,
         protein: suggestion?.protein || 0,
         carbs: suggestion?.carbs || 0,
@@ -234,7 +235,7 @@ export default function WeeklyAgenda({
     : shortDate(weekStart, locale) + ' – ' + fromDateKey(weekEnd).toLocaleDateString(localeTag(locale), { day: 'numeric', month: 'short', year: 'numeric' });
 
   return (
-    <div className="page-content agenda-page">
+    <div className="page-content agenda-page" lang={locale}>
       <div className="agenda-page-heading">
         <div>
           <p className="eyebrow">{t('ORGANISATION PERSONNELLE', locale)}</p>
@@ -334,13 +335,13 @@ export default function WeeklyAgenda({
                       </div>
                       <div className="agenda-event-title">
                         {item.type === 'workout' ? <Dumbbell size={17} /> : <Utensils size={17} />}
-                        <div><strong>{item.title}</strong><small>{item.type === 'workout' ? (item.exercises?.length || 0) + ' ' + t('exercices', locale) : t(item.mealType || 'Repas', locale)}</small></div>
+                        <div><strong>{t(item.title, locale)}</strong><small>{item.type === 'workout' ? (item.exercises?.length || 0) + ' ' + t('exercices', locale) : t(item.mealType || 'Repas', locale)}</small></div>
                       </div>
                       {item.type === 'workout' && item.exercises?.length > 0 && (
                         <p className="agenda-event-description">{item.exercises.map((exercise) => localizeExercise(exercise, locale).name).join(' · ')}</p>
                       )}
                       {item.type === 'meal' && (
-                        <div className="agenda-event-macros"><span>≈ {item.kcal} kcal</span><span>{item.protein} g prot.</span><span>{item.carbs} g gluc.</span><span>{item.fat} g lip.</span></div>
+                        <div className="agenda-event-macros"><span>≈ {item.kcal} kcal</span><span>{item.protein} g {t('prot.', locale)}</span><span>{item.carbs} g {t('gluc.', locale)}</span><span>{item.fat} g {t('lip.', locale)}</span></div>
                       )}
                       {item.type === 'meal' && !done && item.dateKey === todayKey && (
                         <button className="agenda-mark-consumed" onClick={() => onConsumeMeal(item)}><Check size={14} /> {t('Marquer comme consommé', locale)}</button>
@@ -372,7 +373,7 @@ export default function WeeklyAgenda({
                 {selectedWorkouts.map((entry) => (
                   <article className="agenda-event-card actual-workout" key={entry.id}>
                     <div className="agenda-event-top"><span className="agenda-event-time"><Dumbbell size={13} /> {entry.startedAt ? new Date(entry.startedAt).toLocaleTimeString(localeTag(locale), { hour: '2-digit', minute: '2-digit' }) : t('Séance', locale)}</span><span className={'agenda-event-status ' + (entry.status === 'completed' ? 'done' : '')}>{entry.status === 'completed' ? t('Terminée', locale) : t('Partielle', locale)}</span></div>
-                    <strong className="agenda-actual-title">{entry.title}</strong>
+                    <strong className="agenda-actual-title">{t(entry.title, locale)}</strong>
                     <p className="agenda-event-description">{(entry.exercises || []).map((exercise) => localizeExercise(exercise, locale).name + ' (' + exercise.completedSets + '/' + exercise.totalSets + ')').join(' · ')}</p>
                   </article>
                 ))}
@@ -380,7 +381,7 @@ export default function WeeklyAgenda({
                   <article className="agenda-event-card actual-meal" key={entry.id}>
                     <div className="agenda-event-top"><span className="agenda-event-time"><Utensils size={13} /> {entry.createdAt ? new Date(entry.createdAt).toLocaleTimeString(localeTag(locale), { hour: '2-digit', minute: '2-digit' }) : t('Repas', locale)}</span><span className="agenda-event-status done">{t('Consommé', locale)}</span></div>
                     <strong className="agenda-actual-title">{entry.name}</strong>
-                    <div className="agenda-event-macros"><span>{entry.totals?.calories || 0} kcal</span><span>{entry.totals?.protein || 0} g prot.</span><span>{entry.totals?.carbs || 0} g gluc.</span><span>{entry.totals?.fat || 0} g lip.</span></div>
+                    <div className="agenda-event-macros"><span>{entry.totals?.calories || 0} kcal</span><span>{entry.totals?.protein || 0} g {t('prot.', locale)}</span><span>{entry.totals?.carbs || 0} g {t('gluc.', locale)}</span><span>{entry.totals?.fat || 0} g {t('lip.', locale)}</span></div>
                     <small className="agenda-estimate-note">{t('Valeurs nutritionnelles estimatives', locale)}</small>
                   </article>
                 ))}

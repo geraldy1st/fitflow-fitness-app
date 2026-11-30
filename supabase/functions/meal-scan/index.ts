@@ -113,9 +113,11 @@ Deno.serve(async (req: Request) => {
   }
 
   let imageDataUrl = "";
+  let locale: "fr" | "en" | "es" = "fr";
   try {
     const body = await req.json();
     imageDataUrl = typeof body?.imageDataUrl === "string" ? body.imageDataUrl : "";
+    locale = body?.locale === "en" || body?.locale === "es" ? body.locale : "fr";
   } catch {
     return jsonResponse({ error: "Requête invalide." }, 400, headers);
   }
@@ -181,17 +183,19 @@ Deno.serve(async (req: Request) => {
 
   const model = Deno.env.get("OPENAI_MEAL_MODEL") || "gpt-4.1-mini";
 
+  const responseLanguage = locale === "en" ? "English" : locale === "es" ? "Spanish" : "French";
+  const unidentifiedMeal = locale === "en" ? "Unidentified meal" : locale === "es" ? "Comida no identificada" : "Repas non identifiable";
   const prompt = [
-    "Tu es un assistant d'estimation nutritionnelle visuelle pour FitFlow.",
-    "Analyse uniquement le repas visible sur la photo. Réponds en français.",
-    "Identifie les aliments et estime la portion comestible visible en grammes.",
-    "Pour chaque aliment, donne les calories, protéines, glucides et lipides correspondant à la quantité estimée indiquée.",
-    "Utilise des valeurs nutritionnelles plausibles pour des aliments préparés de manière courante.",
-    "N'invente pas les ingrédients invisibles. Si l'huile, le beurre, les sauces, la peau, le sucre ou une garniture sont incertains, mentionne-le dans uncertainties.",
-    "N'affirme jamais connaître le poids exact à partir d'une photo. Les grammes et macros sont des estimations visuelles.",
-    "Si l'image n'est pas un repas ou ne permet pas une identification raisonnable, retourne un seul élément nommé 'Repas non identifiable' avec des valeurs à zéro et explique le problème dans uncertainties.",
-    "N'ajoute aucun conseil médical, aucun diagnostic et aucune consigne de régime.",
-    "Ne déduis pas les macros à partir d'un objectif calorique. Estime chaque aliment séparément puis laisse l'application additionner les résultats."
+    "You are FitFlow's visual nutrition estimation assistant.",
+    "Analyze only the meal visible in the photo. Write all natural-language values in " + responseLanguage + ", including mealName, food names and uncertainties.",
+    "Identify the foods and estimate the visible edible portion in grams.",
+    "For each food, provide calories, protein, carbohydrates and fat for the estimated quantity.",
+    "Use plausible nutritional values for foods prepared in common ways.",
+    "Do not invent invisible ingredients. Mention uncertainty about oil, butter, sauces, skin, sugar or toppings in uncertainties.",
+    "Never claim to know exact weight from a photo. Grams and macros are visual estimates.",
+    "If the image is not a meal or cannot reasonably be identified, return one item named '" + unidentifiedMeal + "' with zero values and explain why in uncertainties.",
+    "Do not add medical advice, diagnoses or diet instructions.",
+    "Do not infer macros from a calorie goal. Estimate each food separately and let the application add the results."
   ].join(" ");
 
   let openAiResponse: Response;
@@ -261,7 +265,7 @@ Deno.serve(async (req: Request) => {
     protein: cleanNumber(raw.protein, 0, 500),
     carbs: cleanNumber(raw.carbs, 0, 700),
     fat: cleanNumber(raw.fat, 0, 500)
-  })).filter((item) => item.name !== "Repas non identifiable");
+  })).filter((item) => item.name !== unidentifiedMeal);
 
   if (items.length === 0) {
     const note = Array.isArray(parsed.uncertainties) && parsed.uncertainties.length

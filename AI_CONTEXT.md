@@ -81,9 +81,9 @@ Le workflow de déploiement utilise Node.js 22, `npm ci` et `npm run build`. Il 
 - Privilégier les interactions simples et les retours audio facultatifs pendant l'effort.
 - Préserver l'identité sombre/verte de FitFlow et la cohérence des composants.
 
-## 5. Historique de la refonte du lecteur d'entraînement
+## 5. État de la refonte du lecteur d'entraînement
 
-La première refonte plein écran a été fusionnée via la PR [#2](https://github.com/geraldy1st/fitflow-fitness-app/pull/2), commit `ac6cf384f2ce3957adf3b99be2f1f074274a8095`. Elle a ensuite été étendue et remplacée dans sa présentation principale par la version décrite à la section 6 (PR #3).
+Refonte fusionnée dans `main` via la PR [#2](https://github.com/geraldy1st/fitflow-fitness-app/pull/2), commit de merge squash `ac6cf384f2ce3957adf3b99be2f1f074274a8095`.
 
 - Build sur la branche de la PR : réussi (workflow Build FitFlow, run 28).
 - Build + publication GitHub Pages sur `main` : réussis (run 22, `46418086305`).
@@ -112,13 +112,9 @@ Vérifications fonctionnelles complémentaires à réaliser sur appareils réels
 6. Confirmer que le composant conserve le contrat de `onFinish` et que `onClose` fonctionne comme avant.
 7. Pour toute évolution ultérieure, vérifier à nouveau le build et le déploiement Pages.
 
-## 6. Version actuelle : blocs 30/60/10, Tabata et langues
+## 6. Évolution du lecteur : blocs 30/60/10, Tabata et langues
 
-Cette évolution a été fusionnée dans `main` via la PR [#3](https://github.com/geraldy1st/fitflow-fitness-app/pull/3), commit squash `9d2df7f5513274ecca246e6efe15a5e772a20723`.
-
-- Build de la PR : réussi (workflow Build FitFlow, run 39).
-- Build de production et déploiement GitHub Pages : réussis (Deploy to GitHub Pages, run 26, `46424982498`).
-- URL de production : https://geraldy1st.github.io/fitflow-fitness-app/
+Le socle de cette évolution a été fusionné via la [PR #3](https://github.com/geraldy1st/fitflow-fitness-app/pull/3) (commit `9d2df7f5513274ecca246e6efe15a5e772a20723`) et déployé avec succès. Les raffinements post-fusion destinés à la PR complémentaire [#5](https://github.com/geraldy1st/fitflow-fitness-app/pull/5) sont sur la branche `fix/tabata-language-followup` ; ne pas les considérer publiés avant fusion et déploiement.
 
 ### Organisation de l’écran d’entraînement
 - Lecteur vertical fixe, sans défilement.
@@ -140,11 +136,12 @@ Cette évolution a été fusionnée dans `main` via la PR [#3](https://github.co
 - Préférence persistée dans le profil LocalStorage : `language` = `fr` (par défaut), `en` ou `es`.
 - Dictionnaire et helpers centralisés dans `src/i18n.js` : `t`, `localizeExercise`, `localizeMeal`, `localeTag`.
 - Le choix est présent dans `ProfileSetup.jsx`. L’application transmet la langue active à l’accueil, la navigation, le catalogue, le lecteur, l’agenda et le scanner nutritionnel.
+- Le scanner transmet désormais `locale` à `supabase/functions/meal-scan/index.ts`. Le prompt demande au modèle de produire `mealName`, les noms d’aliments et les incertitudes en français, anglais ou espagnol selon la langue choisie ; les messages d’erreur connus du service sont également traduits dans l’interface.
 - Les données existantes du profil sont conservées ; l’absence de `language` doit rester équivalente au français.
-- Les noms d’exercices et les repas prédéfinis ont des traductions. Les noms libres, noms de repas saisis par l’utilisateur et réponses libres du service IA ne sont pas traduits automatiquement.
+- Les noms d’exercices et les repas prédéfinis ont des traductions. Les contenus saisis librement par l’utilisateur (noms de séances, aliments ou notes) et les anciennes entrées du journal restent dans leur langue d’origine ; seuls les textes d’interface et les contenus générés après l’activation de la langue sont localisés.
 - Les données stockées et les valeurs de catégories doivent rester compatibles avec l’historique existant ; traduire l’affichage sans modifier les identifiants canoniques ni les clés LocalStorage.
 
-### Vérifications manuelles recommandées (à réaliser sur appareils réels)
+### Vérifications manuelles recommandées
 1. Confirmer portrait/paysage et les proportions de blocs sur plusieurs hauteurs d’écran.
 2. En manuel : valider plusieurs séries, démarrer/pause/ajuster le repos, puis passer à l’exercice suivant.
 3. En Tabata : faire plusieurs cycles avec repos > 0 puis repos = 0, vérifier les sons et le passage automatique entre exercices.

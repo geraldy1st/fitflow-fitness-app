@@ -65,7 +65,7 @@ export default function ProfileSetup({ initialProfile, onSave, locale = 'fr' }) 
   };
 
   return (
-    <div className="setup-wrap">
+    <div className="setup-wrap" lang={language}>
       <form className="setup-card" onSubmit={submit}>
         <div className="eyebrow">{t('PERSONNALISATION', language)}</div>
         <h1>{t('Construisons ton', language)}<br /><span>{t('plan de départ.', language)}</span></h1>

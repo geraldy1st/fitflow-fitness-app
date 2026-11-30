@@ -430,3 +430,67 @@ export function localizeMeal(meal, locale = 'fr') {
 export function localeTag(locale = 'fr') {
   return locale === 'es' ? 'es-ES' : locale === 'en' ? 'en-GB' : 'fr-FR';
 }
+
+Object.assign(dictionaries.en, {
+  'TON PROFIL':'YOUR PROFILE',
+  'prot.':'protein',
+  'gluc.':'carbs',
+  'lip.':'fat'
+});
+Object.assign(dictionaries.es, {
+  'TON PROFIL':'TU PERFIL',
+  'prot.':'prot.',
+  'gluc.':'carbohidratos',
+  'lip.':'grasas'
+});
+
+
+Object.assign(dictionaries.en, {
+  'Origine non autorisée.':'Origin not allowed.',
+  'Méthode non autorisée.':'Method not allowed.',
+  'La photo est trop volumineuse.':'The photo is too large.',
+  'Le service d’analyse IA n’est pas configuré.':'The AI analysis service is not configured.',
+  'Requête invalide.':'Invalid request.',
+  'Format de photo invalide ou fichier trop volumineux.':'Invalid photo format or file too large.',
+  'Le service de limitation d’usage n’est pas configuré.':'The usage-limiting service is not configured.',
+  'Impossible de vérifier la limite d’analyses. Réessaie plus tard.':'Could not check the analysis limit. Please try again later.',
+  'Le contrôle de quota n’est pas encore installé dans Supabase.':'The quota check has not yet been installed in Supabase.',
+  'Tu as atteint la limite de 8 analyses par tranche de 10 minutes. Réessaie un peu plus tard.':'You have reached the limit of 8 scans per 10 minutes. Please try again later.',
+  'Impossible de joindre le service IA. Réessaie dans un instant.':'Could not reach the AI service. Please try again shortly.',
+  'Le service IA est temporairement très sollicité. Réessaie plus tard.':'The AI service is temporarily busy. Please try again later.',
+  'L’analyse n’a pas abouti. Réessaie avec une autre photo.':'Analysis failed. Please try another photo.',
+  'La réponse du service IA est illisible.':'The AI service response could not be read.',
+  'Le service IA n’a pas fourni de résultat exploitable.':'The AI service did not return a usable result.',
+  'Je n’arrive pas à identifier le repas. ':'I could not identify the meal: ',
+  'protéines':'protein',
+  'glucides':'carbohydrates',
+  'lipides':'fat'
+});
+Object.assign(dictionaries.es, {
+  'Origine non autorisée.':'Origen no autorizado.',
+  'Méthode non autorisée.':'Método no permitido.',
+  'La photo est trop volumineuse.':'La foto es demasiado grande.',
+  'Le service d’analyse IA n’est pas configuré.':'El servicio de análisis con IA no está configurado.',
+  'Requête invalide.':'Solicitud no válida.',
+  'Format de photo invalide ou fichier trop volumineux.':'Formato de foto no válido o archivo demasiado grande.',
+  'Le service de limitation d’usage n’est pas configuré.':'El servicio de limitación de uso no está configurado.',
+  'Impossible de vérifier la limite d’analyses. Réessaie plus tard.':'No se pudo comprobar el límite de análisis. Inténtalo más tarde.',
+  'Le contrôle de quota n’est pas encore installé dans Supabase.':'El control de cuota aún no está instalado en Supabase.',
+  'Tu as atteint la limite de 8 analyses par tranche de 10 minutes. Réessaie un peu plus tard.':'Has alcanzado el límite de 8 análisis cada 10 minutos. Inténtalo más tarde.',
+  'Impossible de joindre le service IA. Réessaie dans un instant.':'No se pudo conectar con el servicio de IA. Inténtalo de nuevo en breve.',
+  'Le service IA est temporairement très sollicité. Réessaie plus tard.':'El servicio de IA está temporalmente ocupado. Inténtalo más tarde.',
+  'L’analyse n’a pas abouti. Réessaie avec une autre photo.':'El análisis ha fallado. Prueba con otra foto.',
+  'La réponse du service IA est illisible.':'No se ha podido leer la respuesta del servicio de IA.',
+  'Le service IA n’a pas fourni de résultat exploitable.':'El servicio de IA no ha devuelto un resultado utilizable.',
+  'Je n’arrive pas à identifier le repas. ':'No puedo identificar la comida: ',
+  'protéines':'proteínas',
+  'glucides':'carbohidratos',
+  'lipides':'grasas'
+});
+
+Object.assign(dictionaries.en, {
+  'Séance libre':'Open workout'
+});
+Object.assign(dictionaries.es, {
+  'Séance libre':'Entrenamiento libre'
+});

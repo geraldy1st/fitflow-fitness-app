@@ -63,7 +63,7 @@ export default function App() {
   const generate = (mode) => {
     const routine = generateWorkout(profile, mode);
     if (routine.length) {
-      setWorkoutMeta({ dateKey: getDateKey(), title: mode === 'home' ? 'Séance à la maison' : 'Séance avec matériel', originPage: page });
+      setWorkoutMeta({ dateKey: getDateKey(), title: t(mode === 'home' ? 'Séance à la maison' : 'Séance avec matériel', locale), originPage: page });
       setWorkout(routine);
     }
   };
@@ -86,7 +86,7 @@ export default function App() {
       id: `session-${Date.now()}`,
       dateKey: workoutMeta?.dateKey || getDateKey(),
       plannedItemId: workoutMeta?.id || null,
-      title: workoutMeta?.title || 'Séance libre',
+      title: workoutMeta?.title || t('Séance libre', locale),
       startedAt: session.startedAt,
       completedAt: new Date().toISOString(),
       status: session.allDone ? 'completed' : 'partial',
@@ -149,7 +149,7 @@ export default function App() {
       : t('On bouge aujourd’hui ?', locale);
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" lang={locale}>
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark"><Activity /></div>

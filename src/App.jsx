@@ -164,10 +164,10 @@ export default function App() {
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-tip">
-            <Flame /><strong>Reste régulier.</strong>
-            <p>Les petites habitudes font les grands changements.</p>
+            <Flame /><strong>{t('Reste régulier.', locale)}</strong>
+            <p>{t('Les petites habitudes font les grands changements.', locale)}</p>
           </div>
-          <button onClick={() => setPage('profile')}><Settings size={18} /> Paramètres</button>
+          <button onClick={() => setPage('profile')}><Settings size={18} /> {t('Paramètres', locale)}</button>
         </div>
       </aside>
 
@@ -187,33 +187,33 @@ export default function App() {
           <div className="page-content">
             <section className="welcome">
               <div>
-                <p className="eyebrow">ESPACE PERSONNEL</p>
+                <p className="eyebrow">{t('ESPACE PERSONNEL', locale)}</p>
                 <h1>{greeting}</h1>
-                <p className="muted">Ta forme, ton rythme, tes objectifs.</p>
+                <p className="muted">{t('Ta forme, ton rythme, tes objectifs.', locale)}</p>
               </div>
               <div className="welcome-icon">⚡</div>
             </section>
 
             <section className="hero-workout">
               <div className="hero-copy">
-                <span className="hero-chip">PROGRAMME DU JOUR</span>
-                <h2>Full body<br />essentiel</h2>
-                <p>Une séance équilibrée à adapter à ton énergie du jour.</p>
+                <span className="hero-chip">{t('PROGRAMME DU JOUR', locale)}</span>
+                <h2>{t('Full body', locale)}<br />{t('essentiel', locale)}</h2>
+                <p>{t('Une séance équilibrée à adapter à ton énergie du jour.', locale)}</p>
                 <button className="primary-btn" onClick={() => generate('home')}>
-                  Démarrer ma séance <ArrowUpRight size={18} />
+                  {t('Démarrer ma séance', locale)} <ArrowUpRight size={18} />
                 </button>
               </div>
               <div className="hero-art">
                 <div className="art-ring" />
                 <div className="art-person">🏃</div>
-                <div className="art-stats"><span>30–40</span><small>MINUTES</small></div>
+                <div className="art-stats"><span>30–40</span><small>{t('MINUTES', locale)}</small></div>
               </div>
             </section>
 
             <div className="stats-grid">
               <div className="stat-card">
                 <span className="stat-icon"><Dumbbell /></span>
-                <strong>{completed}</strong><small>SÉANCES TERMINÉES</small>
+                <strong>{completed}</strong><small>{t('SÉANCES TERMINÉES', locale)}</small>
               </div>
               <div className="stat-card">
                 <span className="stat-icon orange"><Flame /></span>
@@ -222,21 +222,21 @@ export default function App() {
               <div className="stat-card">
                 <span className="stat-icon"><BarChart3 /></span>
                 <strong>{profile.level === 'beginner' ? 'Débutant' : profile.level === 'intermediate' ? 'Intermédiaire' : 'Avancé'}</strong>
-                <small>TON NIVEAU</small>
+                <small>{t('TON NIVEAU', locale)}</small>
               </div>
             </div>
 
             <section className="section-block">
-              <div className="section-heading"><h2>Choisis ton terrain</h2><span>ADAPTE TA SÉANCE</span></div>
+              <div className="section-heading"><h2>{t('Choisis ton terrain', locale)}</h2><span>{t('ADAPTE TA SÉANCE', locale)}</span></div>
               <div className="mode-grid">
                 <button className="mode-card home-mode" onClick={() => generate('home')}>
                   <div className="mode-icon">🏠</div>
-                  <div><strong>À la maison</strong><p>Sans matériel · Poids du corps</p></div>
+                  <div><strong>{t('À la maison', locale)}</strong><p>{t('Sans matériel · Poids du corps', locale)}</p></div>
                   <ArrowUpRight />
                 </button>
                 <button className="mode-card equip-mode" onClick={() => generate('equipped')}>
                   <div className="mode-icon">🏋️</div>
-                  <div><strong>Version équipée</strong><p>Selon ton matériel disponible</p></div>
+                  <div><strong>{t('Version équipée', locale)}</strong><p>{t('Selon ton matériel disponible', locale)}</p></div>
                   <ArrowUpRight />
                 </button>
               </div>
@@ -244,18 +244,18 @@ export default function App() {
 
             <section className="section-block">
               <div className="section-heading">
-                <h2>Nutrition du jour</h2>
-                <button onClick={() => setPage('nutrition')}>Voir tout <ArrowUpRight size={15} /></button>
+                <h2>{t('Nutrition du jour', locale)}</h2>
+                <button onClick={() => setPage('nutrition')}>{t('Voir tout', locale)} <ArrowUpRight size={15} /></button>
               </div>
               <div className="macro-card">
                 <div className="macro-top">
-                  <div><small>OBJECTIF ÉNERGIE (EST.)</small><h3>{targets.kcal.toLocaleString(localeTag(locale))} <small>kcal</small></h3></div>
+                  <div><small>{t('OBJECTIF ÉNERGIE (EST.)', locale)}</small><h3>{targets.kcal.toLocaleString(localeTag(locale))} <small>kcal</small></h3></div>
                   <div className="macro-ring"><span>3</span><small>macros</small></div>
                 </div>
                 <div className="macro-bars">
-                  <MacroBar label="Protéines" amount={targets.protein} unit="g" color="lime" />
-                  <MacroBar label="Glucides" amount={targets.carbs} unit="g" color="blue" />
-                  <MacroBar label="Lipides" amount={targets.fat} unit="g" color="orange" />
+                  <MacroBar label={t('Protéines', locale)} amount={targets.protein} unit="g" color="lime" />
+                  <MacroBar label={t('Glucides', locale)} amount={targets.carbs} unit="g" color="blue" />
+                  <MacroBar label={t('Lipides', locale)} amount={targets.fat} unit="g" color="orange" />
                 </div>
               </div>
             </section>
@@ -264,23 +264,23 @@ export default function App() {
 
         {page === 'workout' && (
           <div className="page-content">
-            <PageTitle eyebrow="ENTRAÎNEMENT" title="Ta prochaine séance" text="Génère une routine compatible avec tes équipements." />
+            <PageTitle eyebrow={t('ENTRAÎNEMENT', locale)} title={t('Ta prochaine séance', locale)} text={t('Génère une routine compatible avec tes équipements.', locale)} />
             <div className="mode-grid">
               <button className="mode-card home-mode" onClick={() => generate('home')}>
-                <div className="mode-icon">🏠</div><div><strong>Sans matériel</strong><p>Exercices au poids du corps</p></div><ArrowUpRight />
+                <div className="mode-icon">🏠</div><div><strong>{t('Sans matériel', locale)}</strong><p>{t('Exercices au poids du corps', locale)}</p></div><ArrowUpRight />
               </button>
               <button className="mode-card equip-mode" onClick={() => generate('equipped')}>
-                <div className="mode-icon">🏋️</div><div><strong>Avec matériel</strong><p>Selon ton profil et tes équipements</p></div><ArrowUpRight />
+                <div className="mode-icon">🏋️</div><div><strong>{t('Avec matériel', locale)}</strong><p>{t('Selon ton profil et tes équipements', locale)}</p></div><ArrowUpRight />
               </button>
             </div>
-            <h2 className="subheading">Aperçu des exercices</h2>
+            <h2 className="subheading">{t('Aperçu des exercices', locale)}</h2>
             <ExerciseRows items={exercises} locale={locale} />
           </div>
         )}
 
         {page === 'catalog' && (
           <div className="page-content">
-            <PageTitle eyebrow="BIBLIOTHÈQUE" title="Catalogue d’exercices" text="Consulte les mouvements disponibles dans le prototype." />
+            <PageTitle eyebrow={t('BIBLIOTHÈQUE', locale)} title={t('Catalogue d’exercices', locale)} text={t('Consulte les mouvements disponibles dans le prototype.', locale)} />
             <div className="exercise-list">
               {exercises.map((exercise) => (
                 <article className="catalog-card" key={exercise.id}>
@@ -302,14 +302,14 @@ export default function App() {
 
         {page === 'nutrition' && (
           <div className="page-content">
-            <PageTitle eyebrow="ALIMENTATION" title="Équilibre au quotidien" text="Idées de repas et repères nutritionnels estimatifs à adapter à tes besoins." />
+            <PageTitle eyebrow={t('ALIMENTATION', locale)} title={t('Équilibre au quotidien', locale)} text={t('Idées de repas et repères nutritionnels estimatifs à adapter à tes besoins.', locale)} />
             <section className="meal-scanner-banner">
               <div className="meal-scanner-copy">
-                <span className="scanner-banner-chip"><SparklesInline /> ANALYSE PAR IA</span>
-                <h2>Ton repas, en un cliché.</h2>
-                <p>Photographie ton assiette pour obtenir une estimation des calories et des macros. Vérifie les portions avant de l’ajouter à ton journal.</p>
+                <span className="scanner-banner-chip"><SparklesInline /> {t('ANALYSE PAR IA', locale)}</span>
+                <h2>{t('Ton repas, en un cliché.', locale)}</h2>
+                <p>{t('Photographie ton assiette pour obtenir une estimation des calories et des macros. Vérifie les portions avant de l’ajouter à ton journal.', locale)}</p>
                 <button className="primary-btn" onClick={() => setShowMealScanner(true)}>
-                  <Camera size={17} /> Scanner mon repas
+                  <Camera size={17} /> {t('Scanner mon repas', locale)}
                 </button>
               </div>
               <div className="meal-scanner-art"><ScanLineInline /></div>
@@ -317,8 +317,8 @@ export default function App() {
 
             <div className="macro-card nutrition-full">
               <div className="macro-top">
-                <div><small>OBJECTIF CALORIQUE / JOUR</small><h3>{targets.kcal.toLocaleString(localeTag(locale))} <small>kcal</small></h3></div>
-                <div className="consumed-calories"><strong>{Math.round(consumed.calories).toLocaleString(localeTag(locale))}</strong><small>consommées</small></div>
+                <div><small>{t('OBJECTIF CALORIQUE / JOUR', locale)}</small><h3>{targets.kcal.toLocaleString(localeTag(locale))} <small>kcal</small></h3></div>
+                <div className="consumed-calories"><strong>{Math.round(consumed.calories).toLocaleString(localeTag(locale))}</strong><small>{t('consommées', locale)}</small></div>
               </div>
               <div className="daily-progress-track"><div style={{ width: `${Math.min(100, targets.kcal > 0 ? consumed.calories / targets.kcal * 100 : 0)}%` }} /></div>
               <div className="macro-bars">
@@ -326,26 +326,26 @@ export default function App() {
                 <DailyMacro label="Glucides" amount={consumed.carbs} target={targets.carbs} color="blue" />
                 <DailyMacro label="Lipides" amount={consumed.fat} target={targets.fat} color="orange" />
               </div>
-              <p className="daily-progress-note">Les objectifs sont des repères estimatifs. Les valeurs consommées proviennent de tes repas confirmés.</p>
+              <p className="daily-progress-note">{t('Les objectifs sont des repères estimatifs. Les valeurs consommées proviennent de tes repas confirmés.', locale)}</p>
             </div>
 
             <div className="section-heading meal-heading">
-              <h2 className="subheading">Repas consommés aujourd’hui</h2>
-              <span className="meal-count">{todaysMeals.length} repas</span>
+              <h2 className="subheading">{t('Repas consommés aujourd’hui', locale)}</h2>
+              <span className="meal-count">{todaysMeals.length} {t('repas', locale)}</span>
             </div>
             {todaysMeals.length === 0 ? (
               <div className="empty-meal-log">
                 <div className="empty-meal-icon"><Apple size={21} /></div>
-                <strong>Ton journal est encore vide</strong>
-                <p>Scanne ton premier plat ou ajoute un repas pour suivre tes apports de la journée.</p>
-                <button onClick={() => setShowMealScanner(true)}><Camera size={15} /> Scanner un repas</button>
+                <strong>{t('Ton journal est encore vide', locale)}</strong>
+                <p>{t('Scanne ton premier plat ou ajoute un repas pour suivre tes apports de la journée.', locale)}</p>
+                <button onClick={() => setShowMealScanner(true)}><Camera size={15} /> {t('Scanner un repas', locale)}</button>
               </div>
             ) : (
               <div className="consumed-meal-list">
                 {todaysMeals.map((meal) => (
                   <article className="consumed-meal-card" key={meal.id}>
                     <div className="consumed-meal-top">
-                      <div><small>{meal.type} · {new Date(meal.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</small><h3>{meal.name}</h3></div>
+                      <div><small>{meal.type} · {new Date(meal.createdAt).toLocaleTimeString(localeTag(locale), { hour: '2-digit', minute: '2-digit' })}</small><h3>{meal.name}</h3></div>
                       <button className="remove-logged-meal" onClick={() => setMealLog((current) => current.filter((entry) => entry.id !== meal.id))} aria-label={`Supprimer ${meal.name}`}><Trash2 size={16} /></button>
                     </div>
                     <p className="consumed-food-names">{meal.items.map((item) => item.quantityGrams ? `${item.name} · ${item.quantityGrams} g` : item.name).join('  •  ')}</p>
@@ -355,16 +355,16 @@ export default function App() {
                       <span>{meal.totals.carbs} g gluc.</span>
                       <span>{meal.totals.fat} g lip.</span>
                     </div>
-                    <small className="estimate-log-note">Estimation nutritionnelle approximative</small>
+                    <small className="estimate-log-note">{t('Estimation nutritionnelle approximative', locale)}</small>
                   </article>
                 ))}
               </div>
             )}
 
             <div className="section-heading meal-heading">
-              <h2 className="subheading">Idées de repas</h2>
+              <h2 className="subheading">{t('Idées de repas', locale)}</h2>
               <button onClick={() => setMealOffset((offset) => (offset + 4) % meals.length)}>
-                <RefreshCw size={15} /> Autres idées
+                <RefreshCw size={15} /> {t('Autres idées', locale)}
               </button>
             </div>
             <div className="meal-list" aria-live="polite">
@@ -378,7 +378,7 @@ export default function App() {
                 </article>
               ))}
             </div>
-            <p className="fineprint">Les calories et macronutriments sont des estimations générales, pas une prescription alimentaire.</p>
+            <p className="fineprint">{t('Les calories et macronutriments sont des estimations générales, pas une prescription alimentaire.', locale)}</p>
           </div>
         )}
 
@@ -401,12 +401,12 @@ export default function App() {
 
         {page === 'profile' && (
           <div className="page-content">
-            <PageTitle eyebrow="TON PROFIL" title="Paramètres personnels" text="Modifie tes informations et tes préférences." />
+            <PageTitle eyebrow={t('TON PROFIL', locale)} title={t('Paramètres personnels', locale)} text={t('Modifie tes informations et tes préférences.', locale)} />
             <ProfileSetup locale={locale} initialProfile={profile} onSave={(nextProfile) => { setProfile(nextProfile); setPage('home'); }} />
           </div>
         )}
 
-        <footer className="app-footer">FITFLOW <span>•</span> MOVE WITH PURPOSE</footer>
+        <footer className="app-footer">FITFLOW <span>•</span> {t('MOVE WITH PURPOSE', locale)}</footer>
       </main>
 
       {showMealScanner && <MealScanner locale={locale} onClose={() => setShowMealScanner(false)} onConfirm={confirmScannedMeal} />}
@@ -451,13 +451,16 @@ function MacroBar({ label, amount, unit, color }) {
 function ExerciseRows({ items, locale = 'fr' }) {
   return (
     <div className="exercise-list">
-      {items.map((exercise) => (
-        <div className="catalog-row" key={exercise.id}>
-          <div className="catalog-emoji">{exercise.type === 'cardio' ? '⚡' : exercise.type === 'core' ? '🧘' : '💪'}</div>
-          <div><strong>{exercise.name}</strong><small>{exercise.muscleGroup} · {exercise.reps}</small></div>
-          <span className="tiny-pill">{exercise.equipment.includes('none') ? 'Sans matériel' : 'Équipement'}</span>
-        </div>
-      ))}
+      {items.map((rawExercise) => {
+        const exercise = localizeExercise(rawExercise, locale);
+        return (
+          <div className="catalog-row" key={exercise.id}>
+            <div className="catalog-emoji">{exercise.type === 'cardio' ? '⚡' : exercise.type === 'core' ? '🧘' : '💪'}</div>
+            <div><strong>{exercise.name}</strong><small>{exercise.muscleGroup} · {exercise.reps}</small></div>
+            <span className="tiny-pill">{exercise.equipment.includes('none') ? t('Sans matériel', locale) : t('Équipement', locale)}</span>
+          </div>
+        );
+      })}
     </div>
   );
 }

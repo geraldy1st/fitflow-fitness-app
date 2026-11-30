@@ -63,7 +63,7 @@ export default function App() {
   const generate = (mode) => {
     const routine = generateWorkout(profile, mode);
     if (routine.length) {
-      setWorkoutMeta({ dateKey: getDateKey(), title: mode === 'home' ? 'Séance à la maison' : 'Séance avec matériel', originPage: page });
+      setWorkoutMeta({ dateKey: getDateKey(), title: t(mode === 'home' ? 'Séance à la maison' : 'Séance avec matériel', locale), originPage: page });
       setWorkout(routine);
     }
   };
@@ -86,7 +86,7 @@ export default function App() {
       id: `session-${Date.now()}`,
       dateKey: workoutMeta?.dateKey || getDateKey(),
       plannedItemId: workoutMeta?.id || null,
-      title: workoutMeta?.title || 'Séance libre',
+      title: workoutMeta?.title || t('Séance libre', locale),
       startedAt: session.startedAt,
       completedAt: new Date().toISOString(),
       status: session.allDone ? 'completed' : 'partial',
@@ -149,7 +149,7 @@ export default function App() {
       : t('On bouge aujourd’hui ?', locale);
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" lang={locale}>
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark"><Activity /></div>
@@ -353,9 +353,9 @@ export default function App() {
                     <p className="consumed-food-names">{meal.items.map((item) => item.quantityGrams ? `${item.name} · ${item.quantityGrams} g` : item.name).join('  •  ')}</p>
                     <div className="consumed-meal-macros">
                       <strong>{meal.totals.calories} kcal</strong>
-                      <span>{meal.totals.protein} g {t('Protéines', locale).toLowerCase()}</span>
-                      <span>{meal.totals.carbs} g {t('Glucides', locale).toLowerCase()}</span>
-                      <span>{meal.totals.fat} g {t('Lipides', locale).toLowerCase()}</span>
+                      <span>{meal.totals.protein} g {t('protéines', locale)}</span>
+                      <span>{meal.totals.carbs} g {t('glucides', locale)}</span>
+                      <span>{meal.totals.fat} g {t('lipides', locale)}</span>
                     </div>
                     <small className="estimate-log-note">{t('Estimation nutritionnelle approximative', locale)}</small>
                   </article>

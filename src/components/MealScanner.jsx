@@ -22,7 +22,7 @@ function calculateTotals(items) {
   }), { calories: 0, protein: 0, carbs: 0, fat: 0 });
 }
 
-function makeEditableItem(item, index) {
+function makeEditableItem(item, index, locale = 'fr') {
   const quantity = Math.max(1, Number(item.quantityGrams) || 100);
   const macros = {
     calories: round(item.calories),
@@ -33,7 +33,7 @@ function makeEditableItem(item, index) {
 
   return {
     id: ['food-', Date.now(), '-', index].join(''),
-    name: String(item.name || 'Aliment').slice(0, 90),
+    name: String(item.name || t('Aliment', locale)).slice(0, 90),
     quantityGrams: quantity,
     baseQuantityGrams: quantity,
     ...macros,
@@ -150,7 +150,7 @@ export default function MealScanner({ onClose, onConfirm, locale = 'fr' }) {
         throw new Error(t('Aucun aliment n’a pu être identifié. Essaie une photo plus nette, prise au-dessus de l’assiette.', locale));
       }
 
-      const editableItems = payload.items.slice(0, 15).map(makeEditableItem);
+      const editableItems = payload.items.slice(0, 15).map((item, index) => makeEditableItem(item, index, locale));
       setItems(editableItems);
       setMealName(String(payload.mealName || t('Mon repas', locale)).slice(0, 90));
       setAnalysis({
@@ -240,7 +240,7 @@ export default function MealScanner({ onClose, onConfirm, locale = 'fr' }) {
             <p className="eyebrow">{t('NUTRITION INTELLIGENTE', locale)}</p>
             <h2 id="scanner-title">{t('Scanner un repas', locale)}</h2>
           </div>
-          <button className="icon-btn scanner-close" onClick={onClose} disabled={loading} aria-label="Fermer">
+          <button className="icon-btn scanner-close" onClick={onClose} disabled={loading} aria-label={t('Fermer', locale)}>
             <X />
           </button>
         </header>
@@ -262,11 +262,11 @@ export default function MealScanner({ onClose, onConfirm, locale = 'fr' }) {
               <button className="scanner-gallery-btn" onClick={() => galleryInput.current?.click()}>
                 <ImagePlus size={16} /> {t('Choisir dans ma galerie', locale)}
               </button>
-              <small>JPG, PNG ou WEBP · 12 Mo maximum</small>
+              <small>{t('JPG, PNG ou WEBP · 12 Mo maximum', locale)}</small>
             </div>
           ) : (
             <div className="scanner-photo-wrap">
-              <img src={preview} alt="Aperçu du repas à analyser" className="scanner-photo" />
+              <img src={preview} alt={t('Aperçu du repas à analyser', locale)} className="scanner-photo" />
               <button className="scanner-change-photo" onClick={() => galleryInput.current?.click()} disabled={loading}>
                 <Upload size={14} /> {t('Changer la photo', locale)}
               </button>
@@ -325,17 +325,17 @@ export default function MealScanner({ onClose, onConfirm, locale = 'fr' }) {
                 {items.map((item) => (
                   <article className="scanner-food-card" key={item.id}>
                     <div className="scanner-food-top">
-                      <input aria-label="Nom de l'aliment" value={item.name} onChange={(event) => updateItem(item.id, 'name', event.target.value)} />
-                      <button className="scanner-remove-food" onClick={() => removeItem(item.id)} aria-label={'Supprimer ' + item.name}><Trash2 size={15} /></button>
+                      <input aria-label={t('Nom de l’aliment', locale)} value={item.name} onChange={(event) => updateItem(item.id, 'name', event.target.value)} />
+                      <button className="scanner-remove-food" onClick={() => removeItem(item.id)} aria-label={t('Supprimer', locale) + ' ' + item.name}><Trash2 size={15} /></button>
                     </div>
                     <label className="scanner-quantity">{t('Quantité estimée', locale)}
                       <span><input type="number" min="1" max="3000" value={item.quantityGrams} onChange={(event) => updateItem(item.id, 'quantityGrams', event.target.value)} /> g</span>
                     </label>
                     <div className="scanner-food-macros">
                       <span>{item.calories} kcal</span>
-                      <span>{item.protein} g prot.</span>
-                      <span>{item.carbs} g gluc.</span>
-                      <span>{item.fat} g lip.</span>
+                      <span>{item.protein} g {t('Protéines', locale).toLowerCase()}</span>
+                      <span>{item.carbs} g {t('Glucides', locale).toLowerCase()}</span>
+                      <span>{item.fat} g {t('Lipides', locale).toLowerCase()}</span>
                     </div>
                   </article>
                 ))}
@@ -349,7 +349,7 @@ export default function MealScanner({ onClose, onConfirm, locale = 'fr' }) {
                 <div className="scanner-manual-food">
                   <div className="scanner-food-top">
                     <strong>{t('Nouvel ingrédient', locale)}</strong>
-                    <button className="scanner-remove-food" onClick={() => setNewFood(null)} aria-label="Annuler"><X size={15} /></button>
+                    <button className="scanner-remove-food" onClick={() => setNewFood(null)} aria-label={t('Annuler', locale)}><X size={15} /></button>
                   </div>
                   <input className="scanner-manual-name" placeholder={t('Nom de l’aliment', locale)} value={newFood.name} onChange={(event) => setNewFood({ ...newFood, name: event.target.value })} />
                   <div className="scanner-manual-grid">

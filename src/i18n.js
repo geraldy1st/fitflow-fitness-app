@@ -527,3 +527,24 @@ Object.assign(dictionaries.es, {
   'Sifflet par défaut':'Silbato predeterminado',
   'MP3, WAV, M4A ou OGG · 10 Mo max. Conservé uniquement sur cet appareil.':'MP3, WAV, M4A u OGG · Máx. 10 MB. Se guarda solo en este dispositivo.'
 });
+
+Object.assign(dictionaries.en, {
+  'Le stockage audio local n’est pas disponible dans ce navigateur.':'Local audio storage is not available in this browser.',
+  'Impossible d’ouvrir le stockage audio local.':'Could not open local audio storage.',
+  'Le stockage audio est bloqué par un autre onglet FitFlow.':'Audio storage is blocked by another FitFlow tab.',
+  'Impossible d’enregistrer ce son.':'Could not save this sound.',
+  'Enregistrement audio interrompu.':'Audio saving was interrupted.',
+  'Impossible de lire le son enregistré.':'Could not read the saved sound.',
+  'Impossible de supprimer le son personnalisé.':'Could not remove the custom sound.',
+  'Suppression audio interrompue.':'Audio removal was interrupted.'
+});
+Object.assign(dictionaries.es, {
+  'Le stockage audio local n’est pas disponible dans ce navigateur.':'El almacenamiento de audio local no está disponible en este navegador.',
+  'Impossible d’ouvrir le stockage audio local.':'No se pudo abrir el almacenamiento de audio local.',
+  'Le stockage audio est bloqué par un autre onglet FitFlow.':'Otra pestaña de FitFlow está bloqueando el almacenamiento de audio.',
+  'Impossible d’enregistrer ce son.':'No se pudo guardar este sonido.',
+  'Enregistrement audio interrompu.':'Se interrumpió el guardado del audio.',
+  'Impossible de lire le son enregistré.':'No se pudo leer el sonido guardado.',
+  'Impossible de supprimer le son personnalisé.':'No se pudo eliminar el sonido personalizado.',
+  'Suppression audio interrompue.':'Se interrumpió la eliminación del audio.'
+});

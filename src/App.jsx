@@ -353,9 +353,9 @@ export default function App() {
                     <p className="consumed-food-names">{meal.items.map((item) => item.quantityGrams ? `${item.name} · ${item.quantityGrams} g` : item.name).join('  •  ')}</p>
                     <div className="consumed-meal-macros">
                       <strong>{meal.totals.calories} kcal</strong>
-                      <span>{meal.totals.protein} g {t('Protéines', locale).toLowerCase()}</span>
-                      <span>{meal.totals.carbs} g {t('Glucides', locale).toLowerCase()}</span>
-                      <span>{meal.totals.fat} g {t('Lipides', locale).toLowerCase()}</span>
+                      <span>{meal.totals.protein} g {t('protéines', locale)}</span>
+                      <span>{meal.totals.carbs} g {t('glucides', locale)}</span>
+                      <span>{meal.totals.fat} g {t('lipides', locale)}</span>
                     </div>
                     <small className="estimate-log-note">{t('Estimation nutritionnelle approximative', locale)}</small>
                   </article>

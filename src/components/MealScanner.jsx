@@ -41,7 +41,7 @@ function makeEditableItem(item, index) {
   };
 }
 
-function compressImage(file) {
+function compressImage(file, locale = 'fr') {
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file);
     const image = new Image();
@@ -109,7 +109,7 @@ export default function MealScanner({ onClose, onConfirm, locale = 'fr' }) {
     if (!nextFile) return;
 
     if (!nextFile.type.startsWith('image/')) {
-      setError(t('{t('Choisis un fichier image.', locale)}', locale));
+      setError(t('Choisis un fichier image.', locale));
       return;
     }
     if (nextFile.size > 12 * 1024 * 1024) {
@@ -134,7 +134,7 @@ export default function MealScanner({ onClose, onConfirm, locale = 'fr' }) {
     setLoading(true);
     setError('');
     try {
-      const imageDataUrl = await compressImage(file);
+      const imageDataUrl = await compressImage(file, locale);
       const response = await fetch(ANALYSIS_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

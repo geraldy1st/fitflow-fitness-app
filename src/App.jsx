@@ -288,7 +288,7 @@ export default function App() {
                 <article className="catalog-card" key={exercise.id}>
                   <div className="catalog-emoji large">{exercise.type === 'cardio' ? '⚡' : exercise.type === 'core' ? '🧘' : '💪'}</div>
                   <div className="catalog-details">
-                    <div className="catalog-label">{exercise.type.toUpperCase()}</div>
+                    <div className="catalog-label">{t(exercise.type.toUpperCase(), locale)}</div>
                     <h3>{exercise.name}</h3>
                     <p>{exercise.muscleGroup}</p>
                     <div className="instructions-inline">

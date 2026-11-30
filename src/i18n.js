@@ -430,3 +430,16 @@ export function localizeMeal(meal, locale = 'fr') {
 export function localeTag(locale = 'fr') {
   return locale === 'es' ? 'es-ES' : locale === 'en' ? 'en-GB' : 'fr-FR';
 }
+
+Object.assign(dictionaries.en, {
+  'TON PROFIL':'YOUR PROFILE',
+  'prot.':'protein',
+  'gluc.':'carbs',
+  'lip.':'fat'
+});
+Object.assign(dictionaries.es, {
+  'TON PROFIL':'TU PERFIL',
+  'prot.':'prot.',
+  'gluc.':'carbohidratos',
+  'lip.':'grasas'
+});

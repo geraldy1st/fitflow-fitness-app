@@ -83,10 +83,14 @@ Le workflow de déploiement utilise Node.js 22, `npm ci` et `npm run build`. Il 
 
 ## 5. État de la refonte du lecteur d'entraînement
 
-Branche de travail : `feature/workout-player-focus`.  
-Cette refonte est en cours de validation et ne doit pas être considérée comme publiée sur `main` tant que la PR n'est pas fusionnée et que le déploiement Pages n'a pas réussi.
+<badge>Not a markdown tag</badge>
+Refonte fusionnée dans `main` via la PR [#2](https://github.com/geraldy1st/fitflow-fitness-app/pull/2), commit de merge squash `ac6cf384f2ce3957adf3b99be2f1f074274a8095`.
 
-Objectifs et éléments implémentés dans la branche :
+- Build sur la branche de la PR : réussi (workflow Build FitFlow, run 28).
+- Build + publication GitHub Pages sur `main` : réussis (run 22, `46418086305`).
+- URL de production : https://geraldy1st.github.io/fitflow-fitness-app/
+
+Objectifs et éléments implémentés :
 - Lecteur occupant la hauteur de l'écran, sans défilement de la page.
 - Ordre visuel : média de l'exercice, identité de l'exercice, chronomètre de repos et résumé numérique des séries.
 - Utilisation d'une vidéo via `videoUrl`, d'une image via `imageUrl` ou d'un `demoUrl` compatible ; affichage d'un pictogramme de remplacement en l'absence de média.
@@ -105,9 +109,9 @@ Points à vérifier avant fusion :
 2. Vérifier le rendu sur mobile portrait, mobile paysage et desktop.
 3. Vérifier les transitions série → repos → série suivante, puis exercice suivant.
 4. Vérifier le marquage d'une séance partielle et d'une séance complète dans l'agenda.
-5. Vérifier les sons, la synthèse vocale et le verrouillage d'écran sur les navigateurs qui les prennent en charge ; ces capacités ne sont pas universelles.
+5. Vérifier sur un vrai appareil les sons, la synthèse vocale et le verrouillage d'écran ; ces capacités dépendent du navigateur, du matériel et des réglages.
 6. Confirmer que le composant conserve le contrat de `onFinish` et que `onClose` fonctionne comme avant.
-7. Ne pas affirmer que la nouvelle interface est publiée avant un déploiement réussi.
+7. Pour toute évolution ultérieure, vérifier à nouveau le build et le déploiement Pages.
 
 ## 6. Règles de contribution à respecter
 
@@ -121,6 +125,15 @@ Points à vérifier avant fusion :
 8. **Accessibilité.** Garder des libellés accessibles sur les boutons icon-only, des contrastes suffisants et des contrôles de taille confortable.
 9. **Valider avant publication.** Exécuter le build et regarder les jobs GitHub Actions. Une modification sur une branche de fonctionnalité n'est pas encore en production.
 10. **Mettre ce fichier à jour.** Après chaque fonctionnalité significative, noter ce qui a changé, les décisions validées, les éventuelles limites et les prochaines étapes.
+
+### Journal de développement — 2026-11-30
+
+- **Fonctionnalité :** lecteur d'entraînement recentré sur l'usage pendant l'effort ; carnet de continuité IA.
+- **Fichiers touchés :** `src/components/WorkoutPlayer.jsx`, `src/index.css`, `README.md`, `AI_CONTEXT.md`.
+- **Décisions :** interface plein écran sans défilement, compteur de séries visible, CTA principal unique, réglages et consignes dans des fenêtres secondaires, aides audio facultatives.
+- **Validation :** build PR réussi ; build de production et déploiement GitHub Pages réussis (run 46418086305).
+- **État :** fusionné dans `main` et déployé.
+- **À suivre :** essais fonctionnels sur téléphones réels (portrait/paysage, audio, synthèse vocale, Wake Lock, plein écran) et ajout ultérieur de vraies images/vidéos de démonstration dans le catalogue.
 
 ## 7. Format conseillé pour les prochaines notes
 

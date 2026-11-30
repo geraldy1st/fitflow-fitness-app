@@ -316,6 +316,7 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
       if (voiceEnabled) speak(t('Série terminée. Temps de repos.', locale));
       if (completedForExercise + 1 < setCount) {
         setTabataPhase('rest');
+        handledExpiryRef.current = '';
         timer.start(tabataRestSeconds);
         previousRemainingRef.current = tabataRestSeconds;
       } else if (index < workout.length - 1) {
@@ -325,6 +326,7 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
       }
     } else {
       setTabataPhase('work');
+      handledExpiryRef.current = '';
       timer.start(tabataWorkSeconds);
       previousRemainingRef.current = tabataWorkSeconds;
       playWhistle('start');

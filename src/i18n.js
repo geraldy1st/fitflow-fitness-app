@@ -487,3 +487,10 @@ Object.assign(dictionaries.es, {
   'glucides':'carbohidratos',
   'lipides':'grasas'
 });
+
+Object.assign(dictionaries.en, {
+  'Séance libre':'Open workout'
+});
+Object.assign(dictionaries.es, {
+  'Séance libre':'Entrenamiento libre'
+});

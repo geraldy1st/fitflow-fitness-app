@@ -350,8 +350,8 @@ export default function WeeklyAgenda({
                         )}
                         {isSelectedEditable && (
                           <>
-                            <button onClick={() => openEdit(item)} aria-label="Modifier"><Edit3 size={14} /> {t('Modifier', locale)}</button>
-                            <button className="delete" onClick={() => onDeleteItem(item.id)} aria-label="Supprimer"><Trash2 size={14} /> {t('Supprimer', locale)}</button>
+                            <button onClick={() => openEdit(item)} aria-label={t('Modifier', locale)}><Edit3 size={14} /> {t('Modifier', locale)}</button>
+                            <button className="delete" onClick={() => onDeleteItem(item.id)} aria-label={t('Supprimer', locale)}><Trash2 size={14} /> {t('Supprimer', locale)}</button>
                           </>
                         )}
                       </div>
@@ -370,14 +370,14 @@ export default function WeeklyAgenda({
               <div className="agenda-event-list">
                 {selectedWorkouts.map((entry) => (
                   <article className="agenda-event-card actual-workout" key={entry.id}>
-                    <div className="agenda-event-top"><span className="agenda-event-time"><Dumbbell size={13} /> {entry.startedAt ? new Date(entry.startedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : 'Séance'}</span><span className={'agenda-event-status ' + (entry.status === 'completed' ? 'done' : '')}>{entry.status === 'completed' ? t('Terminée', locale) : t('Partielle', locale)}</span></div>
+                    <div className="agenda-event-top"><span className="agenda-event-time"><Dumbbell size={13} /> {entry.startedAt ? new Date(entry.startedAt).toLocaleTimeString(localeTag(locale), { hour: '2-digit', minute: '2-digit' }) : 'Séance'}</span><span className={'agenda-event-status ' + (entry.status === 'completed' ? 'done' : '')}>{entry.status === 'completed' ? t('Terminée', locale) : t('Partielle', locale)}</span></div>
                     <strong className="agenda-actual-title">{entry.title}</strong>
                     <p className="agenda-event-description">{(entry.exercises || []).map((exercise) => exercise.name + ' (' + exercise.completedSets + '/' + exercise.totalSets + ')').join(' · ')}</p>
                   </article>
                 ))}
                 {selectedMeals.map((entry) => (
                   <article className="agenda-event-card actual-meal" key={entry.id}>
-                    <div className="agenda-event-top"><span className="agenda-event-time"><Utensils size={13} /> {entry.createdAt ? new Date(entry.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : 'Repas'}</span><span className="agenda-event-status done">{t('Consommé', locale)}</span></div>
+                    <div className="agenda-event-top"><span className="agenda-event-time"><Utensils size={13} /> {entry.createdAt ? new Date(entry.createdAt).toLocaleTimeString(localeTag(locale), { hour: '2-digit', minute: '2-digit' }) : 'Repas'}</span><span className="agenda-event-status done">{t('Consommé', locale)}</span></div>
                     <strong className="agenda-actual-title">{entry.name}</strong>
                     <div className="agenda-event-macros"><span>{entry.totals?.calories || 0} kcal</span><span>{entry.totals?.protein || 0} g prot.</span><span>{entry.totals?.carbs || 0} g gluc.</span><span>{entry.totals?.fat || 0} g lip.</span></div>
                     <small className="agenda-estimate-note">{t('Valeurs nutritionnelles estimatives', locale)}</small>
@@ -388,7 +388,7 @@ export default function WeeklyAgenda({
           </section>
         </div>
 
-        {notice && <div className="agenda-notice" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Fermer"><X size={14} /></button></div>}
+        {notice && <div className="agenda-notice" role="status">{notice}<button onClick={() => setNotice('')} aria-label={t('Fermer', locale)}><X size={14} /></button></div>}
         {!isSelectedEditable && <div className="agenda-future-hint">{t('Tu peux naviguer dans les semaines passées pour consulter ton historique et dans les semaines futures pour préparer ton programme.', locale)}</div>}
       </section>
 
@@ -403,8 +403,8 @@ export default function WeeklyAgenda({
           <form className="agenda-modal" onSubmit={saveForm}>
             <header className="agenda-modal-header">
               <div className="agenda-modal-icon">{modal === 'workout' ? <Dumbbell size={20} /> : <Utensils size={20} />}</div>
-              <div><p className="eyebrow">{form.id.startsWith('plan-') ? t(form.id.startsWith('plan-') ? 'NOUVEL ÉVÉNEMENT' : 'MODIFIER LE PLANNING', locale)}</p><h2>{modal === 'workout' ? t('Planifier une séance', locale) : t('Planifier un repas', locale)}</h2></div>
-              <button type="button" className="agenda-icon-btn" onClick={() => { setModal(null); setForm(null); }} aria-label="Fermer"><X size={18} /></button>
+              <div><p className="eyebrow">{t(form.id.startsWith('plan-') ? 'NOUVEL ÉVÉNEMENT' : 'MODIFIER LE PLANNING', locale)}</p><h2>{modal === 'workout' ? t('Planifier une séance', locale) : t('Planifier un repas', locale)}</h2></div>
+              <button type="button" className="agenda-icon-btn" onClick={() => { setModal(null); setForm(null); }} aria-label={t('Fermer', locale)}><X size={18} /></button>
             </header>
 
             <div className="agenda-modal-body">
@@ -438,14 +438,16 @@ export default function WeeklyAgenda({
                   <div className="agenda-form-section">
                     <div className="agenda-form-section-heading"><strong>{t('Exercices prévus', locale)} ({form.exercises.length})</strong></div>
                     <div className="agenda-exercise-chips">
-                      {form.exercises.map((exercise) => (
+                      {form.exercises.map((rawExercise) => {
+                        const exercise = localizeExercise(rawExercise, locale);
+                        return (
                         <div key={exercise.id}><span>{exercise.name}</span><button type="button" onClick={() => updateForm({ exercises: form.exercises.filter((item) => item.id !== exercise.id) })} aria-label={'Retirer ' + exercise.name}><X size={13} /></button></div>
-                      ))}
+                      ); })}
                     </div>
                     <div className="agenda-add-exercise-row">
                       <select defaultValue="" onChange={(event) => { addExercise(event.target.value); event.target.value = ''; }}>
                         <option value="" disabled>{t('Ajouter un exercice du catalogue…', locale)}</option>
-                        {exercises.map((exercise) => <option key={exercise.id} value={exercise.id}>{exercise.name}</option>)}
+                        {exercises.map((rawExercise) => { const exercise = localizeExercise(rawExercise, locale); return <option key={exercise.id} value={exercise.id}>{exercise.name}</option>; })}
                       </select>
                       <ListPlus size={17} />
                     </div>
@@ -467,7 +469,7 @@ export default function WeeklyAgenda({
                   </label>
                   <label className="agenda-form-label">{t('Moment de la journée', locale)}
                     <select value={form.mealType} onChange={(event) => updateForm({ mealType: event.target.value })}>
-                      {MEAL_TYPES.map((type) => <option key={type}>{t(type, locale)}</option>)}
+                      {MEAL_TYPES.map((type) => <option key={type} value={type}>{t(type, locale)}</option>)}
                     </select>
                   </label>
                   <div className="agenda-form-macros">
@@ -476,7 +478,7 @@ export default function WeeklyAgenda({
                     <label>{t('Glucides (g)', locale)}<input type="number" min="0" max="700" value={form.carbs} onChange={(event) => updateForm({ carbs: event.target.value })} /></label>
                     <label>{t('Lipides (g)', locale)}<input type="number" min="0" max="500" value={form.fat} onChange={(event) => updateForm({ fat: event.target.value })} /></label>
                   </div>
-                  <p className="agenda-modal-helper">Ces valeurs sont prévisionnelles et ne seront pas comptées comme consommées avant validation du repas.</p>
+                  <p className="agenda-modal-helper">{t('Ces valeurs sont prévisionnelles et ne seront pas comptées comme consommées avant validation du repas.', locale)}</p>
                 </>
               )}
 

@@ -380,7 +380,7 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
               {soundEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
             </button>
             <button className={'player-tool ' + (voiceEnabled ? 'is-active' : '')} onClick={toggleVoice} aria-label={voiceEnabled ? t('Désactiver le guidage vocal', locale) : t('Activer le guidage vocal', locale)} title={t('Guidage vocal', locale)}>
-              <span className="voice-tool-label">VOIX</span>
+              <span className="voice-tool-label">{t('VOIX', locale)}</span>
             </button>
             <button className="player-tool fullscreen-tool" onClick={toggleFullscreen} aria-label={isFullscreen ? t('Quitter le plein écran', locale) : t('Passer en plein écran', locale)} title={t('Plein écran', locale)}>
               {isFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
@@ -406,7 +406,7 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
           <div className="exercise-heading">
             <div className="exercise-title-block">
               <div className="exercise-meta">
-                <span>{(exercise.type || 'strength').toUpperCase()}</span>
+                <span>{t((exercise.type || 'strength').toUpperCase(), locale)}</span>
                 <span>{displayExercise.muscleGroup}</span>
               </div>
               <h1>{displayExercise.name}</h1>

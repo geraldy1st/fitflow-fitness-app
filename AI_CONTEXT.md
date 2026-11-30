@@ -114,7 +114,7 @@ Vérifications fonctionnelles complémentaires à réaliser sur appareils réels
 
 ## 6. Évolution du lecteur : blocs 30/60/10, Tabata et langues
 
-Le socle de cette évolution a été fusionné via la [PR #3](https://github.com/geraldy1st/fitflow-fitness-app/pull/3) (commit `9d2df7f5513274ecca246e6efe15a5e772a20723`) et déployé avec succès. Les raffinements post-fusion de la branche `feature/tabata-language` sont destinés à la PR complémentaire #4 ; ne pas les considérer publiés avant fusion et déploiement.
+Le socle de cette évolution a été fusionné via la [PR #3](https://github.com/geraldy1st/fitflow-fitness-app/pull/3) (commit `9d2df7f5513274ecca246e6efe15a5e772a20723`) et déployé avec succès. Les raffinements post-fusion destinés à la PR complémentaire [#5](https://github.com/geraldy1st/fitflow-fitness-app/pull/5) sont sur la branche `fix/tabata-language-followup` ; ne pas les considérer publiés avant fusion et déploiement.
 
 ### Organisation de l’écran d’entraînement
 - Lecteur vertical fixe, sans défilement.

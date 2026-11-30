@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import './MealScanner.css';
+import { t } from '../i18n.js';
 import {
   AlertCircle, Camera, Check, ChevronDown, ImagePlus, LoaderCircle,
   Minus, Plus, ScanLine, Sparkles, Trash2, Upload, X
@@ -32,7 +33,7 @@ function makeEditableItem(item, index) {
 
   return {
     id: ['food-', Date.now(), '-', index].join(''),
-    name: String(item.name || 'Aliment').slice(0, 90),
+    name: String(item.name || t('Aliment', locale)).slice(0, 90),
     quantityGrams: quantity,
     baseQuantityGrams: quantity,
     ...macros,
@@ -55,7 +56,7 @@ function compressImage(file) {
 
       if (!context) {
         URL.revokeObjectURL(objectUrl);
-        reject(new Error('Impossible de préparer cette image sur cet appareil.'));
+        reject(new Error(t('Impossible de préparer cette image sur cet appareil.', locale)));
         return;
       }
 
@@ -63,26 +64,26 @@ function compressImage(file) {
       URL.revokeObjectURL(objectUrl);
       canvas.toBlob((blob) => {
         if (!blob) {
-          reject(new Error('La compression de la photo a échoué. Essaie une autre image.'));
+          reject(new Error(t('La compression de la photo a échoué. Essaie une autre image.', locale)));
           return;
         }
 
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error('Impossible de lire la photo.'));
+        reader.onerror = () => reject(new Error(t('Impossible de lire la photo.', locale)));
         reader.readAsDataURL(blob);
       }, 'image/jpeg', 0.82);
     };
 
     image.onerror = () => {
       URL.revokeObjectURL(objectUrl);
-      reject(new Error('Cette photo ne peut pas être lue. Essaie un fichier JPG, PNG ou WEBP.'));
+      reject(new Error(t('Cette photo ne peut pas être lue. Essaie un fichier JPG, PNG ou WEBP.', locale)));
     };
     image.src = objectUrl;
   });
 }
 
-export default function MealScanner({ onClose, onConfirm }) {
+export default function MealScanner({ onClose, onConfirm, locale = 'fr' }) {
   const cameraInput = useRef(null);
   const galleryInput = useRef(null);
   const [file, setFile] = useState(null);
@@ -108,11 +109,11 @@ export default function MealScanner({ onClose, onConfirm }) {
     if (!nextFile) return;
 
     if (!nextFile.type.startsWith('image/')) {
-      setError('Choisis un fichier image.');
+      setError(t('{t('Choisis un fichier image.', locale)}', locale));
       return;
     }
     if (nextFile.size > 12 * 1024 * 1024) {
-      setError('La photo est trop volumineuse. Choisis une image de moins de 12 Mo.');
+      setError(t('La photo est trop volumineuse. Choisis une image de moins de 12 Mo.', locale));
       return;
     }
 
@@ -126,7 +127,7 @@ export default function MealScanner({ onClose, onConfirm }) {
   const analyze = async () => {
     if (!file || loading) return;
     if (!ANALYSIS_URL) {
-      setError('Le service IA n’est pas encore configuré. La connexion Supabase doit être activée avant de lancer une analyse.');
+      setError(t('Le service IA n’est pas encore configuré. La connexion Supabase doit être activée avant de lancer une analyse.', locale));
       return;
     }
 
@@ -142,23 +143,23 @@ export default function MealScanner({ onClose, onConfirm }) {
       const payload = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(payload.error || 'L’analyse n’a pas abouti. Réessaie dans quelques instants.');
+        throw new Error(payload.error || t('L’analyse n’a pas abouti. Réessaie dans quelques instants.', locale));
       }
 
       if (!Array.isArray(payload.items) || payload.items.length === 0) {
-        throw new Error('Aucun aliment n’a pu être identifié. Essaie une photo plus nette, prise au-dessus de l’assiette.');
+        throw new Error(t('Aucun aliment n’a pu être identifié. Essaie une photo plus nette, prise au-dessus de l’assiette.', locale));
       }
 
       const editableItems = payload.items.slice(0, 15).map(makeEditableItem);
       setItems(editableItems);
-      setMealName(String(payload.mealName || 'Mon repas').slice(0, 90));
+      setMealName(String(payload.mealName || t('Mon repas', locale)).slice(0, 90));
       setAnalysis({
         uncertainties: Array.isArray(payload.uncertainties)
           ? payload.uncertainties.map((value) => String(value).slice(0, 180)).slice(0, 6)
           : []
       });
     } catch (analysisError) {
-      setError(analysisError.message || 'Une erreur est survenue pendant l’analyse.');
+      setError(analysisError.message || t('Une erreur est survenue pendant l’analyse.', locale));
     } finally {
       setLoading(false);
     }
@@ -209,7 +210,7 @@ export default function MealScanner({ onClose, onConfirm }) {
     if (!items.length) return;
     onConfirm({
       id: ['meal-', Date.now()].join(''),
-      name: mealName.trim() || 'Mon repas',
+      name: mealName.trim() || t('Mon repas', locale),
       type: mealType,
       createdAt: new Date().toISOString(),
       items: items.map(({ id, baseMacros, baseQuantityGrams, ...item }) => ({
@@ -236,8 +237,8 @@ export default function MealScanner({ onClose, onConfirm }) {
         <header className="scanner-header">
           <div className="scanner-heading-icon"><ScanLine size={20} /></div>
           <div>
-            <p className="eyebrow">NUTRITION INTELLIGENTE</p>
-            <h2 id="scanner-title">Scanner un repas</h2>
+            <p className="eyebrow">{t('NUTRITION INTELLIGENTE', locale)}</p>
+            <h2 id="scanner-title">{t('Scanner un repas', locale)}</h2>
           </div>
           <button className="icon-btn scanner-close" onClick={onClose} disabled={loading} aria-label="Fermer">
             <X />
@@ -245,7 +246,7 @@ export default function MealScanner({ onClose, onConfirm }) {
         </header>
 
         <div className="scanner-body">
-          <p className="scanner-intro">Photographie ton assiette : l’IA identifie les aliments et estime les portions et les macronutriments.</p>
+          <p className="scanner-intro">{t('Photographie ton assiette : l’IA identifie les aliments et estime les portions et les macronutriments.', locale)}</p>
 
           <input ref={cameraInput} type="file" accept="image/*" capture="environment" onChange={chooseFile} hidden />
           <input ref={galleryInput} type="file" accept="image/*" onChange={chooseFile} hidden />
@@ -253,13 +254,13 @@ export default function MealScanner({ onClose, onConfirm }) {
           {!preview ? (
             <div className="scanner-upload">
               <div className="scanner-camera-icon"><Camera size={28} /></div>
-              <strong>Ajoute une photo de ton plat</strong>
-              <span>Pour de meilleurs résultats, prends la photo au-dessus de l’assiette, avec une bonne lumière.</span>
+              <strong>{t('Ajoute une photo de ton plat', locale)}</strong>
+              <span>{t('Pour de meilleurs résultats, prends la photo au-dessus de l’assiette, avec une bonne lumière.', locale)}</span>
               <button className="primary-btn scanner-action" onClick={() => cameraInput.current?.click()}>
-                <Camera size={17} /> Prendre une photo
+                <Camera size={17} /> {t('Prendre une photo', locale)}
               </button>
               <button className="scanner-gallery-btn" onClick={() => galleryInput.current?.click()}>
-                <ImagePlus size={16} /> Choisir dans ma galerie
+                <ImagePlus size={16} /> {t('Choisir dans ma galerie', locale)}
               </button>
               <small>JPG, PNG ou WEBP · 12 Mo maximum</small>
             </div>
@@ -267,7 +268,7 @@ export default function MealScanner({ onClose, onConfirm }) {
             <div className="scanner-photo-wrap">
               <img src={preview} alt="Aperçu du repas à analyser" className="scanner-photo" />
               <button className="scanner-change-photo" onClick={() => galleryInput.current?.click()} disabled={loading}>
-                <Upload size={14} /> Changer la photo
+                <Upload size={14} /> {t('Changer la photo', locale)}
               </button>
             </div>
           )}
@@ -275,7 +276,7 @@ export default function MealScanner({ onClose, onConfirm }) {
           {!analysis && (
             <div className="scanner-disclaimer">
               <AlertCircle size={17} />
-              <p><strong>Estimation indicative.</strong> Une photo ne révèle pas toujours le poids exact, l’huile, les sauces ou les ingrédients cachés. Les résultats seront à vérifier et à corriger avant l’ajout.</p>
+              <p><strong>{t('Estimation indicative.', locale)}</strong> {t('Une photo ne révèle pas toujours le poids exact, l’huile, les sauces ou les ingrédients cachés. Les résultats seront à vérifier et à corriger avant l’ajout.', locale)}</p>
             </div>
           )}
 
@@ -284,41 +285,41 @@ export default function MealScanner({ onClose, onConfirm }) {
           {preview && !analysis && (
             <>
               {!ANALYSIS_URL && (
-                <p className="scanner-config-note">Le scanner photo est intégré, mais l’analyse IA attend la configuration du service sécurisé Supabase.</p>
+                <p className="scanner-config-note">{t('Le scanner photo est intégré, mais l’analyse IA attend la configuration du service sécurisé Supabase.', locale)}</p>
               )}
               <button className="primary-btn scanner-action scanner-analyze" onClick={analyze} disabled={loading || !ANALYSIS_URL}>
-                {loading ? <><LoaderCircle className="spin" size={18} /> Analyse en cours…</> : <><Sparkles size={18} /> Analyser mon plat</>}
+                {loading ? <><LoaderCircle className="spin" size={18} /> {t('Analyse en cours…', locale)}</> : <><Sparkles size={18} /> {t('Analyser mon plat', locale)}</>}
               </button>
             </>
           )}
 
-          {loading && <p className="scanner-loading-note">L’analyse peut prendre quelques secondes. Garde cette fenêtre ouverte.</p>}
+          {loading && <p className="scanner-loading-note">{t('L’analyse peut prendre quelques secondes. Garde cette fenêtre ouverte.', locale)}</p>}
 
           {analysis && (
             <div className="scanner-results">
               <div className="scanner-result-title">
                 <div>
-                  <p className="eyebrow">RÉSULTAT DE L’ANALYSE</p>
-                  <h3>Vérifie ton repas</h3>
+                  <p className="eyebrow">{t('RÉSULTAT DE L’ANALYSE', locale)}</p>
+                  <h3>{t('Vérifie ton repas', locale)}</h3>
                 </div>
-                <span className="approx-pill">≈ Estimation</span>
+                <span className="approx-pill">{t('≈ Estimation', locale)}</span>
               </div>
 
-              <label className="scanner-field-label">Nom du repas
+              <label className="scanner-field-label">{t('Nom du repas', locale)}
                 <input value={mealName} onChange={(event) => setMealName(event.target.value)} maxLength={90} />
               </label>
-              <label className="scanner-field-label">Type de repas
+              <label className="scanner-field-label">{t('Type de repas', locale)}
                 <span className="scanner-select-wrap">
                   <select value={mealType} onChange={(event) => setMealType(event.target.value)}>
-                    {mealTypes.map((type) => <option key={type}>{type}</option>)}
+                    {mealTypes.map((type) => <option key={type} value={type}>{t(type, locale)}</option>)}
                   </select>
                   <ChevronDown size={16} />
                 </span>
               </label>
 
               <div className="scanner-food-heading">
-                <strong>Aliments détectés</strong>
-                <span>{items.length} élément{items.length > 1 ? 's' : ''}</span>
+                <strong>{t('Aliments détectés', locale)}</strong>
+                <span>{items.length} {items.length > 1 ? t('éléments', locale) : t('élément', locale)}</span>
               </div>
               <div className="scanner-food-list">
                 {items.map((item) => (
@@ -327,7 +328,7 @@ export default function MealScanner({ onClose, onConfirm }) {
                       <input aria-label="Nom de l'aliment" value={item.name} onChange={(event) => updateItem(item.id, 'name', event.target.value)} />
                       <button className="scanner-remove-food" onClick={() => removeItem(item.id)} aria-label={'Supprimer ' + item.name}><Trash2 size={15} /></button>
                     </div>
-                    <label className="scanner-quantity">Quantité estimée
+                    <label className="scanner-quantity">{t('Quantité estimée', locale)}
                       <span><input type="number" min="1" max="3000" value={item.quantityGrams} onChange={(event) => updateItem(item.id, 'quantityGrams', event.target.value)} /> g</span>
                     </label>
                     <div className="scanner-food-macros">
@@ -341,53 +342,53 @@ export default function MealScanner({ onClose, onConfirm }) {
               </div>
 
               <button className="scanner-add-food" onClick={() => setNewFood({ name: '', quantityGrams: 100, calories: 0, protein: 0, carbs: 0, fat: 0 })}>
-                <Plus size={16} /> Ajouter un ingrédient manuellement
+                <Plus size={16} /> {t('Ajouter un ingrédient manuellement', locale)}
               </button>
 
               {newFood && (
                 <div className="scanner-manual-food">
                   <div className="scanner-food-top">
-                    <strong>Nouvel ingrédient</strong>
+                    <strong>{t('Nouvel ingrédient', locale)}</strong>
                     <button className="scanner-remove-food" onClick={() => setNewFood(null)} aria-label="Annuler"><X size={15} /></button>
                   </div>
-                  <input className="scanner-manual-name" placeholder="Nom de l’aliment" value={newFood.name} onChange={(event) => setNewFood({ ...newFood, name: event.target.value })} />
+                  <input className="scanner-manual-name" placeholder={t('Nom de l’aliment', locale)} value={newFood.name} onChange={(event) => setNewFood({ ...newFood, name: event.target.value })} />
                   <div className="scanner-manual-grid">
                     {[
-                      ['quantityGrams', 'Quantité (g)'],
-                      ['calories', 'Calories'],
-                      ['protein', 'Protéines (g)'],
-                      ['carbs', 'Glucides (g)'],
-                      ['fat', 'Lipides (g)']
+                      ['quantityGrams', t('Quantité (g)', locale)],
+                      ['calories', t('Calories', locale)],
+                      ['protein', t('Protéines (g)', locale)],
+                      ['carbs', t('Glucides (g)', locale)],
+                      ['fat', t('Lipides (g)', locale)]
                     ].map(([field, label]) => (
                       <label key={field}>{label}<input type="number" min="0" value={newFood[field]} onChange={(event) => setNewFood({ ...newFood, [field]: event.target.value })} /></label>
                     ))}
                   </div>
-                  <button className="scanner-add-food confirm-manual" onClick={addManualFood} disabled={!newFood.name.trim()}>Ajouter cet aliment</button>
+                  <button className="scanner-add-food confirm-manual" onClick={addManualFood} disabled={!newFood.name.trim()}>{t('Ajouter cet aliment', locale)}</button>
                 </div>
               )}
 
               {analysis.uncertainties.length > 0 && (
                 <div className="scanner-uncertainties">
-                  <strong>À vérifier</strong>
+                  <strong>{t('À vérifier', locale)}</strong>
                   <ul>{analysis.uncertainties.map((item, index) => <li key={index}>{item}</li>)}</ul>
                 </div>
               )}
 
               <div className="scanner-totals">
-                <div className="scanner-total-kcal"><small>TOTAL ESTIMÉ DU REPAS</small><strong>≈ {round(totals.calories)} <span>kcal</span></strong></div>
+                <div className="scanner-total-kcal"><small>{t('TOTAL ESTIMÉ DU REPAS', locale)}</small><strong>≈ {round(totals.calories)} <span>kcal</span></strong></div>
                 <div className="scanner-total-macros">
-                  <span><strong>{round(totals.protein)} g</strong>Protéines</span>
-                  <span><strong>{round(totals.carbs)} g</strong>Glucides</span>
-                  <span><strong>{round(totals.fat)} g</strong>Lipides</span>
+                  <span><strong>{round(totals.protein)} g</strong>{t('Protéines', locale)}</span>
+                  <span><strong>{round(totals.carbs)} g</strong>{t('Glucides', locale)}</span>
+                  <span><strong>{round(totals.fat)} g</strong>{t('Lipides', locale)}</span>
                 </div>
               </div>
               <div className="scanner-disclaimer result-disclaimer">
                 <AlertCircle size={17} />
-                <p>Ces chiffres restent approximatifs, même après correction des portions. Vérifie les aliments, les quantités et les matières grasses avant de confirmer.</p>
+                <p>{t('Ces chiffres restent approximatifs, même après correction des portions. Vérifie les aliments, les quantités et les matières grasses avant de confirmer.', locale)}</p>
               </div>
               <div className="scanner-confirm-actions">
-                <button className="scanner-cancel-btn" onClick={() => { setAnalysis(null); setItems([]); }}><Minus size={15} /> Reprendre</button>
-                <button className="primary-btn" onClick={confirmMeal} disabled={!items.length}><Check size={17} /> Confirmer et ajouter</button>
+                <button className="scanner-cancel-btn" onClick={() => { setAnalysis(null); setItems([]); }}><Minus size={15} /> {t('Reprendre', locale)}</button>
+                <button className="primary-btn" onClick={confirmMeal} disabled={!items.length}><Check size={17} /> {t('Confirmer et ajouter', locale)}</button>
               </div>
             </div>
           )}

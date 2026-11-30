@@ -56,7 +56,7 @@ function compressImage(file, locale = 'fr') {
 
       if (!context) {
         URL.revokeObjectURL(objectUrl);
-        reject(new Error('Impossible de préparer cette image sur cet appareil.'));
+        reject(new Error(t('Impossible de préparer cette image sur cet appareil.', locale)));
         return;
       }
 
@@ -64,13 +64,13 @@ function compressImage(file, locale = 'fr') {
       URL.revokeObjectURL(objectUrl);
       canvas.toBlob((blob) => {
         if (!blob) {
-          reject(new Error('La compression de la photo a échoué. Essaie une autre image.'));
+          reject(new Error(t('La compression de la photo a échoué. Essaie une autre image.', locale)));
           return;
         }
 
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error('Impossible de lire la photo.'));
+        reader.onerror = () => reject(new Error(t('Impossible de lire la photo.', locale)));
         reader.readAsDataURL(blob);
       }, 'image/jpeg', 0.82);
     };
@@ -138,12 +138,12 @@ export default function MealScanner({ onClose, onConfirm, locale = 'fr' }) {
       const response = await fetch(ANALYSIS_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageDataUrl })
+        body: JSON.stringify({ imageDataUrl, locale })
       });
       const payload = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(payload.error || t('L’analyse n’a pas abouti. Réessaie dans quelques instants.', locale));
+        throw new Error(payload.error ? t(payload.error, locale) : t('L’analyse n’a pas abouti. Réessaie dans quelques instants.', locale));
       }
 
       if (!Array.isArray(payload.items) || payload.items.length === 0) {
@@ -230,7 +230,7 @@ export default function MealScanner({ onClose, onConfirm, locale = 'fr' }) {
   };
 
   return (
-    <div className="scanner-overlay" role="presentation" onMouseDown={(event) => {
+    <div className="scanner-overlay" lang={locale} role="presentation" onMouseDown={(event) => {
       if (event.target === event.currentTarget && !loading) onClose();
     }}>
       <section className="scanner-modal" role="dialog" aria-modal="true" aria-labelledby="scanner-title">

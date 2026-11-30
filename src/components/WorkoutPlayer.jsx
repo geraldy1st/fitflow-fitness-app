@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Check, ChevronLeft, Clock3, Maximize2, Minimize2,
-  Pause, Play, RotateCcw, SkipForward, Volume2, VolumeX, X
+  Check, ChevronLeft, Clock3, FileAudio, Maximize2, Minimize2,
+  Pause, Play, RotateCcw, SkipForward, Upload, Volume2, VolumeX, X
 } from 'lucide-react';
 import { useWorkoutTimer } from '../hooks/useWorkoutTimer.js';
 import { localizeExercise, t } from '../i18n.js';
+import { deleteWorkoutSound, loadWorkoutSound, saveWorkoutSound } from '../utils/workoutSoundStorage.js';
+
+const DEFAULT_WHISTLE_URL = `${import.meta.env.BASE_URL}audio/football-referee-whistle.wav`;
 
 export default function WorkoutPlayer({ workout, profile, onUpdateProfile, locale = 'fr', onClose, onFinish }) {
   const [index, setIndex] = useState(0);
@@ -16,6 +19,12 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const [tabataPhase, setTabataPhase] = useState('idle');
+  const [customSoundUrl, setCustomSoundUrl] = useState(null);
+  const [customSoundName, setCustomSoundName] = useState('');
+  const [soundError, setSoundError] = useState('');
+  const soundFileInputRef = useRef(null);
+  const customSoundUrlRef = useRef(null);
+  const whistleAudioRef = useRef(null);
   const audioContextRef = useRef(null);
   const autoStartNextRef = useRef(false);
   const handledExpiryRef = useRef('');
@@ -76,40 +85,23 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
     }
   };
 
-  const playWhistle = (kind = 'end') => {
-    if (!soundEnabled || typeof window === 'undefined') return;
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
+  const playWhistle = (_kind = 'end', force = false) => {
+    if ((!soundEnabled && !force) || typeof window === 'undefined') return;
     try {
-      const context = audioContextRef.current || new AudioContextClass();
-      audioContextRef.current = context;
-      if (context.state === 'suspended') context.resume();
-      const oscillator = context.createOscillator();
-      const overtone = context.createOscillator();
-      const gain = context.createGain();
-      const duration = kind === 'start' ? 0.42 : 0.8;
-      const startAt = context.currentTime;
-      oscillator.type = 'sine';
-      overtone.type = 'triangle';
-      const startFrequency = kind === 'start' ? 1550 : 1850;
-      const endFrequency = kind === 'start' ? 1850 : 1450;
-      oscillator.frequency.setValueAtTime(startFrequency, startAt);
-      oscillator.frequency.exponentialRampToValueAtTime(endFrequency, startAt + duration);
-      overtone.frequency.setValueAtTime(startFrequency * 2, startAt);
-      overtone.frequency.exponentialRampToValueAtTime(endFrequency * 2, startAt + duration);
-      gain.gain.setValueAtTime(0.0001, startAt);
-      gain.gain.exponentialRampToValueAtTime(0.22, startAt + 0.035);
-      gain.gain.setValueAtTime(0.18, startAt + duration * 0.72);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
-      oscillator.connect(gain);
-      overtone.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start(startAt);
-      overtone.start(startAt);
-      oscillator.stop(startAt + duration + 0.02);
-      overtone.stop(startAt + duration + 0.02);
+      const source = customSoundUrl || DEFAULT_WHISTLE_URL;
+      const audio = whistleAudioRef.current || new Audio(source);
+      whistleAudioRef.current = audio;
+      if (audio.getAttribute('src') !== source) audio.src = source;
+      audio.preload = 'auto';
+      audio.volume = 0.9;
+      audio.pause();
+      audio.currentTime = 0;
+      const playback = audio.play();
+      playback?.catch(() => {
+        // La lecture automatique peut être bloquée avant la première interaction.
+      });
     } catch {
-      // Le navigateur peut bloquer l'audio selon ses réglages.
+      // Le navigateur peut bloquer ou ne pas prendre en charge le fichier audio.
     }
   };
 
@@ -191,6 +183,7 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
   };
 
   const handleManualAction = () => {
+    unlockAudio();
     if (nextSetIndex === -1) {
       if (index === workout.length - 1) finishSession();
       else move(1);
@@ -216,6 +209,52 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
     const next = !soundEnabled;
     setSoundEnabled(next);
     onUpdateProfile?.({ ...profile, tabataSoundEnabled: next });
+  };
+
+  const handleSoundFileChange = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    const supportedType = file.type.startsWith('audio/') || /\.(mp3|wav|m4a|aac|ogg|opus|webm)$/i.test(file.name);
+    if (!supportedType) {
+      setSoundError(t('Choisis un fichier audio MP3, WAV, M4A ou OGG.', locale));
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setSoundError(t('Le fichier audio doit faire 10 Mo maximum.', locale));
+      return;
+    }
+
+    try {
+      await saveWorkoutSound(file, file.name);
+      const url = URL.createObjectURL(file);
+      if (customSoundUrlRef.current) URL.revokeObjectURL(customSoundUrlRef.current);
+      customSoundUrlRef.current = url;
+      setCustomSoundUrl(url);
+      setCustomSoundName(file.name);
+      setSoundError('');
+    } catch (error) {
+      setSoundError(error?.message || t('Impossible d’enregistrer ce son sur cet appareil.', locale));
+    }
+  };
+
+  const restoreDefaultSound = async () => {
+    try {
+      await deleteWorkoutSound();
+      if (customSoundUrlRef.current) URL.revokeObjectURL(customSoundUrlRef.current);
+      customSoundUrlRef.current = null;
+      setCustomSoundUrl(null);
+      setCustomSoundName('');
+      setSoundError('');
+    } catch (error) {
+      setSoundError(error?.message || t('Impossible de restaurer le sifflet de football.', locale));
+    }
+  };
+
+  const previewWhistle = () => {
+    unlockAudio();
+    playWhistle('preview', true);
   };
 
   const toggleVoice = () => {
@@ -251,6 +290,37 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
       // Le plein écran natif n'est pas proposé par tous les navigateurs.
     }
   };
+
+  useEffect(() => {
+    let active = true;
+    loadWorkoutSound()
+      .then((record) => {
+        if (!active || !record?.blob) return;
+        const url = URL.createObjectURL(record.blob);
+        customSoundUrlRef.current = url;
+        setCustomSoundUrl(url);
+        setCustomSoundName(record.name || t('Son personnalisé', locale));
+      })
+      .catch(() => {
+        if (active) setSoundError(t('Le son enregistré sur cet appareil n’a pas pu être chargé.', locale));
+      });
+
+    return () => {
+      active = false;
+      if (customSoundUrlRef.current) URL.revokeObjectURL(customSoundUrlRef.current);
+      if (whistleAudioRef.current) {
+        whistleAudioRef.current.pause();
+        whistleAudioRef.current.src = '';
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!whistleAudioRef.current) return;
+    whistleAudioRef.current.pause();
+    whistleAudioRef.current.src = customSoundUrl || DEFAULT_WHISTLE_URL;
+    whistleAudioRef.current.load();
+  }, [customSoundUrl]);
 
   useEffect(() => {
     timer.reset(isTabataMode ? tabataWorkSeconds : (exercise.restSeconds || 60));
@@ -514,6 +584,39 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
                   }} />
                   <span><strong>{t('Bouton « Série terminée »', locale)}</strong><small>{t('Afficher le bouton de validation manuelle', locale)}</small></span>
                 </label>
+                <div className="workout-sound-settings">
+                  <div className="workout-sound-heading">
+                    <FileAudio size={16} />
+                    <strong>{t('Son des alertes', locale)}</strong>
+                  </div>
+                  <div className="workout-sound-current">
+                    <span>{t('Son utilisé', locale)}</span>
+                    <strong>{customSoundName || t('Sifflet de football (par défaut)', locale)}</strong>
+                  </div>
+                  <input
+                    ref={soundFileInputRef}
+                    className="workout-sound-file-input"
+                    type="file"
+                    accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus"
+                    onChange={handleSoundFileChange}
+                    aria-label={t('Choisir un fichier audio depuis le téléphone', locale)}
+                  />
+                  <div className="workout-sound-actions">
+                    <button type="button" className="workout-sound-choose" onClick={() => soundFileInputRef.current?.click()}>
+                      <Upload size={14} /> {t('Choisir un son', locale)}
+                    </button>
+                    <button type="button" className="workout-sound-preview" onClick={previewWhistle}>
+                      <Play size={14} /> {t('Écouter', locale)}
+                    </button>
+                    {customSoundUrl && (
+                      <button type="button" className="workout-sound-reset" onClick={restoreDefaultSound}>
+                        {t('Sifflet par défaut', locale)}
+                      </button>
+                    )}
+                  </div>
+                  <small>{t('MP3, WAV, M4A ou OGG · 10 Mo max. Conservé uniquement sur cet appareil.', locale)}</small>
+                  {soundError && <p className="workout-sound-error" role="alert">{soundError}</p>}
+                </div>
                 {!showSetCompleteButton && (
                   <div className="tabata-settings-fields">
                     <p>{t('Mode Tabata automatique', locale)}</p>

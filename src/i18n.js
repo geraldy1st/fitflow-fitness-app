@@ -586,3 +586,12 @@ Object.assign(dictionaries.es, {
   'Temps de récupération':'Tiempo de descanso',
   'Réinitialiser le minuteur':'Reiniciar temporizador'
 });
+
+Object.assign(dictionaries.en, {
+  'Choisis un fichier image.':'Choose an image file.',
+  'Cette image ne peut pas être ouverte.':'This image could not be opened.'
+});
+Object.assign(dictionaries.es, {
+  'Choisis un fichier image.':'Elige un archivo de imagen.',
+  'Cette image ne peut pas être ouverte.':'No se pudo abrir esta imagen.'
+});

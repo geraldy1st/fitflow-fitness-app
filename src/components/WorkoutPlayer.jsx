@@ -16,6 +16,8 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
   const [instructionsOpen, setInstructionsOpen] = useState(false);
+  const [demoOpen, setDemoOpen] = useState(false);
+  const [manualPhase, setManualPhase] = useState('work');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const [tabataPhase, setTabataPhase] = useState('idle');
@@ -153,6 +155,8 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
     if (nextIndex === index) return;
     setEditorOpen(false);
     setInstructionsOpen(false);
+    setDemoOpen(false);
+    setManualPhase('work');
     setIndex(nextIndex);
     setImageFailed(false);
     handledExpiryRef.current = '';
@@ -191,11 +195,13 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
     }
     const updatedLogs = markSetComplete();
     if (completedForExercise + 1 < setCount) {
+      setManualPhase('rest');
       previousRemainingRef.current = (exercise.restSeconds || 60) + 1;
       timer.start(exercise.restSeconds || 60);
       playWhistle('start');
       if (voiceEnabled) speak(t('Série terminée. Temps de repos.', locale));
     } else {
+      setManualPhase('work');
       timer.reset(0);
       speak(index === workout.length - 1
         ? t('Dernier exercice terminé.', locale)
@@ -332,6 +338,8 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
       playWhistle('start');
     }
     setImageFailed(false);
+    setManualPhase('work');
+    setDemoOpen(false);
   }, [index]);
 
   useEffect(() => {
@@ -366,6 +374,7 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
   useEffect(() => {
     const previous = previousRemainingRef.current;
     if (!isTabataMode && previous !== null && previous > 0 && timer.remaining === 0) {
+      setManualPhase('work');
       playWhistle('end');
       speak(t('Repos terminé. À toi de jouer.', locale));
     } else if (!isTabataMode && timer.running && previous !== null && previous > 10 && timer.remaining <= 10 && timer.remaining > 0) {
@@ -417,9 +426,9 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
     : index === workout.length - 1
       ? (allDone ? t('TERMINER LA SÉANCE', locale) : t('ENREGISTRER LA SÉANCE', locale))
       : t('EXERCICE SUIVANT', locale);
-  const timerTitle = isTabataMode
-    ? tabataPhase === 'work' ? t('EFFORT', locale) : tabataPhase === 'rest' ? t('REPOS', locale) : t('Mode Tabata', locale)
-    : t('TEMPS DE REPOS', locale);
+  const timerWord = isTabataMode
+    ? (tabataPhase === 'rest' ? 'REST' : 'WORK')
+    : (manualPhase === 'rest' ? 'REST' : 'WORK');
 
   const saveSeriesSettings = () => {
     const nextSoundEnabled = profile?.tabataSoundEnabled === undefined && !showSetCompleteButton
@@ -460,45 +469,24 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
         </header>
         <div className="player-progress"><div style={{ width: progress + '%' }} /></div>
 
-        <section className="exercise-demo-block">
-          <div className="exercise-visual" aria-label={t('Démonstration de l’exercice', locale)}>
-            {videoUrl && !imageFailed ? (
-              <video key={videoUrl} className="exercise-media" src={videoUrl} autoPlay muted loop playsInline onError={() => setImageFailed(true)} />
-            ) : imageUrl && !imageFailed ? (
-              <img className="exercise-media" src={imageUrl} alt={displayExercise.name} onError={() => setImageFailed(true)} />
-            ) : (
-              <div className="exercise-placeholder">
-                <span className="exercise-emoji">{exerciseEmoji}</span>
-                <span className="visual-tag">{t('DÉMONSTRATION À VENIR', locale)}</span>
-              </div>
-            )}
-            <span className="visual-index">{t('exercice', locale).toUpperCase()} {index + 1} / {workout.length}</span>
-          </div>
-          <div className="exercise-heading">
-            <div className="exercise-title-block">
-              <div className="exercise-meta">
-                <span>{t((exercise.type || 'strength').toUpperCase(), locale)}</span>
-                <span>{displayExercise.muscleGroup}</span>
-              </div>
-              <h1>{displayExercise.name}</h1>
-            </div>
-            <div className="exercise-heading-tools">
-              <button className="exercise-help-button" onClick={() => setInstructionsOpen(true)}>{t('Consignes', locale)}</button>
-              <button className="edit-sets-button" onClick={() => setEditorOpen(true)}>{t('Modifier les séries', locale)}</button>
-            </div>
+        <section className="player-exercise-bar">
+          <button type="button" className="player-exercise-link" onClick={() => setDemoOpen(true)} aria-label={t('Ouvrir la démonstration de l’exercice', locale)}>
+            <span className="player-exercise-meta">{t((exercise.type || 'strength').toUpperCase(), locale)} <i /> {displayExercise.muscleGroup}</span>
+            <strong>{displayExercise.name}</strong>
+            <small>{t('Voir la démonstration', locale)} <Play size={13} /></small>
+          </button>
+          <div className="player-exercise-actions">
+            <button type="button" className="exercise-help-button" onClick={() => setInstructionsOpen(true)}>{t('Consignes', locale)}</button>
+            <button type="button" className="edit-sets-button" onClick={() => setEditorOpen(true)}>{t('Modifier les séries', locale)}</button>
           </div>
         </section>
 
-        <section className="focus-rest-panel">
-          <div className="rest-top">
-            <div><Clock3 size={16} /> {timerTitle}</div>
-            {(!isTabataMode || tabataPhase === 'idle') && (
-              <button onClick={() => timer.reset(isTabataMode ? tabataWorkSeconds : (exercise.restSeconds || 60))} aria-label={t('Réinitialiser le minuteur', locale)}><RotateCcw size={15} /></button>
-            )}
+        <section className={'focus-rest-panel phase-' + timerWord.toLowerCase()}>
+          <div className="timer-phase-word" aria-live="polite">{timerWord}</div>
+          <div className="timer-display" aria-live="off">
+            {timer.remaining === 0 ? '00:00' : format(timer.remaining)}
           </div>
-          <div className={'timer-display ' + (timer.remaining === 0 ? 'timer-finished' : '')}>
-            {timer.remaining === 0 ? t('PRÊT', locale) : format(timer.remaining)}
-          </div>
+          <div className="timer-phase-caption">{timerWord === 'WORK' ? t('Temps de travail', locale) : t('Temps de récupération', locale)}</div>
           {isTabataMode ? (
             <div className="tabata-controls">
               {tabataPhase === 'idle' ? (
@@ -545,6 +533,30 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
             </div>
           </div>
         </section>
+
+        {demoOpen && (
+          <div className="demo-modal-backdrop" role="presentation" onClick={() => setDemoOpen(false)}>
+            <section className="demo-modal" role="dialog" aria-modal="true" aria-labelledby="exercise-demo-title" onClick={(event) => event.stopPropagation()}>
+              <header className="demo-modal-header">
+                <div><span>{t('DÉMONSTRATION', locale)}</span><h2 id="exercise-demo-title">{displayExercise.name}</h2></div>
+                <button type="button" className="demo-modal-done" onClick={() => setDemoOpen(false)} aria-label={t('Fermer la démonstration', locale)}><Check size={19} /></button>
+              </header>
+              <div className="demo-modal-media">
+                {videoUrl && !imageFailed ? (
+                  <video key={videoUrl} className="exercise-media" src={videoUrl} controls autoPlay muted loop playsInline onError={() => setImageFailed(true)} />
+                ) : imageUrl && !imageFailed ? (
+                  <img className="exercise-media" src={imageUrl} alt={displayExercise.name} onError={() => setImageFailed(true)} />
+                ) : (
+                  <div className="exercise-placeholder">
+                    <span className="exercise-emoji">{exerciseEmoji}</span>
+                    <span className="visual-tag">{t('DÉMONSTRATION À VENIR', locale)}</span>
+                  </div>
+                )}
+              </div>
+              <p className="demo-modal-note">{displayExercise.muscleGroup}</p>
+            </section>
+          </div>
+        )}
 
         {instructionsOpen && (
           <div className="set-editor-backdrop" role="presentation" onClick={() => setInstructionsOpen(false)}>

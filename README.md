@@ -22,6 +22,9 @@ The repository also maintains [`AI_CONTEXT.md`](./AI_CONTEXT.md), a continuity n
 - Full-screen vertical workout player (demo 30%, timer 60%, sets 10%), manual set completion or automatic Tabata intervals with a real football referee whistle. Users can preview and select a local audio file for interval cues; the choice stays on that device.
 - French, English and Spanish interface language selected in the profile; localized exercise guidance, meal ideas, agenda and photo-analysis output.
 - Meal ideas and a photo meal scanner with editable food names and serving sizes.
+- Circular profile photo on the home screen (square crop, compressed and stored only in the browser profile).
+- Weekly agenda activity lists with planned/done counts and meal macro details.
+- Timer-first workout player with WORK/REST phase labels and a separate exercise demo modal.
 - Nutrition estimates with calories, protein, carbohydrates and fat.
 - Daily meal journal: only confirmed meals are added; totals update from confirmed entries.
 - Profile, workout count and meal log saved in browser LocalStorage; custom workout audio is stored locally in IndexedDB.

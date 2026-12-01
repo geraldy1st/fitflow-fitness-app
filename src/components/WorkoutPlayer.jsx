@@ -429,9 +429,7 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
   const timerWord = isTabataMode
     ? (tabataPhase === 'rest' ? 'REST' : 'WORK')
     : (manualPhase === 'rest' ? 'REST' : 'WORK');
-  const phaseLabel = timerWord === 'WORK'
-    ? (locale === 'fr' ? t('EFFORT', locale) : 'WORK')
-    : (locale === 'fr' ? t('REPOS', locale) : 'REST');
+  const phaseLabel = timerWord === 'WORK' ? 'WORK' : (locale === 'fr' ? 'REPOS' : 'REST');
   const timerDuration = isTabataMode
     ? (tabataPhase === 'rest' ? tabataRestSeconds : tabataWorkSeconds)
     : (manualPhase === 'rest' ? (exercise.restSeconds || 60) : 0);

@@ -494,15 +494,17 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
             </div>
           ) : (
             <>
-              <div className="timer-controls">
-                <button onClick={() => timer.adjust(-15)} aria-label={t('Retirer 15 secondes', locale)}>−15s</button>
-                <button className="timer-main" onClick={timer.running ? timer.pause : () => { unlockAudio(); timer.start(); }}>
-                  {timer.running ? <Pause size={15} /> : <Play size={15} />}
-                  {timer.running ? t('Pause', locale) : timer.remaining === 0 ? t('Relancer', locale) : t('Démarrer', locale)}
-                </button>
-                <button onClick={() => timer.adjust(15)} aria-label={t('Ajouter 15 secondes', locale)}>+15s</button>
-                <button className="timer-skip" onClick={() => timer.reset(0)}><SkipForward size={14} /> {t('Passer', locale)}</button>
-              </div>
+              {manualPhase === 'rest' && (
+                <div className="timer-controls">
+                  <button onClick={() => timer.adjust(-15)} aria-label={t('Retirer 15 secondes', locale)}>−15s</button>
+                  <button className="timer-main" onClick={timer.running ? timer.pause : () => { unlockAudio(); timer.start(); }}>
+                    {timer.running ? <Pause size={15} /> : <Play size={15} />}
+                    {timer.running ? t('Pause', locale) : timer.remaining === 0 ? t('Relancer', locale) : t('Démarrer', locale)}
+                  </button>
+                  <button onClick={() => timer.adjust(15)} aria-label={t('Ajouter 15 secondes', locale)}>+15s</button>
+                  <button className="timer-skip" onClick={() => timer.reset(0)}><SkipForward size={14} /> {t('Passer', locale)}</button>
+                </div>
+              )}
               <button className="primary-btn timer-complete-button" onClick={handleManualAction}>
                 {nextSetIndex === -1 && index === workout.length - 1 && allDone ? <Check size={19} /> : null}
                 {mainLabel}

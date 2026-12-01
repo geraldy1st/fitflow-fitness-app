@@ -446,7 +446,6 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
     if (isTabataMode) {
       if (tabataPhase === 'rest') estimate += timer.remaining;
       logs.forEach((log, exerciseIndex) => {
-        const plannedExercise = workout[exerciseIndex];
         const plannedSetCount = log.completed.length;
         log.completed.forEach((done, setIndex) => {
           if (done) return;

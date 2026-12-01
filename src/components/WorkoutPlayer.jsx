@@ -429,6 +429,44 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
   const timerWord = isTabataMode
     ? (tabataPhase === 'rest' ? 'REST' : 'WORK')
     : (manualPhase === 'rest' ? 'REST' : 'WORK');
+  const phaseLabel = timerWord === 'WORK'
+    ? (locale === 'fr' ? t('EFFORT', locale) : 'WORK')
+    : (locale === 'fr' ? t('REPOS', locale) : 'REST');
+  const timerDuration = isTabataMode
+    ? (tabataPhase === 'rest' ? tabataRestSeconds : tabataWorkSeconds)
+    : (manualPhase === 'rest' ? (exercise.restSeconds || 60) : 0);
+  const timerProgress = timerDuration > 0
+    ? Math.max(0, Math.min(1, 1 - (timer.remaining / timerDuration)))
+    : 0;
+  const ringCircumference = 2 * Math.PI * 112;
+  const ringOffset = ringCircumference * (1 - timerProgress);
+
+  const estimatedRemainingSeconds = (() => {
+    let estimate = 0;
+    if (isTabataMode) {
+      if (tabataPhase === 'rest') estimate += timer.remaining;
+      logs.forEach((log, exerciseIndex) => {
+        const plannedExercise = workout[exerciseIndex];
+        const plannedSetCount = log.completed.length;
+        log.completed.forEach((done, setIndex) => {
+          if (done) return;
+          const isCurrentWork = exerciseIndex === index && tabataPhase === 'work' && setIndex === nextSetIndex;
+          estimate += isCurrentWork ? timer.remaining : tabataWorkSeconds;
+          if (setIndex < plannedSetCount - 1) estimate += tabataRestSeconds;
+        });
+      });
+    } else {
+      if (manualPhase === 'rest') estimate += timer.remaining;
+      logs.forEach((log, exerciseIndex) => {
+        const plannedExercise = workout[exerciseIndex];
+        const rest = Math.max(0, Number(plannedExercise.restSeconds) || 60);
+        log.completed.forEach((done, setIndex) => {
+          if (!done && setIndex < log.completed.length - 1) estimate += rest;
+        });
+      });
+    }
+    return Math.max(0, Math.round(estimate));
+  })();
 
   const saveSeriesSettings = () => {
     const nextSoundEnabled = profile?.tabataSoundEnabled === undefined && !showSetCompleteButton
@@ -469,76 +507,75 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
         </header>
         <div className="player-progress"><div style={{ width: progress + '%' }} /></div>
 
-        <section className={'focus-rest-panel phase-' + timerWord.toLowerCase()}>
-          <div className="timer-phase-header">
-            <span className="timer-phase-word" aria-live="polite">{timerWord}</span>
-            <button type="button" className="timer-reset-button" onClick={() => {
-              if (isTabataMode) { setTabataPhase('idle'); timer.reset(tabataWorkSeconds); }
-              else { setManualPhase('rest'); timer.reset(exercise.restSeconds || 60); }
-            }} aria-label={t('Réinitialiser le minuteur', locale)}><RotateCcw size={15} /></button>
-          </div>
-          <div className="timer-display" aria-live="off">
-            {(!isTabataMode && manualPhase === 'work') || timer.remaining === 0 ? '00:00' : format(timer.remaining)}
-          </div>
-          <div className="timer-phase-caption">{timerWord === 'WORK' ? t('Temps de travail', locale) : t('Temps de récupération', locale)}</div>
-          {isTabataMode ? (
-            <div className="tabata-controls">
-              {tabataPhase === 'idle' ? (
-                <button className="primary-btn tabata-start-button" onClick={startTabata}><Play size={18} /> {t('Démarrer Tabata', locale)}</button>
-              ) : (
-                <>
-                  <div className="tabata-phase-caption">{t('Mode Tabata', locale)} · {tabataPhase === 'work' ? t('EFFORT', locale) : t('REPOS', locale)}</div>
-                  <button className="timer-main" onClick={() => { timer.pause(); setTabataPhase('idle'); timer.reset(tabataWorkSeconds); }}><Pause size={16} /> {t('Pause', locale)}</button>
-                </>
-              )}
-            </div>
-          ) : (
-            <>
-              {manualPhase === 'rest' && (
-                <div className="timer-controls">
-                  <button onClick={() => timer.adjust(-15)} aria-label={t('Retirer 15 secondes', locale)}>−15s</button>
-                  <button className="timer-main" onClick={timer.running ? timer.pause : () => { unlockAudio(); timer.start(); }}>
-                    {timer.running ? <Pause size={15} /> : <Play size={15} />}
-                    {timer.running ? t('Pause', locale) : timer.remaining === 0 ? t('Relancer', locale) : t('Démarrer', locale)}
-                  </button>
-                  <button onClick={() => timer.adjust(15)} aria-label={t('Ajouter 15 secondes', locale)}>+15s</button>
-                  <button className="timer-skip" onClick={() => timer.reset(0)}><SkipForward size={14} /> {t('Passer', locale)}</button>
-                </div>
-              )}
-              <button className="primary-btn timer-complete-button" onClick={handleManualAction}>
-                {nextSetIndex === -1 && index === workout.length - 1 && allDone ? <Check size={19} /> : null}
-                {mainLabel}
-              </button>
-            </>
-          )}
-        </section>
-
-        <section className="player-exercise-bar">
+        <section className="workout-phase-heading">
+          <span>{isTabataMode ? 'TABATA' : t('ENTRAÎNEMENT', locale)}</span>
+          <strong className={'workout-phase-word phase-' + timerWord.toLowerCase()}>{phaseLabel}</strong>
           <button type="button" className="player-exercise-link" onClick={() => setDemoOpen(true)} aria-label={t('Ouvrir la démonstration de l’exercice', locale)}>
-            <span className="player-exercise-meta">{t((exercise.type || 'strength').toUpperCase(), locale)} <i /> {displayExercise.muscleGroup}</span>
-            <strong>{displayExercise.name}</strong>
-            <small>{t('Voir la démonstration', locale)} <Play size={13} /></small>
+            <span>{displayExercise.name}</span>
+            <small>{t('Voir la démonstration', locale)} <Play size={12} /></small>
           </button>
-          <div className="player-exercise-actions">
-            <button type="button" className="exercise-help-button" onClick={() => setInstructionsOpen(true)}>{t('Consignes', locale)}</button>
-            <button type="button" className="edit-sets-button" onClick={() => setEditorOpen(true)}>{t('Modifier les séries', locale)}</button>
+        </section>
+
+        <section className={'focus-rest-panel phase-' + timerWord.toLowerCase()}>
+          <svg className="timer-progress-ring" viewBox="0 0 250 250" aria-hidden="true">
+            <circle className="timer-ring-track" cx="125" cy="125" r="112" />
+            <circle
+              className="timer-ring-progress"
+              cx="125" cy="125" r="112"
+              style={{ strokeDasharray: ringCircumference, strokeDashoffset: ringOffset }}
+            />
+          </svg>
+          <div className="timer-ring-content">
+            <div className="timer-display" aria-live="off">
+              {isTabataMode ? format(timer.remaining) : manualPhase === 'rest' ? format(timer.remaining) : '00:00'}
+            </div>
+            {isTabataMode ? (
+              <div className="timer-ring-action">
+                {tabataPhase === 'idle' ? (
+                  <button className="timer-ring-button" onClick={startTabata}><Play size={15} /> {t('Démarrer Tabata', locale)}</button>
+                ) : (
+                  <button className="timer-ring-button" onClick={() => {
+                    if (timer.running) timer.pause();
+                    else { unlockAudio(); timer.start(); }
+                  }}>
+                    {timer.running ? <Pause size={15} /> : <Play size={15} />}
+                    {timer.running ? t('Pause', locale) : t('Reprendre', locale)}
+                  </button>
+                )}
+              </div>
+            ) : manualPhase === 'rest' ? (
+              <div className="timer-ring-action timer-ring-rest-controls">
+                <button className="timer-ring-button" onClick={() => {
+                  if (timer.running) timer.pause();
+                  else { unlockAudio(); timer.start(); }
+                }}>
+                  {timer.running ? <Pause size={15} /> : <Play size={15} />}
+                  {timer.running ? t('Pause', locale) : t('Reprendre', locale)}
+                </button>
+                <button className="timer-ring-skip" onClick={() => timer.reset(0)}><SkipForward size={14} /> {t('Passer', locale)}</button>
+              </div>
+            ) : (
+              <div className="timer-ring-action">
+                <button className="timer-ring-button timer-set-complete" onClick={handleManualAction}>
+                  <Check size={16} /> {mainLabel}
+                </button>
+              </div>
+            )}
           </div>
         </section>
 
-        <section className="sets-summary">
-          <div className="sets-summary-top">
-            <span className="sets-kicker">{t('SÉRIES', locale)}</span>
-            <div className="sets-number">
-              <strong>{completedForExercise === setCount ? setCount : completedForExercise + 1}</strong>
-              <span> / {setCount}</span>
-            </div>
-            <div className="set-progress-dots" aria-label={t('séries validées', locale)}>
-              {logs[index].completed.map((done, i) => <span key={i} className={(done ? 'is-done ' : '') + (i === nextSetIndex ? 'is-current' : '')} />)}
-            </div>
-            <div className="set-prescription">
-              <strong>{currentReps}</strong><span>{t('répétitions', locale)}</span>
-              {currentWeight && <><i /><strong>{currentWeight} kg</strong></>}
-            </div>
+        <section className="sets-summary workout-live-stats">
+          <div className="workout-live-stat">
+            <strong>{doneSets + (nextSetIndex !== -1 ? 1 : 0)}/{totalSets}</strong>
+            <span>{t('SÉRIES', locale)}</span>
+          </div>
+          <div className="workout-live-stat">
+            <strong>{index + 1}/{workout.length}</strong>
+            <span>{t('EXERCICES', locale)}</span>
+          </div>
+          <div className="workout-live-stat">
+            <strong>{format(estimatedRemainingSeconds)}</strong>
+            <span>{isTabataMode ? t('TEMPS RESTANT ESTIMÉ', locale) : t('REPOS RESTANT ESTIMÉ', locale)}</span>
           </div>
         </section>
 

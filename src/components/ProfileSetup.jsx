@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Activity, Check, Dumbbell, Globe2, Ruler, Target, UserRound, Weight } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Activity, Camera, Check, Dumbbell, Globe2, Ruler, Target, Trash2, UserRound, Weight } from 'lucide-react';
 import { t } from '../i18n.js';
 
 const equipmentOptions = [
@@ -16,6 +16,32 @@ const goalOptions = [
   { id: 'maintain', label: 'Maintien & forme', desc: 'Équilibre et forme générale' },
   { id: 'endurance', label: 'Endurance', desc: 'Cardio et capacité physique' }
 ];
+
+
+async function compressProfilePhoto(file) {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error('Cette image ne peut pas être ouverte.'));
+      image.src = objectUrl;
+    });
+    const size = 480;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Impossible de préparer cette photo sur cet appareil.');
+    const scale = Math.max(size / image.width, size / image.height);
+    const width = image.width * scale;
+    const height = image.height * scale;
+    context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+    return canvas.toDataURL('image/jpeg', 0.82);
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
 
 const defaultProfile = {
   name: '',
@@ -36,8 +62,31 @@ const defaultProfile = {
 
 export default function ProfileSetup({ initialProfile, onSave, locale = 'fr' }) {
   const [profile, setProfile] = useState({ ...defaultProfile, ...(initialProfile || {}) });
+  const [photoError, setPhotoError] = useState('');
+  const photoInputRef = useRef(null);
   const language = profile.language || locale;
   const update = (key, value) => setProfile((current) => ({ ...current, [key]: value }));
+
+  const handlePhotoChange = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setPhotoError(t('Choisis un fichier image.', language));
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setPhotoError(t('La photo doit faire 10 Mo maximum.', language));
+      return;
+    }
+    try {
+      const photoDataUrl = await compressProfilePhoto(file);
+      update('photoDataUrl', photoDataUrl);
+      setPhotoError('');
+    } catch (error) {
+      setPhotoError(t(error?.message || 'Impossible de préparer cette photo sur cet appareil.', language));
+    }
+  };
 
   const toggleEquipment = (id) => {
     const current = profile.equipment || [];
@@ -70,6 +119,33 @@ export default function ProfileSetup({ initialProfile, onSave, locale = 'fr' }) 
         <div className="eyebrow">{t('PERSONNALISATION', language)}</div>
         <h1>{t('Construisons ton', language)}<br /><span>{t('plan de départ.', language)}</span></h1>
         <p className="muted">{t('Quelques informations pour adapter tes séances et tes recommandations.', language)}</p>
+
+        <section className="form-section profile-photo-section">
+          <h3><UserRound size={18} /> {t('Photo de profil', language)}</h3>
+          <div className="profile-photo-editor">
+            <div className="profile-photo-preview">
+              {profile.photoDataUrl
+                ? <img src={profile.photoDataUrl} alt={t('Photo de profil', language)} />
+                : <span>{(profile.name || 'U').trim().slice(0, 1).toUpperCase()}</span>}
+            </div>
+            <div className="profile-photo-copy">
+              <strong>{profile.photoDataUrl ? t('Ta photo de profil', language) : t('Ajoute une photo', language)}</strong>
+              <div className="profile-photo-actions">
+                <button type="button" className="profile-photo-choose" onClick={() => photoInputRef.current?.click()}>
+                  <Camera size={15} /> {t('Choisir une photo', language)}
+                </button>
+                {profile.photoDataUrl && (
+                  <button type="button" className="profile-photo-remove" onClick={() => { update('photoDataUrl', ''); setPhotoError(''); }}>
+                    <Trash2 size={14} /> {t('Supprimer la photo', language)}
+                  </button>
+                )}
+              </div>
+              <small>{t('Photo carrée recadrée automatiquement · 10 Mo maximum · conservée sur cet appareil.', language)}</small>
+              {photoError && <p className="profile-photo-error" role="alert">{photoError}</p>}
+            </div>
+            <input ref={photoInputRef} className="profile-photo-input" type="file" accept="image/*" onChange={handlePhotoChange} />
+          </div>
+        </section>
 
         <section className="form-section">
           <h3><UserRound size={18} /> {t('Profil', language)}</h3>

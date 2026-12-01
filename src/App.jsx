@@ -61,8 +61,9 @@ export default function App() {
   const todaysMeals = mealLog.filter((meal) => meal.dateKey === todayKey);
   const weeklyWorkouts = workoutHistory.filter((item) => item.dateKey >= weekStartKey && item.dateKey <= weekEndKey);
   const weeklyPlannedWorkouts = plannedItems.filter((item) => item.type === 'workout' && item.dateKey >= weekStartKey && item.dateKey <= weekEndKey);
-  const weeklyCompletedCount = weeklyWorkouts.filter((item) => item.status === 'completed').length;
-  const weeklyPartialCount = weeklyWorkouts.filter((item) => item.status === 'partial').length;
+  const weeklyPlannedIds = new Set(weeklyPlannedWorkouts.map((item) => item.id));
+  const weeklyCompletedCount = weeklyWorkouts.filter((item) => item.status === 'completed' && weeklyPlannedIds.has(item.plannedItemId)).length;
+  const weeklyPartialCount = weeklyWorkouts.filter((item) => item.status === 'partial' && weeklyPlannedIds.has(item.plannedItemId)).length;
   const weeklyActiveMinutes = Math.round(weeklyWorkouts.reduce((total, item) => {
     const start = Date.parse(item.startedAt || '');
     const end = Date.parse(item.completedAt || '');

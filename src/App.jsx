@@ -178,8 +178,10 @@ export default function App() {
             <span>fit<span>flow</span></span>
           </div>
           <div className="today-label">{t('TON ESPACE FITNESS', locale)}</div>
-          <button className="avatar" onClick={() => setPage('profile')} aria-label={t('Ouvrir le profil', locale)}>
-            {(profile.name || 'U').slice(0, 1).toUpperCase()}
+          <button className={'avatar ' + (profile.photoDataUrl ? 'has-photo' : '')} onClick={() => setPage('profile')} aria-label={t('Ouvrir le profil', locale)}>
+            {profile.photoDataUrl
+              ? <img src={profile.photoDataUrl} alt={t('Photo de profil', locale)} />
+              : (profile.name || 'U').slice(0, 1).toUpperCase()}
           </button>
         </header>
 
@@ -191,7 +193,14 @@ export default function App() {
                 <h1>{greeting}</h1>
                 <p className="muted">{t('Ta forme, ton rythme, tes objectifs.', locale)}</p>
               </div>
-              <div className="welcome-icon">⚡</div>
+              <button className="welcome-profile-button" onClick={() => setPage('profile')} aria-label={t('Modifier la photo de profil', locale)}>
+                <span className="welcome-profile-photo">
+                  {profile.photoDataUrl
+                    ? <img src={profile.photoDataUrl} alt={t('Photo de profil', locale)} />
+                    : <span>{(profile.name || 'U').slice(0, 1).toUpperCase()}</span>}
+                </span>
+                <span className="welcome-profile-camera"><Camera size={14} /></span>
+              </button>
             </section>
 
             <section className="hero-workout">

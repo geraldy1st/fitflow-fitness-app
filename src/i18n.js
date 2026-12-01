@@ -548,3 +548,41 @@ Object.assign(dictionaries.es, {
   'Impossible de supprimer le son personnalisé.':'No se pudo eliminar el sonido personalizado.',
   'Suppression audio interrompue.':'Se interrumpió la eliminación del audio.'
 });
+
+
+Object.assign(dictionaries.en, {
+  'Photo de profil':'Profile photo',
+  'Modifier la photo de profil':'Change profile photo',
+  'Ajouter une photo':'Add a photo',
+  'Ta photo de profil':'Your profile photo',
+  'Choisir une photo':'Choose a photo',
+  'Supprimer la photo':'Remove photo',
+  'Photo carrée recadrée automatiquement · 10 Mo maximum · conservée sur cet appareil.':'Square photo cropped automatically · 10 MB max · saved on this device.',
+  'La photo doit faire 10 Mo maximum.':'The photo must be 10 MB or smaller.',
+  'Impossible de préparer cette photo sur cet appareil.':'Could not prepare this photo on this device.',
+  'Ouvrir la démonstration de l’exercice':'Open exercise demo',
+  'DÉMONSTRATION':'DEMO',
+  'Fermer la démonstration':'Close demo',
+  'Voir la démonstration':'View demo',
+  'Temps de travail':'Work interval',
+  'Temps de récupération':'Rest interval',
+  'Réinitialiser le minuteur':'Reset timer'
+});
+Object.assign(dictionaries.es, {
+  'Photo de profil':'Foto de perfil',
+  'Modifier la photo de profil':'Cambiar foto de perfil',
+  'Ajouter une photo':'Añadir una foto',
+  'Ta photo de profil':'Tu foto de perfil',
+  'Choisir une photo':'Elegir una foto',
+  'Supprimer la photo':'Eliminar foto',
+  'Photo carrée recadrée automatiquement · 10 Mo maximum · conservée sur cet appareil.':'Foto cuadrada recortada automáticamente · Máx. 10 MB · guardada en este dispositivo.',
+  'La photo doit faire 10 Mo maximum.':'La foto debe tener un máximo de 10 MB.',
+  'Impossible de préparer cette photo sur cet appareil.':'No se pudo preparar esta foto en este dispositivo.',
+  'Ouvrir la démonstration de l’exercice':'Abrir demostración del ejercicio',
+  'DÉMONSTRATION':'DEMOSTRACIÓN',
+  'Fermer la démonstration':'Cerrar demostración',
+  'Voir la démonstration':'Ver demostración',
+  'Temps de travail':'Tiempo de trabajo',
+  'Temps de récupération':'Tiempo de descanso',
+  'Réinitialiser le minuteur':'Reiniciar temporizador'
+});

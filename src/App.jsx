@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   Activity, Apple, ArrowUpRight, BarChart3, Dumbbell, Flame, RefreshCw,
-  Home, Settings, User, Camera, Trash2, CalendarDays
+  Home, Settings, User, Camera, Trash2, CalendarDays, Bell, ChevronDown, Clock3, CheckCircle2
 } from 'lucide-react';
 import exercises from './data/exercises.json';
 import meals from './data/meals.json';
@@ -19,6 +19,19 @@ function getLocalDateKey(date = new Date()) {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+
+function getWeekStartKey(date = new Date()) {
+  const start = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  return getLocalDateKey(start);
+}
+
+function getWeekEndKey(date = new Date()) {
+  const end = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+  end.setDate(end.getDate() - ((end.getDay() + 6) % 7) + 6);
+  return getLocalDateKey(end);
 }
 
 const navItems = [
@@ -43,7 +56,22 @@ export default function App() {
   const [plannedItems, setPlannedItems] = useLocalStorage('fitflow-planned-items', []);
   const [workoutHistory, setWorkoutHistory] = useLocalStorage('fitflow-workout-history', []);
   const todayKey = getDateKey();
+  const weekStartKey = getWeekStartKey();
+  const weekEndKey = getWeekEndKey();
   const todaysMeals = mealLog.filter((meal) => meal.dateKey === todayKey);
+  const weeklyWorkouts = workoutHistory.filter((item) => item.dateKey >= weekStartKey && item.dateKey <= weekEndKey);
+  const weeklyPlannedWorkouts = plannedItems.filter((item) => item.type === 'workout' && item.dateKey >= weekStartKey && item.dateKey <= weekEndKey);
+  const weeklyCompletedCount = weeklyWorkouts.filter((item) => item.status === 'completed').length;
+  const weeklyPartialCount = weeklyWorkouts.filter((item) => item.status === 'partial').length;
+  const weeklyActiveMinutes = Math.round(weeklyWorkouts.reduce((total, item) => {
+    const start = Date.parse(item.startedAt || '');
+    const end = Date.parse(item.completedAt || '');
+    return total + (Number.isFinite(start) && Number.isFinite(end) && end > start ? (end - start) / 60000 : 0);
+  }, 0));
+  const weeklyProgress = weeklyPlannedWorkouts.length
+    ? Math.min(100, Math.round((weeklyCompletedCount / weeklyPlannedWorkouts.length) * 100))
+    : 0;
+  const weeklyRemaining = Math.max(0, weeklyPlannedWorkouts.length - weeklyCompletedCount);
   const consumed = todaysMeals.reduce((total, meal) => ({
     calories: total.calories + (Number(meal.totals?.calories) || 0),
     protein: total.protein + (Number(meal.totals?.protein) || 0),
@@ -171,7 +199,7 @@ export default function App() {
         </div>
       </aside>
 
-      <main className="main-area">
+      <main className={'main-area ' + (page === 'home' ? 'is-home-page' : '')}>
         <header className="topbar">
           <div className="brand mobile-brand">
             <div className="brand-mark"><Activity /></div>
@@ -186,56 +214,106 @@ export default function App() {
         </header>
 
         {page === 'home' && (
-          <div className="page-content">
-            <section className="welcome">
-              <div>
-                <p className="eyebrow">{t('ESPACE PERSONNEL', locale)}</p>
-                <h1>{greeting}</h1>
-                <p className="muted">{t('Ta forme, ton rythme, tes objectifs.', locale)}</p>
-              </div>
-              <button className="welcome-profile-button" onClick={() => setPage('profile')} aria-label={t('Modifier la photo de profil', locale)}>
-                <span className="welcome-profile-photo">
+          <div className="page-content home-dashboard">
+            <section className="home-greeting">
+              <button className="home-profile-button" onClick={() => setPage('profile')} aria-label={t('Ouvrir le profil', locale)}>
+                <span className="home-profile-image">
                   {profile.photoDataUrl
                     ? <img src={profile.photoDataUrl} alt={t('Photo de profil', locale)} />
-                    : <span>{(profile.name || 'U').slice(0, 1).toUpperCase()}</span>}
+                    : <span>{(profile.name || 'U').trim().slice(0, 1).toUpperCase()}</span>}
                 </span>
-                <span className="welcome-profile-camera"><Camera size={14} /></span>
               </button>
-            </section>
-
-            <section className="hero-workout">
-              <div className="hero-copy">
-                <span className="hero-chip">{t('PROGRAMME DU JOUR', locale)}</span>
-                <h2>{t('Full body', locale)}<br />{t('essentiel', locale)}</h2>
-                <p>{t('Une séance équilibrée à adapter à ton énergie du jour.', locale)}</p>
-                <button className="primary-btn" onClick={() => generate('home')}>
-                  {t('Démarrer ma séance', locale)} <ArrowUpRight size={18} />
+              <div className="home-greeting-copy">
+                <span>{t('Bonjour', locale)}</span>
+                <h1>{profile.name?.trim() || t('Bienvenue', locale)}</h1>
+              </div>
+              <div className="home-greeting-actions">
+                <button className="home-header-icon" onClick={() => setPage('agenda')} aria-label={t('Ouvrir mon agenda', locale)} title={t('Ouvrir mon agenda', locale)}>
+                  <Bell size={19} />
+                  <i />
+                </button>
+                <button className="home-period-chip" onClick={() => setPage('agenda')}>
+                  {t('Cette semaine', locale)} <ChevronDown size={14} />
                 </button>
               </div>
-              <div className="hero-art">
-                <div className="art-ring" />
-                <div className="art-person">🏃</div>
-                <div className="art-stats"><span>30–40</span><small>{t('MINUTES', locale)}</small></div>
+            </section>
+
+            <section className="home-overview-card">
+              <div className="home-overview-heading">
+                <div className="home-overview-title">
+                  <span className="home-overview-icon"><Dumbbell size={17} /></span>
+                  <div>
+                    <span className="eyebrow">{t('SUIVI HEBDOMADAIRE', locale)}</span>
+                    <h2>{t('Aperçu des entraînements', locale)}</h2>
+                  </div>
+                </div>
+                <button className="home-overview-expand" onClick={() => setPage('agenda')} aria-label={t('Voir mon agenda', locale)}>
+                  <ArrowUpRight size={17} />
+                </button>
+              </div>
+
+              <div className="home-overview-main">
+                <div className="home-progress-ring" style={{ '--progress-angle': `${weeklyProgress * 2.85}deg` }}>
+                  <div className="home-progress-core">
+                    <span>{weeklyCompletedCount}</span>
+                    <strong>{weeklyPlannedWorkouts.length ? `/ ${weeklyPlannedWorkouts.length}` : t('séance(s)', locale)}</strong>
+                    <small>{t('RÉALISÉES', locale)}</small>
+                  </div>
+                  <span className="home-ring-marker" />
+                </div>
+
+                <div className="home-overview-side">
+                  <span className="home-overview-kicker">{t('TON ACTIVITÉ', locale)}</span>
+                  <h3>{weeklyProgress}%</h3>
+                  <p>{weeklyPlannedWorkouts.length
+                    ? t('des séances planifiées terminées', locale)
+                    : t('Aucune séance planifiée cette semaine', locale)}</p>
+                  <div className="home-mini-metrics">
+                    <div><span className="home-metric-dot done" /><strong>{weeklyCompletedCount}</strong><small>{t('Terminées', locale)}</small></div>
+                    <div><span className="home-metric-dot pending" /><strong>{weeklyRemaining}</strong><small>{t('Restantes', locale)}</small></div>
+                    <div><span className="home-metric-dot active" /><strong>{weeklyActiveMinutes}</strong><small>{t('Minutes actives', locale)}</small></div>
+                  </div>
+                  {weeklyPartialCount > 0 && (
+                    <small className="home-partial-note">{weeklyPartialCount} {t('séance(s) partielle(s)', locale)}</small>
+                  )}
+                </div>
+              </div>
+
+              <div className="home-overview-footer">
+                <div className="home-overview-progress-label">
+                  <span>{t('Progression du planning', locale)}</span>
+                  <strong>{weeklyProgress}%</strong>
+                </div>
+                <div className="home-overview-track"><span style={{ width: `${weeklyProgress}%` }} /></div>
+                <div className="home-overview-progress-copy">
+                  {weeklyPlannedWorkouts.length
+                    ? (weeklyRemaining > 0
+                      ? t('Continue comme ça, tu avances vers ton objectif.', locale)
+                      : t('Toutes tes séances planifiées sont terminées.', locale))
+                    : t('Planifie tes séances dans l’agenda pour suivre ta progression.', locale)}
+                  <button className="home-start-button" onClick={() => generate('home')}>
+                    {t('Démarrer maintenant', locale)} <ArrowUpRight size={16} />
+                  </button>
+                </div>
               </div>
             </section>
 
-            <div className="stats-grid">
-              <div className="stat-card">
-                <span className="stat-icon"><Dumbbell /></span>
-                <strong>{completed}</strong><small>{t('SÉANCES TERMINÉES', locale)}</small>
-              </div>
-              <div className="stat-card">
-                <span className="stat-icon orange"><Flame /></span>
-                <strong>{targets.kcal.toLocaleString(localeTag(locale))}</strong><small>{t('KCAL / JOUR (EST.)', locale)}</small>
-              </div>
-              <div className="stat-card">
-                <span className="stat-icon"><BarChart3 /></span>
-                <strong>{t(profile.level === 'beginner' ? 'Débutant' : profile.level === 'intermediate' ? 'Intermédiaire' : 'Avancé', locale)}</strong>
-                <small>{t('TON NIVEAU', locale)}</small>
-              </div>
-            </div>
+            <section className="home-quick-stats">
+              <article className="home-quick-stat">
+                <span className="home-quick-stat-icon"><CheckCircle2 size={17} /></span>
+                <div><strong>{completed}</strong><small>{t('Séances au total', locale)}</small></div>
+              </article>
+              <article className="home-quick-stat">
+                <span className="home-quick-stat-icon energy"><Flame size={17} /></span>
+                <div><strong>{targets.kcal.toLocaleString(localeTag(locale))}</strong><small>{t('kcal / jour estimées', locale)}</small></div>
+              </article>
+              <article className="home-quick-stat">
+                <span className="home-quick-stat-icon time"><Clock3 size={17} /></span>
+                <div><strong>{weeklyActiveMinutes} min</strong><small>{t('Actives cette semaine', locale)}</small></div>
+              </article>
+            </section>
 
-            <section className="section-block">
+            <section className="section-block home-training-options">
               <div className="section-heading"><h2>{t('Choisis ton terrain', locale)}</h2><span>{t('ADAPTE TA SÉANCE', locale)}</span></div>
               <div className="mode-grid">
                 <button className="mode-card home-mode" onClick={() => generate('home')}>

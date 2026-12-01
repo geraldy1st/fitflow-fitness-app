@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Check, ChevronLeft, Clock3, FileAudio, Maximize2, Minimize2,
+  Check, ChevronLeft, FileAudio, Maximize2, Minimize2,
   Pause, Play, RotateCcw, SkipForward, Upload, Volume2, VolumeX, X
 } from 'lucide-react';
 import { useWorkoutTimer } from '../hooks/useWorkoutTimer.js';
@@ -469,22 +469,16 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
         </header>
         <div className="player-progress"><div style={{ width: progress + '%' }} /></div>
 
-        <section className="player-exercise-bar">
-          <button type="button" className="player-exercise-link" onClick={() => setDemoOpen(true)} aria-label={t('Ouvrir la démonstration de l’exercice', locale)}>
-            <span className="player-exercise-meta">{t((exercise.type || 'strength').toUpperCase(), locale)} <i /> {displayExercise.muscleGroup}</span>
-            <strong>{displayExercise.name}</strong>
-            <small>{t('Voir la démonstration', locale)} <Play size={13} /></small>
-          </button>
-          <div className="player-exercise-actions">
-            <button type="button" className="exercise-help-button" onClick={() => setInstructionsOpen(true)}>{t('Consignes', locale)}</button>
-            <button type="button" className="edit-sets-button" onClick={() => setEditorOpen(true)}>{t('Modifier les séries', locale)}</button>
-          </div>
-        </section>
-
         <section className={'focus-rest-panel phase-' + timerWord.toLowerCase()}>
-          <div className="timer-phase-word" aria-live="polite">{timerWord}</div>
+          <div className="timer-phase-header">
+            <span className="timer-phase-word" aria-live="polite">{timerWord}</span>
+            <button type="button" className="timer-reset-button" onClick={() => {
+              if (isTabataMode) { setTabataPhase('idle'); timer.reset(tabataWorkSeconds); }
+              else { setManualPhase('rest'); timer.reset(exercise.restSeconds || 60); }
+            }} aria-label={t('Réinitialiser le minuteur', locale)}><RotateCcw size={15} /></button>
+          </div>
           <div className="timer-display" aria-live="off">
-            {timer.remaining === 0 ? '00:00' : format(timer.remaining)}
+            {(!isTabataMode && manualPhase === 'work') || timer.remaining === 0 ? '00:00' : format(timer.remaining)}
           </div>
           <div className="timer-phase-caption">{timerWord === 'WORK' ? t('Temps de travail', locale) : t('Temps de récupération', locale)}</div>
           {isTabataMode ? (
@@ -515,6 +509,18 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
               </button>
             </>
           )}
+        </section>
+
+        <section className="player-exercise-bar">
+          <button type="button" className="player-exercise-link" onClick={() => setDemoOpen(true)} aria-label={t('Ouvrir la démonstration de l’exercice', locale)}>
+            <span className="player-exercise-meta">{t((exercise.type || 'strength').toUpperCase(), locale)} <i /> {displayExercise.muscleGroup}</span>
+            <strong>{displayExercise.name}</strong>
+            <small>{t('Voir la démonstration', locale)} <Play size={13} /></small>
+          </button>
+          <div className="player-exercise-actions">
+            <button type="button" className="exercise-help-button" onClick={() => setInstructionsOpen(true)}>{t('Consignes', locale)}</button>
+            <button type="button" className="edit-sets-button" onClick={() => setEditorOpen(true)}>{t('Modifier les séries', locale)}</button>
+          </div>
         </section>
 
         <section className="sets-summary">

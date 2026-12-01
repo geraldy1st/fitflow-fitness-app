@@ -170,12 +170,6 @@ export default function App() {
     );
   }
 
-  const greeting = profile.goal === 'gain'
-    ? t('Prêt à progresser ?', locale)
-    : profile.goal === 'loss'
-      ? t('Chaque pas compte.', locale)
-      : t('On bouge aujourd’hui ?', locale);
-
   return (
     <div className="app-shell" lang={locale}>
       <aside className="sidebar">
@@ -256,7 +250,7 @@ export default function App() {
                 <div className="home-progress-ring" style={{ '--progress-angle': `${weeklyProgress * 2.85}deg` }}>
                   <div className="home-progress-core">
                     <span>{weeklyCompletedCount}</span>
-                    <strong>{weeklyPlannedWorkouts.length ? `/ ${weeklyPlannedWorkouts.length}` : t('séance(s)', locale)}</strong>
+                    <strong>{weeklyPlannedWorkouts.length ? `/ ${weeklyPlannedWorkouts.length}` : '—'}</strong>
                     <small>{t('RÉALISÉES', locale)}</small>
                   </div>
                   <span className="home-ring-marker" />

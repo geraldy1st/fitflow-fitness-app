@@ -76,3 +76,70 @@
 .scanner-confirm-actions .primary-btn{font-size:11px;padding:11px 8px;white-space:nowrap}
 .scanner-cancel-btn{display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid #3b4938;border-radius:10px;background:#1a2119;color:#bac6b5;font-size:11px;padding:10px 6px}
 @media(max-width:600px){.scanner-overlay{padding:0;align-items:flex-end}.scanner-modal{width:100%;max-height:94dvh;border-radius:20px 20px 0 0;border-bottom:0}.scanner-header{padding:15px 16px}.scanner-body{padding:16px 16px calc(20px + env(safe-area-inset-bottom))}.scanner-upload{min-height:225px}.scanner-photo{max-height:270px}.scanner-confirm-actions{grid-template-columns:1fr 1.45fr}.scanner-total-kcal>strong{font-size:23px}}
+
+
+/* Premium scan flow: clear upload, review and confirmation states */
+.scanner-overlay{background:#050a05d9;backdrop-filter:blur(12px);padding:24px}
+.scanner-modal{
+  border-color:#43533b;border-radius:24px;
+  background:linear-gradient(155deg,#1a2319,#121912);
+  box-shadow:0 30px 100px #000b;
+}
+.scanner-header{padding:20px 23px;border-bottom-color:#354231}
+.scanner-heading-icon{width:45px;height:45px;border:1px solid #43583a;border-radius:14px;background:#293a22}
+.scanner-header h2{font-size:21px;letter-spacing:-.6px}
+.scanner-body{padding:21px 23px 25px}
+.scanner-intro{font-size:13px;line-height:1.65;color:#a7b3a0}
+.scanner-upload{
+  min-height:260px;padding:26px 20px;
+  border:1px dashed #6c854e;border-radius:19px;
+  background:radial-gradient(circle at 50% 30%,#2c4023,#182119 70%);
+}
+.scanner-upload>strong{font-size:17px;letter-spacing:-.25px}
+.scanner-upload>span{font-size:12px;line-height:1.6;color:#a0ad98}
+.scanner-camera-icon{
+  width:62px;height:62px;border:1px solid #526b40;border-radius:19px;
+  background:#304326;color:#d2f695;box-shadow:0 8px 24px #0002;
+}
+.scanner-action{min-height:48px;border-radius:12px;font-weight:800}
+.scanner-gallery-btn{font-weight:700}
+.scanner-disclaimer{border-radius:13px;padding:13px 14px}
+.scanner-disclaimer p{font-size:11px;line-height:1.6}
+.scanner-error{border-radius:12px;font-size:12px}
+.scanner-result-title{margin-bottom:18px}
+.scanner-result-title h3{font-size:22px;letter-spacing:-.5px}
+.scanner-field-label{font-size:11px;font-weight:700}
+.scanner-field-label>input,.scanner-select-wrap select{
+  min-height:44px;border-color:#3b4937;border-radius:10px;background:#101710;
+}
+.scanner-food-heading{margin-top:24px}
+.scanner-food-heading strong{font-size:15px}
+.scanner-food-card,.scanner-manual-food{
+  border-color:#354431;border-radius:14px;
+  background:linear-gradient(145deg,#1d281b,#171f17);
+  padding:14px;
+}
+.scanner-food-top>input{font-size:14px;border-bottom-color:#465440}
+.scanner-quantity{font-size:11px}
+.scanner-quantity input{min-height:36px;border-radius:8px}
+.scanner-food-macros{font-size:10px;gap:8px 14px}
+.scanner-add-food{min-height:42px;border-color:#627c4a;border-radius:11px;font-weight:700}
+.scanner-totals{
+  border-color:#627c45;border-radius:16px;padding:17px;
+  background:radial-gradient(circle at 0% 0%,#354927,#1b2818 72%);
+  box-shadow:inset 0 1px #ffffff0b;
+}
+.scanner-total-kcal>strong{font-size:29px;color:#d9f9a5}
+.scanner-total-macros{border-top-color:#50613f}
+.scanner-total-macros span{font-size:10px}
+.scanner-total-macros strong{font:700 14px 'Space Grotesk';color:#eff7e8}
+.scanner-confirm-actions{gap:10px}
+.scanner-confirm-actions .primary-btn{min-height:46px;border-radius:11px;font-size:11px}
+.scanner-cancel-btn{border-radius:11px;font-weight:700}
+@media(max-width:600px){
+  .scanner-overlay{padding:0}
+  .scanner-modal{border-radius:22px 22px 0 0}
+  .scanner-header{padding:16px 17px}
+  .scanner-body{padding:17px 17px calc(22px + env(safe-area-inset-bottom))}
+  .scanner-upload{min-height:235px}
+}

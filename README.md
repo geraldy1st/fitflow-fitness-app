@@ -19,7 +19,10 @@ The repository also maintains [`AI_CONTEXT.md`](./AI_CONTEXT.md), a continuity n
 - Profile setup: age, sex (for BMR formula), weight, height, goal, activity and equipment.
 - Approximate BMR/maintenance calories and macro estimates.
 - Exercise catalog and random home/equipment workout generation.
-- Full-screen vertical workout player (demo 30%, timer 60%, sets 10%), manual set completion or automatic Tabata intervals with a real football referee whistle. Users can preview and select a local audio file for interval cues; the choice stays on that device.
+- Full-screen vertical workout player with manual set completion or automatic Tabata intervals and a real football referee whistle. Users can preview and select a local audio file for interval cues; the choice stays on that device.
+
+- Reference-led home overview: rounded profile photo, a real weekly workout progress ring, activity summary and a working start-workout action.
+- Timer-first Tabata/manual workout screen with circular countdown progress, WORK/REST phase labels and a clickable exercise demo modal.
 - French, English and Spanish interface language selected in the profile; localized exercise guidance, meal ideas, agenda and photo-analysis output.
 - Meal ideas and a photo meal scanner with editable food names and serving sizes.
 - Circular profile photo on the home screen (square crop, compressed and stored only in the browser profile).

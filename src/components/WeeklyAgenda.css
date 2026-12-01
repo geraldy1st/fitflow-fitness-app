@@ -260,3 +260,70 @@
   .agenda-column-title h3{font-size:13px}
   .agenda-modal{border-radius:20px 20px 0 0}
 }
+
+
+/* Weekly agenda as a single readable activity list */
+.agenda-content-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+.agenda-column{
+  padding:0;border:1px solid #344231;border-radius:17px;
+  overflow:hidden;background:linear-gradient(145deg,#171f17,#121912);
+}
+.agenda-column-title{
+  display:flex;align-items:center;gap:9px;
+  margin:0;padding:14px 16px;
+  border:0;border-bottom:1px solid #354431;
+  background:#1b2719;
+}
+.agenda-column-title h3{font-size:13px}
+.agenda-column-title>span{margin-left:auto}
+.agenda-column .agenda-event-list{padding:10px;gap:8px}
+.agenda-column .agenda-empty{margin:10px;min-height:100px}
+.agenda-event-card{
+  display:grid;
+  grid-template-columns:minmax(82px,108px) minmax(0,1fr);
+  column-gap:14px;row-gap:5px;align-items:start;
+  padding:13px 14px;border-radius:13px;
+}
+.agenda-event-top{
+  grid-column:1;grid-row:1 / span 5;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
+  gap:8px;margin:0;padding-right:10px;
+  border-right:1px solid #45523e;
+}
+.agenda-event-time{font-size:10px;font-weight:800}
+.agenda-event-status{font-size:8px;white-space:normal}
+.agenda-event-title{grid-column:2;grid-row:1;margin:0;align-items:center}
+.agenda-event-title strong,.agenda-actual-title{font-size:13px;line-height:1.3}
+.agenda-event-title small{font-size:9px}
+.agenda-event-description{grid-column:2;grid-row:2;margin:0}
+.agenda-event-macros{grid-column:2;grid-row:3;margin-top:3px;gap:5px 11px}
+.agenda-mark-consumed{grid-column:2;grid-row:4;width:max-content;max-width:100%;margin-top:5px}
+.agenda-event-actions{
+  grid-column:2;grid-row:5;
+  margin:5px 0 0;padding:7px 0 0;border-top:1px solid #344231;
+}
+.agenda-actual-title{grid-column:2;grid-row:1;display:block}
+.agenda-estimate-note{grid-column:2;grid-row:4}
+.actual-workout .agenda-event-description{margin:0}
+.actual-meal .agenda-event-macros{grid-column:2;grid-row:2}
+.actual-meal .agenda-estimate-note{grid-row:3}
+.agenda-copy-footer{justify-content:flex-start}
+@media(max-width:760px){
+  .agenda-content-grid{gap:12px}
+  .agenda-column{border-radius:15px}
+  .agenda-column-title{padding:12px 13px}
+  .agenda-column .agenda-event-list{padding:8px;gap:7px}
+  .agenda-event-card{grid-template-columns:72px minmax(0,1fr);column-gap:10px;padding:11px 10px}
+  .agenda-event-top{gap:7px;padding-right:7px}
+  .agenda-event-time{font-size:9px}
+  .agenda-event-status{padding:4px 6px;font-size:7px}
+  .agenda-event-title strong,.agenda-actual-title{font-size:12px}
+  .agenda-event-description{font-size:9px;line-height:1.4}
+  .agenda-event-macros{font-size:9px;gap:4px 8px}
+  .agenda-event-actions{gap:5px}
+  .agenda-event-actions button{font-size:9px}
+}
+@media(max-width:360px){
+  .agenda-event-card{grid-template-columns:62px minmax(0,1fr);column-gap:8px;padding:10px 8px}
+  .agenda-event-top{padding-right:5px}
+}

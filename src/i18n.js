@@ -713,3 +713,21 @@ Object.assign(dictionaries.es, {
   'Profil partagé':'Perfil compartido','Sports pratiqués':'Deportes','Niveau sportif':'Nivel deportivo','Activité':'Actividad','Séances':'Entrenamientos','Minutes actives':'Minutos activos','Jours consécutifs':'Días consecutivos','Me retrouver':'Encuéntrame',
   'Musculation':'Entrenamiento de fuerza','Course à pied':'Correr','Fitness':'Fitness','Yoga':'Yoga','Cyclisme':'Ciclismo'
 });
+
+
+Object.assign(dictionaries.en, {
+  'Apparence':'Appearance',
+  'Mode d’affichage':'Display mode',
+  'Jour':'Light',
+  'Nuit':'Dark',
+  'Système':'System',
+  'Le mode Système suit automatiquement le thème de ton appareil.':'System mode automatically follows your device theme.'
+});
+Object.assign(dictionaries.es, {
+  'Apparence':'Apariencia',
+  'Mode d’affichage':'Modo de visualización',
+  'Jour':'Claro',
+  'Nuit':'Oscuro',
+  'Système':'Sistema',
+  'Le mode Système suit automatiquement le thème de ton appareil.':'El modo Sistema sigue automáticamente el tema de tu dispositivo.'
+});

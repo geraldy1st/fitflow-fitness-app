@@ -79,7 +79,6 @@ export default function App() {
       .then(async (remoteProfile) => {
         if (!active) return;
         if (remoteProfile) setProfile(remoteProfile);
-        else if (profile) await saveCloudProfile(profile, authSession, workoutHistory);
         if (active) setCloudReady(true);
       })
       .catch((error) => {
@@ -144,14 +143,6 @@ export default function App() {
     setCloudNotice('');
     setCloudShareUrl('');
     setCloudError('');
-    if (!authSession) return;
-    try {
-      const result = await saveCloudProfile(nextProfile, authSession, workoutHistory);
-      setCloudShareUrl(result.shareUrl || '');
-      setCloudNotice(result.shareUrl ? 'Profil synchronisé. Ton lien de partage est prêt.' : 'Profil synchronisé. Il reste privé.');
-    } catch (error) {
-      setCloudError(error.message || 'La synchronisation du profil a échoué.');
-    }
   };
 
   const handleSessionChange = async (nextSession) => {

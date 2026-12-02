@@ -665,3 +665,51 @@ Object.assign(dictionaries.es, {
   'EFFORT':'ESFUERZO',
   'REPOS':'DESCANSO'
 });
+
+
+Object.assign(dictionaries.en, {
+  'Bibliothèque':'Library','Bibliothèque d’exercices':'Exercise library','TON PLANNING':'YOUR WEEK','Voir le calendrier':'View calendar',
+  'Calendrier de la semaine':'Weekly calendar','Entraînement':'Workout','Repas planifié':'Planned meal',
+  'Profil sportif':'Athlete profile','Identifiant public':'Public username','3 à 24 caractères : lettres minuscules, chiffres, point, tiret ou tiret bas. Utilisé dans ton lien public.':'3–24 characters: lowercase letters, numbers, dot, dash or underscore. Used in your public profile link.',
+  'Biographie':'Bio','Présente-toi en quelques mots…':'Introduce yourself in a few words…','Sports pratiqués':'Sports','Réseaux sociaux et liens':'Social networks and links','Site web':'Website',
+  'Confidentialité du profil':'Profile privacy','Ton profil est privé par défaut. Choisis les informations qui pourront être affichées lorsque tu activeras le partage.':'Your profile is private by default. Choose which information can appear when you enable sharing.',
+  'Privé':'Private','Visible uniquement par toi':'Only visible to you','Partageable':'Shareable','Partager certaines informations':'Share selected information',
+  'Informations autorisées au partage':'Information allowed for sharing','Nom ou pseudonyme':'Name or nickname','Niveau sportif':'Fitness level','Nombre de séances':'Workout count','Temps d’activité':'Active time','Série de jours actifs':'Active-day streak',
+  'Les données personnelles (email, âge, poids et taille) restent privées. Le partage public nécessite un compte FitFlow connecté. Les champs privés ne sont jamais publiés.':'Personal data (email, age, weight and height) stays private. Public sharing requires a FitFlow account. Private fields are never published.',
+  'Compte FitFlow':'FitFlow account','Synchronisation cloud en attente':'Cloud sync pending','La base de données est prête. Ajoute les deux variables publiques Supabase dans GitHub Actions pour activer les comptes et les profils partageables.':'The database is ready. Add the two public Supabase variables in GitHub Actions to enable accounts and shareable profiles.',
+  'Ne partage jamais une clé secret ou service_role : seule la clé publishable est utilisée dans le navigateur.':'Never share a secret or service_role key: only the publishable key is used in the browser.',
+  'Un compte permet de retrouver tes données sur plusieurs appareils et d’activer un lien de profil public.':'An account lets you access your data on multiple devices and enable a public profile link.',
+  'Compte connecté':'Account connected','Tes données privées restent liées à ton compte. Enregistre le profil pour mettre à jour sa version partageable.':'Your private data stays linked to your account. Save your profile to update its shareable version.',
+  'Se déconnecter':'Sign out','Connexion':'Sign in','Créer un compte':'Create account','Adresse e-mail':'Email address','Mot de passe':'Password',
+  'Connexion en cours…':'Signing in…','Créer mon compte':'Create account','Me connecter':'Sign in','Compte créé et connecté. Enregistre ton profil pour activer la synchronisation.':'Account created and signed in. Save your profile to enable sync.',
+  'Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.':'Check your inbox to confirm your email, then sign in.',
+  'Impossible de se connecter.':'Unable to sign in.','Connexion réussie. Enregistre ton profil pour le synchroniser.':'Signed in. Save your profile to sync it.',
+  'Tu es déconnecté de FitFlow.':'You are signed out of FitFlow.','Synchronisation cloud en attente':'Cloud sync pending',
+  'Profil synchronisé. Il reste privé.':'Profile synced. It remains private.','Privé par défaut':'Private by default',
+  'Le partage nécessite un compte FitFlow connecté.':'Sharing requires a signed-in FitFlow account.',
+  'Site web':'Website','Musculation':'Strength training','Course à pied':'Running','Fitness':'Fitness','Yoga':'Yoga','Cyclisme':'Cycling',
+  'Chargement du profil…':'Loading profile…','Profil indisponible':'Profile unavailable','Accueil FitFlow':'FitFlow home',
+  'Profil partagé':'Shared profile','Sports pratiqués':'Sports','Niveau sportif':'Fitness level','Activité':'Activity','Séances':'Workouts','Minutes actives':'Active minutes','Jours consécutifs':'Consecutive days','Me retrouver':'Find me'
+});
+Object.assign(dictionaries.es, {
+  'Bibliothèque':'Biblioteca','Bibliothèque d’exercices':'Biblioteca de ejercicios','TON PLANNING':'TU PLAN','Voir le calendrier':'Ver calendario',
+  'Calendrier de la semaine':'Calendario semanal','Entraînement':'Entrenamiento','Repas planifié':'Comida planificada',
+  'Profil sportif':'Perfil deportivo','Identifiant public':'Nombre de usuario público','3 à 24 caractères : lettres minuscules, chiffres, point, tiret ou tiret bas. Utilisé dans ton lien public.':'De 3 a 24 caracteres: letras minúsculas, números, punto, guion o guion bajo. Se usa en tu enlace público.',
+  'Biographie':'Biografía','Présente-toi en quelques mots…':'Preséntate en pocas palabras…','Sports pratiqués':'Deportes','Réseaux sociaux et liens':'Redes sociales y enlaces','Site web':'Sitio web',
+  'Confidentialité du profil':'Privacidad del perfil','Ton profil est privé par défaut. Choisis les informations qui pourront être affichées lorsque tu activeras le partage.':'Tu perfil es privado por defecto. Elige qué información se mostrará cuando actives el uso compartido.',
+  'Privé':'Privado','Visible uniquement par toi':'Solo visible para ti','Partageable':'Compartible','Partager certaines informations':'Compartir información seleccionada',
+  'Informations autorisées au partage':'Información permitida para compartir','Nom ou pseudonyme':'Nombre o alias','Niveau sportif':'Nivel deportivo','Nombre de séances':'Número de entrenamientos','Temps d’activité':'Tiempo de actividad','Série de jours actifs':'Racha de días activos',
+  'Les données personnelles (email, âge, poids et taille) restent privées. Le partage public nécessite un compte FitFlow connecté. Les champs privés ne sont jamais publiés.':'Los datos personales (correo, edad, peso y altura) permanecen privados. Compartir públicamente requiere una cuenta FitFlow. Los campos privados nunca se publican.',
+  'Compte FitFlow':'Cuenta FitFlow','Synchronisation cloud en attente':'Sincronización en la nube pendiente','La base de données est prête. Ajoute les deux variables publiques Supabase dans GitHub Actions pour activer les comptes et les profils partageables.':'La base de datos está lista. Añade las dos variables públicas de Supabase en GitHub Actions para activar las cuentas y los perfiles compartibles.',
+  'Ne partage jamais une clé secret ou service_role : seule la clé publishable est utilisée dans le navigateur.':'Nunca compartas una clave secreta o service_role: el navegador solo usa la clave publishable.',
+  'Un compte permet de retrouver tes données sur plusieurs appareils et d’activer un lien de profil public.':'Una cuenta permite acceder a tus datos desde varios dispositivos y activar un enlace de perfil público.',
+  'Compte connecté':'Cuenta conectada','Tes données privées restent liées à ton compte. Enregistre le profil pour mettre à jour sa version partageable.':'Tus datos privados permanecen vinculados a tu cuenta. Guarda el perfil para actualizar la versión compartible.',
+  'Se déconnecter':'Cerrar sesión','Connexion':'Iniciar sesión','Créer un compte':'Crear cuenta','Adresse e-mail':'Correo electrónico','Mot de passe':'Contraseña',
+  'Connexion en cours…':'Conectando…','Créer mon compte':'Crear cuenta','Me connecter':'Iniciar sesión','Compte créé et connecté. Enregistre ton profil pour activer la synchronisation.':'Cuenta creada y sesión iniciada. Guarda el perfil para activar la sincronización.',
+  'Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.':'Revisa tu correo para confirmar la dirección y luego inicia sesión.',
+  'Impossible de se connecter.':'No se pudo iniciar sesión.','Connexion réussie. Enregistre ton profil pour le synchroniser.':'Sesión iniciada. Guarda el perfil para sincronizarlo.',
+  'Tu es déconnecté de FitFlow.':'Has cerrado sesión en FitFlow.','Profil synchronisé. Il reste privé.':'Perfil sincronizado. Sigue siendo privado.',
+  'Chargement du profil…':'Cargando perfil…','Profil indisponible':'Perfil no disponible','Accueil FitFlow':'Inicio de FitFlow',
+  'Profil partagé':'Perfil compartido','Sports pratiqués':'Deportes','Niveau sportif':'Nivel deportivo','Activité':'Actividad','Séances':'Entrenamientos','Minutes actives':'Minutos activos','Jours consécutifs':'Días consecutivos','Me retrouver':'Encuéntrame',
+  'Musculation':'Entrenamiento de fuerza','Course à pied':'Correr','Fitness':'Fitness','Yoga':'Yoga','Cyclisme':'Ciclismo'
+});

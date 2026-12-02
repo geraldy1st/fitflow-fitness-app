@@ -1629,3 +1629,272 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .setup-first-run{padding:12px 14px 28px!important}
   .setup-first-run-inner>.cloud-account-section{padding:14px}
 }
+
+
+/* Day mode. Night mode remains the default FitFlow forest palette. */
+html[data-theme="light"]{
+  color-scheme:light;
+  background:#f4f7f1;
+  color:#202a20;
+}
+html[data-theme="light"] body{
+  background:#f4f7f1!important;
+  color:#202a20!important;
+}
+html[data-theme="light"] .app-shell{background:#f4f7f1;color:#202a20}
+html[data-theme="light"] .sidebar{
+  background:#ffffff;border-right-color:#e0e7dc;box-shadow:4px 0 24px #26351a08;
+}
+html[data-theme="light"] .sidebar nav button,
+html[data-theme="light"] .sidebar-bottom>button{color:#657260}
+html[data-theme="light"] .sidebar nav button.active{background:#edf5e6;color:#4f711c}
+html[data-theme="light"] .sidebar nav button:hover,
+html[data-theme="light"] .sidebar-bottom>button:hover{background:#f0f4ed;color:#263321}
+html[data-theme="light"] .sidebar-tip{background:#f4f8ef;border-color:#e1ead8}
+html[data-theme="light"] .sidebar-tip strong{color:#283324}
+html[data-theme="light"] .sidebar-tip p{color:#72806d}
+html[data-theme="light"] .main-area{color:#202a20}
+html[data-theme="light"] .topbar{border-bottom-color:#e1e8dd}
+html[data-theme="light"] .today-label{color:#7b8876}
+html[data-theme="light"] .avatar{background:#e8f1df;color:#46651b;border-color:#cdddbb}
+html[data-theme="light"] .eyebrow{color:#668d2b}
+html[data-theme="light"] .welcome h1,
+html[data-theme="light"] .page-title h1,
+html[data-theme="light"] .page-content h1,
+html[data-theme="light"] .page-content h2,
+html[data-theme="light"] .page-content h3,
+html[data-theme="light"] .page-content h4{color:#202a20}
+html[data-theme="light"] .muted,
+html[data-theme="light"] .page-title p:not(.eyebrow){color:#71806d}
+html[data-theme="light"] .home-greeting-copy h1{color:#202a20}
+html[data-theme="light"] .home-greeting-copy>span{color:#788574}
+html[data-theme="light"] .home-header-icon{background:#fff;border-color:#e0e8da;color:#4e6241}
+html[data-theme="light"] .home-period-chip{background:#fff;border-color:#e0e8da;color:#53634d}
+html[data-theme="light"] .home-calendar-card,
+html[data-theme="light"] .home-overview-card,
+html[data-theme="light"] .home-quick-stat,
+html[data-theme="light"] .macro-card,
+html[data-theme="light"] .stat-card,
+html[data-theme="light"] .catalog-row,
+html[data-theme="light"] .catalog-card,
+html[data-theme="light"] .meal-card,
+html[data-theme="light"] .consumed-meal-card,
+html[data-theme="light"] .empty-meal-log{
+  background:#ffffff!important;border-color:#e1e8dc!important;color:#263123;
+  box-shadow:0 7px 24px #32452a08;
+}
+html[data-theme="light"] .home-calendar-heading h2,
+html[data-theme="light"] .home-overview-title h2,
+html[data-theme="light"] .home-overview-side h3,
+html[data-theme="light"] .home-quick-stat strong,
+html[data-theme="light"] .macro-top h3,
+html[data-theme="light"] .catalog-row strong,
+html[data-theme="light"] .catalog-details h3,
+html[data-theme="light"] .meal-info h3,
+html[data-theme="light"] .consumed-meal-top h3,
+html[data-theme="light"] .empty-meal-log>strong{color:#263123}
+html[data-theme="light"] .home-overview-icon,
+html[data-theme="light"] .home-quick-stat-icon{background:#eef5e7;color:#668f2b}
+html[data-theme="light"] .home-quick-stat-icon.energy{background:#fff2e4;color:#ad6d21}
+html[data-theme="light"] .home-quick-stat-icon.time{background:#e9f4f8;color:#4c819b}
+html[data-theme="light"] .home-progress-ring{background:conic-gradient(#a7d95c var(--progress-angle),#e8eee1 0)}
+html[data-theme="light"] .home-progress-core{background:#fff}
+html[data-theme="light"] .home-progress-core>span{color:#263321}
+html[data-theme="light"] .home-progress-core>strong,
+html[data-theme="light"] .home-progress-core>small{color:#83907c}
+html[data-theme="light"] .home-overview-side>p,
+html[data-theme="light"] .home-overview-kicker,
+html[data-theme="light"] .home-overview-progress-label,
+html[data-theme="light"] .home-overview-progress-copy,
+html[data-theme="light"] .home-mini-metrics small,
+html[data-theme="light"] .home-partial-note,
+html[data-theme="light"] .home-calendar-legend,
+html[data-theme="light"] .home-quick-stat small,
+html[data-theme="light"] .catalog-row small,
+html[data-theme="light"] .catalog-details>p,
+html[data-theme="light"] .instructions-inline,
+html[data-theme="light"] .meal-info>p,
+html[data-theme="light"] .meal-macros,
+html[data-theme="light"] .consumed-food-names,
+html[data-theme="light"] .consumed-meal-macros,
+html[data-theme="light"] .daily-progress-note,
+html[data-theme="light"] .fineprint{color:#788574}
+html[data-theme="light"] .home-overview-footer{border-top-color:#e5ebe0}
+html[data-theme="light"] .home-overview-progress-label strong{color:#5d8525}
+html[data-theme="light"] .home-overview-track{background:#e8eee2}
+html[data-theme="light"] .home-calendar-day{background:#f7f9f5;border-color:#e2e9dd;color:#7a8775}
+html[data-theme="light"] .home-calendar-day>strong{color:#273323}
+html[data-theme="light"] .home-calendar-day.today{background:#eff7e6;border-color:#a6d65b}
+html[data-theme="light"] .home-calendar-day.today>span,
+html[data-theme="light"] .home-calendar-day.today>strong{color:#4b6c1d}
+html[data-theme="light"] .home-calendar-link{color:#648e2b}
+html[data-theme="light"] .workout-library-button{background:#f8faf6;border-color:#dbe5d2;color:#43533b}
+html[data-theme="light"] .workout-library-button:hover{background:#eef6e6;border-color:#a7d65e}
+html[data-theme="light"] .mode-card{background:#fff!important;border-color:#e0e8da!important;color:#273323;box-shadow:0 5px 18px #32452a08}
+html[data-theme="light"] .mode-card strong{color:#253123}
+html[data-theme="light"] .mode-card p{color:#75816f}
+html[data-theme="light"] .mode-icon{background:#eef5e7}
+html[data-theme="light"] .section-heading button,
+html[data-theme="light"] .meal-heading button{color:#608529}
+html[data-theme="light"] .macro-ring{border-color:#a8d75c;border-left-color:#e5ecdc}
+html[data-theme="light"] .macro-ring small,
+html[data-theme="light"] .macro-label{color:#61705b}
+html[data-theme="light"] .macro-label strong{color:#35432e}
+html[data-theme="light"] .bar-track,
+html[data-theme="light"] .daily-progress-track{background:#e7ede2}
+html[data-theme="light"] .consumed-calories strong{color:#5c8425}
+html[data-theme="light"] .meal-scanner-banner{background:linear-gradient(112deg,#eef6e4,#f6f8f2 70%,#e8f1df);border-color:#dbe8cf}
+html[data-theme="light"] .meal-scanner-copy h2{color:#273323}
+html[data-theme="light"] .meal-scanner-copy p{color:#65735e}
+html[data-theme="light"] .scanner-banner-chip{color:#587a27;border-color:#b9d39b;background:#ffffffa8}
+html[data-theme="light"] .meal-scanner-art{color:#7ea848;border-color:#b3ca93}
+html[data-theme="light"] .consumed-meal-top small{color:#62872c}
+html[data-theme="light"] .consumed-meal-macros strong{color:#5d8525}
+html[data-theme="light"] .estimate-log-note{color:#899584}
+html[data-theme="light"] .remove-logged-meal{background:#fff6f3;border-color:#f0ddd6;color:#a56350}
+html[data-theme="light"] .empty-meal-log{border-color:#d9e3d1}
+html[data-theme="light"] .empty-meal-icon{background:#edf5e6;color:#668e2d}
+html[data-theme="light"] .empty-meal-log>p{color:#778472}
+html[data-theme="light"] .empty-meal-log>button{color:#60872b}
+html[data-theme="light"] .tiny-pill{background:#f0f4ec;color:#63745b}
+html[data-theme="light"] .catalog-emoji{background:#f0f5eb}
+html[data-theme="light"] .catalog-label{color:#648c2a}
+
+/* Settings form */
+html[data-theme="light"] .setup-wrap{background:radial-gradient(ellipse at top right,#eaf3df,transparent 50%),#f4f7f1}
+html[data-theme="light"] .setup-card{background:#fff;border-color:#e0e8da;box-shadow:0 16px 55px #3042230b}
+html[data-theme="light"] .setup-card h1{color:#253123}
+html[data-theme="light"] .setup-card>.muted{color:#74816f}
+html[data-theme="light"] .form-section{border-top-color:#e8ede3}
+html[data-theme="light"] .form-section h3{color:#2c3828}
+html[data-theme="light"] .form-grid label,
+html[data-theme="light"] .form-section>label,
+html[data-theme="light"] .theme-mode-label,
+html[data-theme="light"] .profile-field-label,
+html[data-theme="light"] .profile-social-grid label{color:#5e6c57}
+html[data-theme="light"] .form-grid input,
+html[data-theme="light"] .form-grid select,
+html[data-theme="light"] .form-section>select,
+html[data-theme="light"] .theme-mode-label select,
+html[data-theme="light"] .profile-field-label input,
+html[data-theme="light"] .profile-field-label textarea,
+html[data-theme="light"] .profile-social-grid input,
+html[data-theme="light"] .cloud-account-form input{
+  background:#fbfcfa;border-color:#dce5d6;color:#263323;
+}
+html[data-theme="light"] .form-grid input:focus,
+html[data-theme="light"] .form-grid select:focus,
+html[data-theme="light"] .form-section>select:focus,
+html[data-theme="light"] .theme-mode-label select:focus,
+html[data-theme="light"] .profile-field-label input:focus,
+html[data-theme="light"] .profile-field-label textarea:focus,
+html[data-theme="light"] .profile-social-grid input:focus{border-color:#8fbd4b;box-shadow:0 0 0 3px #a8d95c24}
+html[data-theme="light"] .goal-option,
+html[data-theme="light"] .equip-option{background:#fbfcfa;border-color:#dce5d6;color:#5e6d57}
+html[data-theme="light"] .goal-option strong{color:#34412e}
+html[data-theme="light"] .goal-option small{color:#7b8875}
+html[data-theme="light"] .goal-option.selected,
+html[data-theme="light"] .equip-option.selected{background:#f0f7e8;border-color:#a3ce60;color:#4f6c26}
+html[data-theme="light"] .profile-photo-editor{background:#f8faf6;border-color:#e0e8da}
+html[data-theme="light"] .profile-photo-copy>strong{color:#293725}
+html[data-theme="light"] .profile-photo-copy>small,
+html[data-theme="light"] .profile-char-count,
+html[data-theme="light"] .profile-field-label>small{color:#7b8875}
+html[data-theme="light"] .profile-photo-preview{background:#edf4e7;border-color:#d6e3ca;color:#64862d}
+html[data-theme="light"] .profile-privacy-intro,
+html[data-theme="light"] .profile-privacy-note{color:#788574}
+html[data-theme="light"] .profile-field-caption{color:#586951}
+html[data-theme="light"] .profile-visibility-mode button{background:#fbfcfa;border-color:#dce5d6;color:#33412e}
+html[data-theme="light"] .profile-visibility-mode button.selected{background:#f0f7e8;border-color:#a3ce60}
+html[data-theme="light"] .profile-visibility-mode button small{color:#778472}
+html[data-theme="light"] .profile-visibility-row{border-bottom-color:#e8ede4;color:#55644e}
+html[data-theme="light"] .cloud-setup-note,
+html[data-theme="light"] .cloud-account-state,
+html[data-theme="light"] .setup-first-run-inner>.cloud-account-section{background:#fff;border-color:#e0e8da}
+html[data-theme="light"] .cloud-setup-note strong,
+html[data-theme="light"] .cloud-account-user strong{color:#2b3828}
+html[data-theme="light"] .cloud-setup-note p,
+html[data-theme="light"] .cloud-account-state p{color:#75826e}
+html[data-theme="light"] .cloud-setup-note small{background:#f1f6eb;color:#638a2c}
+html[data-theme="light"] .cloud-account-tabs button{background:#f8faf6;border-color:#dce5d6;color:#697665}
+html[data-theme="light"] .cloud-account-tabs button.active{background:#f0f7e8;border-color:#a3ce60;color:#4e6f24}
+html[data-theme="light"] .cloud-account-secondary{background:#f8faf6;border-color:#dce5d6;color:#596953}
+html[data-theme="light"] .cloud-account-notice,
+html[data-theme="light"] .cloud-sync-result{background:#f0f7e8;border-color:#d5e6bd;color:#54782a}
+
+/* Agenda */
+html[data-theme="light"] .agenda-week-card,
+html[data-theme="light"] .agenda-day-section,
+html[data-theme="light"] .agenda-column,
+html[data-theme="light"] .agenda-event-card,
+html[data-theme="light"] .agenda-modal{background:#fff!important;border-color:#e1e8dc!important;color:#263323}
+html[data-theme="light"] .agenda-page-heading h1,
+html[data-theme="light"] .agenda-week-top h2,
+html[data-theme="light"] .agenda-day-heading h2,
+html[data-theme="light"] .agenda-column-title h3,
+html[data-theme="light"] .agenda-event-title{color:#2b3827}
+html[data-theme="light"] .agenda-page-heading p:not(.eyebrow),
+html[data-theme="light"] .agenda-event-description,
+html[data-theme="light"] .agenda-form-label,
+html[data-theme="light"] .agenda-modal-helper,
+html[data-theme="light"] .agenda-readonly-note{color:#788574}
+html[data-theme="light"] .agenda-day-button{background:#f8faf6;border-color:#e2e9dd;color:#788574}
+html[data-theme="light"] .agenda-day-button strong{color:#2a3726}
+html[data-theme="light"] .agenda-day-button.selected,
+html[data-theme="light"] .agenda-day-button.today.selected{background:#f0f7e8;border-color:#a4cd65}
+html[data-theme="light"] .agenda-week-stats{border-top-color:#e5ebdf}
+html[data-theme="light"] .agenda-week-stats strong{color:#405336}
+html[data-theme="light"] .agenda-week-stats span,
+html[data-theme="light"] .agenda-legend{color:#75816f}
+html[data-theme="light"] .agenda-modal-overlay{background:#24302180}
+
+/* Workout timer and its exercise demo */
+html[data-theme="light"] .player-overlay{background:#f4f7f1}
+html[data-theme="light"] .player-header{border-bottom-color:#e0e8da}
+html[data-theme="light"] .player-header strong,
+html[data-theme="light"] .player-heading-copy strong{color:#253123}
+html[data-theme="light"] .player-count{color:#75826e}
+html[data-theme="light"] .icon-btn,
+html[data-theme="light"] .player-tool{background:#fff;border-color:#dce5d6;color:#52644a}
+html[data-theme="light"] .player-progress{background:#e3eadc}
+html[data-theme="light"] .workout-phase-heading>span{color:#75826e}
+html[data-theme="light"] .workout-phase-heading .player-exercise-link>span{color:#263323}
+html[data-theme="light"] .workout-phase-heading .player-exercise-link>small{color:#70806a}
+html[data-theme="light"] .workout-player-v2 .timer-ring-track{stroke:#e0e8da}
+html[data-theme="light"] .workout-player-v2 .timer-display{color:#2e9b69;text-shadow:none}
+html[data-theme="light"] .workout-player-v2 .phase-rest .timer-display{color:#5689a5}
+html[data-theme="light"] .workout-player-v2 .timer-ring-button{color:#42533b}
+html[data-theme="light"] .workout-player-v2 .timer-ring-skip{background:#edf4f6;border-color:#cfdee3;color:#4e7890}
+html[data-theme="light"] .workout-live-stats{border-top-color:#e1e8dc}
+html[data-theme="light"] .workout-live-stat strong{color:#263323}
+html[data-theme="light"] .workout-live-stat span{color:#778574}
+html[data-theme="light"] .demo-modal{background:#fff;border-color:#e0e8da;color:#263323}
+html[data-theme="light"] .demo-modal-header{border-bottom-color:#e3eade}
+html[data-theme="light"] .demo-modal-header h2{color:#263323}
+html[data-theme="light"] .demo-modal-note{color:#74816f}
+
+/* Profile sharing */
+html[data-theme="light"] .public-profile-shell{background:radial-gradient(ellipse at 70% 0%,#e9f2df 0%,transparent 42%),#f4f7f1;color:#263323}
+html[data-theme="light"] .public-profile-topbar{border-bottom-color:#e1e8dc}
+html[data-theme="light"] .public-profile-back{background:#fff;border-color:#dce5d6;color:#586851}
+html[data-theme="light"] .public-athlete-card{background:#fff;border-color:#e0e8da}
+html[data-theme="light"] .public-athlete-identity h1,
+html[data-theme="light"] .public-profile-message h1{color:#263323}
+html[data-theme="light"] .public-athlete-identity small,
+html[data-theme="light"] .public-athlete-bio,
+html[data-theme="light"] .public-athlete-section p,
+html[data-theme="light"] .public-profile-message{color:#74816f}
+html[data-theme="light"] .public-athlete-section{border-top-color:#e5ebdf}
+html[data-theme="light"] .public-athlete-tags span,
+html[data-theme="light"] .public-athlete-socials a,
+html[data-theme="light"] .public-athlete-stats>div{background:#f5f8f1;border-color:#e1e8dc;color:#526449}
+html[data-theme="light"] .public-athlete-stats strong{color:#2e3b2a}
+html[data-theme="light"] .public-athlete-stats small{color:#798674}
+html[data-theme="light"] .app-footer{color:#879381}
+
+@media(prefers-reduced-motion:no-preference){
+  html[data-theme="light"] body,
+  html[data-theme="light"] .app-shell,
+  html[data-theme="light"] .sidebar,
+  html[data-theme="light"] .main-area{transition:background-color .2s ease,color .2s ease}
+}

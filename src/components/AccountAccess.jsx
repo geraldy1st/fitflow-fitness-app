@@ -18,14 +18,14 @@ export default function AccountAccess({ session, onSession, locale = 'fr' }) {
       if (mode === 'signup') {
         const nextSession = await signUp(email, password);
         if (nextSession) {
-          onSession(nextSession);
+          await onSession(nextSession);
           setNotice(t('Compte créé et connecté. Enregistre ton profil pour activer la synchronisation.', locale));
         } else {
           setNotice(t('Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.', locale));
         }
       } else {
         const nextSession = await signIn(email, password);
-        onSession(nextSession);
+        await onSession(nextSession);
         setNotice(t('Connexion réussie. Enregistre ton profil pour le synchroniser.', locale));
       }
     } catch (caught) {
@@ -35,7 +35,7 @@ export default function AccountAccess({ session, onSession, locale = 'fr' }) {
 
   const leave = async () => {
     setBusy(true); setError(''); setNotice('');
-    try { await signOut(session); onSession(null); setNotice(t('Tu es déconnecté de FitFlow.', locale)); }
+    try { await signOut(session); await onSession(null); setNotice(t('Tu es déconnecté de FitFlow.', locale)); }
     catch (caught) { setError(caught.message); }
     finally { setBusy(false); }
   };

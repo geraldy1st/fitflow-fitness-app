@@ -59,6 +59,7 @@ const defaultProfile = {
   tabataRestSeconds: 10,
   tabataSoundEnabled: true,
   bio: '',
+  username: '',
   sports: [],
   socialLinks: { instagram: '', tiktok: '', youtube: '', strava: '', website: '' },
   profileVisibility: 'private',
@@ -204,6 +205,10 @@ export default function ProfileSetup({ initialProfile, onSave, locale = 'fr' }) 
 
         <section className="form-section profile-public-section">
           <h3><UserRound size={18} /> {t('Profil sportif', language)}</h3>
+          <label className="profile-field-label">{t('Identifiant public', language)}
+            <input type="text" autoComplete="nickname" value={profile.username || ''} onChange={(e) => update('username', e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 24))} minLength={3} maxLength={24} pattern="[a-z0-9][a-z0-9._-]{2,23}" required={profile.profileVisibility === 'shareable'} placeholder="alex.fit" />
+            <small>{t('3 à 24 caractères : lettres minuscules, chiffres, point, tiret ou tiret bas. Utilisé dans ton lien public.', language)}</small>
+          </label>
           <label className="profile-field-label">{t('Biographie', language)}
             <textarea value={profile.bio || ''} onChange={(e) => update('bio', e.target.value.slice(0, 180))} maxLength={180} rows={3} placeholder={t('Présente-toi en quelques mots…', language)} />
             <small className="profile-char-count">{(profile.bio || '').length}/180</small>
@@ -263,7 +268,7 @@ export default function ProfileSetup({ initialProfile, onSave, locale = 'fr' }) 
               </label>
             ))}
           </div>
-          <p className="profile-privacy-note">{t('Les données personnelles (email, âge, poids et taille) restent privées. La publication du profil sera disponible après activation de ton compte FitFlow.', language)}</p>
+          <p className="profile-privacy-note">{t('Les données personnelles (email, âge, poids et taille) restent privées. Le partage public nécessite un compte FitFlow connecté. Les champs privés ne sont jamais publiés.', language)}</p>
         </section>
 
         <section className="form-section">

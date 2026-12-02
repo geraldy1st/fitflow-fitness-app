@@ -26,7 +26,7 @@ export default function AccountAccess({ session, onSession, locale = 'fr' }) {
       } else {
         const nextSession = await signIn(email, password);
         await onSession(nextSession);
-        setNotice(t('Connexion réussie. Enregistre ton profil pour le synchroniser.', locale));
+        setNotice(t('Connexion réussie. Ton profil en ligne est en cours de chargement.', locale));
       }
     } catch (caught) {
       setError(caught.message || t('Impossible de se connecter.', locale));
@@ -56,14 +56,14 @@ export default function AccountAccess({ session, onSession, locale = 'fr' }) {
             <span className="cloud-account-check"><Cloud size={17} /></span>
             <div><strong>{t('Compte connecté', locale)}</strong><small>{session.user?.email}</small></div>
           </div>
-          <p>{t('Tes données privées restent liées à ton compte. Enregistre le profil pour mettre à jour sa version partageable.', locale)}</p>
+          <p>{t('Ton profil personnel est synchronisé avec ton compte. Tu contrôles séparément les informations visibles sur ton lien public.', locale)}</p>
           <button type="button" className="cloud-account-secondary" onClick={leave} disabled={busy}>
             <LogOut size={15} /> {t('Se déconnecter', locale)}
           </button>
         </div>
       ) : (
         <>
-          <p className="profile-privacy-intro">{t('Un compte permet de retrouver tes données sur plusieurs appareils et d’activer un lien de profil public.', locale)}</p>
+          <p className="profile-privacy-intro">{t('Un compte permet de retrouver ton profil personnel sur plusieurs appareils et d’activer un lien de profil public.', locale)}</p>
           <div className="cloud-account-tabs">
             <button type="button" className={mode === 'signin' ? 'active' : ''} onClick={() => {setMode('signin');setError('');setNotice('');}}><LogIn size={14}/>{t('Connexion',locale)}</button>
             <button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => {setMode('signup');setError('');setNotice('');}}><UserPlus size={14}/>{t('Créer un compte',locale)}</button>

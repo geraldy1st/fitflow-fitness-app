@@ -15,7 +15,7 @@ import { generateWorkout } from './services/workoutService.js';
 import { localizeExercise, localizeMeal, localeTag, t } from './i18n.js';
 import AccountAccess from './components/AccountAccess.jsx';
 import PublicProfileView from './components/PublicProfileView.jsx';
-import { getActiveSession, saveCloudProfile } from './services/supabase.js';
+import { fetchCloudProfile, getActiveSession, saveCloudProfile } from './services/supabase.js';
 
 function getLocalDateKey(date = new Date()) {
   const year = date.getFullYear();
@@ -50,6 +50,7 @@ export default function App() {
   const [cloudNotice, setCloudNotice] = useState('');
   const [cloudShareUrl, setCloudShareUrl] = useState('');
   const [cloudError, setCloudError] = useState('');
+  const [cloudReady, setCloudReady] = useState(false);
   const sharedUsername = new URLSearchParams(window.location.search).get('profile');
   const locale = profile?.language || 'fr';
   const [page, setPage] = useState('home');
@@ -69,20 +70,46 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!authSession || !profile) return;
+    if (!authSession) {
+      setCloudReady(false);
+      return;
+    }
+    let active = true;
+    fetchCloudProfile(authSession, profile)
+      .then(async (remoteProfile) => {
+        if (!active) return;
+        if (remoteProfile) setProfile(remoteProfile);
+        else if (profile) await saveCloudProfile(profile, authSession, workoutHistory);
+        if (active) setCloudReady(true);
+      })
+      .catch((error) => {
+        if (!active) return;
+        setCloudError(error.message || 'La synchronisation du profil a échoué.');
+        setCloudReady(true);
+      });
+    return () => { active = false; };
+    // Load the cloud profile first, so an existing account is never overwritten by stale local data.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authSession]);
+
+  useEffect(() => {
+    if (!authSession || !cloudReady || !profile) return;
+    let active = true;
     saveCloudProfile(profile, authSession, workoutHistory)
       .then((result) => {
+        if (!active) return;
         setCloudError('');
         setCloudShareUrl(result.shareUrl || '');
         setCloudNotice(result.shareUrl ? 'Profil synchronisé. Ton lien de partage est prêt.' : 'Profil synchronisé. Il reste privé.');
       })
       .catch((error) => {
+        if (!active) return;
         setCloudError(error.message || 'La synchronisation du profil a échoué.');
         setCloudNotice('');
         setCloudShareUrl('');
       });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authSession, workoutHistory]);
+    return () => { active = false; };
+  }, [authSession, cloudReady, profile, workoutHistory]);
   const todayKey = getDateKey();
   const weekStartKey = getWeekStartKey();
   const weekEndKey = getWeekEndKey();
@@ -128,6 +155,10 @@ export default function App() {
   };
 
   const handleSessionChange = async (nextSession) => {
+    setCloudReady(false);
+    setCloudError('');
+    setCloudNotice('');
+    setCloudShareUrl('');
     setAuthSession(nextSession);
   };
 
@@ -210,7 +241,14 @@ export default function App() {
       setPage('home');
     }} />;
   }
-  if (!profile) return <ProfileSetup locale={locale} onSave={setProfile} />;
+  if (!profile) return (
+    <div className="setup-wrap setup-first-run">
+      <div className="setup-first-run-inner">
+        <AccountAccess session={authSession} onSession={handleSessionChange} locale={locale} />
+        <ProfileSetup locale={locale} onSave={setProfile} />
+      </div>
+    </div>
+  );
   if (workout) {
     return (
       <WorkoutPlayer

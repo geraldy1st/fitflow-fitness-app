@@ -193,3 +193,21 @@ Le socle de cette évolution a été fusionné via la [PR #3](https://github.com
 - **Validation :** build/tests/Actions et résultat
 - **État :** en cours, fusionné ou publié
 - **À suivre :** prochaine étape concrète
+
+
+## 10. Refonte accueil, agenda liste et lecteur WORK/REST (1 décembre 2026)
+
+- **Accueil et profil :** ajout d'une photo de profil carrée recadrée automatiquement en 480 × 480, compressée en JPEG côté navigateur et conservée dans le profil LocalStorage. Affichage en avatar circulaire sur l'accueil et dans la barre supérieure. La photo peut être remplacée ou supprimée depuis le profil. Aucun envoi vers un serveur.
+- **Agenda :** les deux groupes « Planning prévu » et « Réalisé / consommé » sont conservés avec leurs compteurs, mais les événements sont désormais affichés sous forme de listes verticales compactes avec heure/statut à gauche et détail à droite. Les repas réalisés conservent leurs kcal et macros ; les séances gardent le résumé des séries.
+- **Lecteur d'entraînement :** priorité visuelle au chronomètre ; affichage permanent de WORK ou REST, en mode manuel comme en Tabata. En manuel, WORK correspond à la phase d'exécution et REST au compte à rebours après validation d'une série. En Tabata, les phases restent automatiques. Le nom de l'exercice est placé sous le chronomètre et ouvre une fenêtre de démonstration ; la fenêtre se ferme avec une coche en haut à droite.
+- **Préservation :** le contrat onFinish, les données de séries, le calcul du timer, les sons, le guidage vocal et le passage automatique Tabata restent en place. Les images/vidéos de démonstration ne sont visibles que si imageUrl, videoUrl ou demoUrl est renseigné dans le catalogue ; le catalogue actuel ne contient pas encore de médias pour la plupart des exercices, donc le fallback pictogramme reste utile.
+- **À valider :** build Vite, rendu responsive sur 320 px et téléphone, sélection/suppression de photo, transitions WORK → REST → WORK en manuel, transitions Tabata et fermeture de la modale avec la coche.
+
+
+## 11. Ajustement des références visuelles Accueil et Chronomètre (1 décembre 2026)
+
+- La maquette mobile de référence fournie par l'utilisateur précise l'accueil : photo ronde, message personnalisé, notification, période hebdomadaire, carte Workout Overview avec progression circulaire, indicateurs, barre de progression et bouton Start Now. La version FitFlow utilise les données réelles : séances planifiées/terminées, minutes enregistrées et progression des séances hebdomadaires. Les boutons notification/période ouvrent l'agenda.
+- Le chronomètre reprend la référence Tabata : en-tête, titre de phase grand, nom de l'exercice cliquable juste sous WORK/REPOS, anneau circulaire autour du compte à rebours, contrôle Pause, statistiques séries/exercices/temps restant estimé. La démonstration s'ouvre dans une fenêtre superposée et se ferme avec la coche.
+- Décision produit confirmée : option 2. Tabata alterne automatiquement WORK et REST ; le mode manuel n'a pas de chronomètre de travail, affiche WORK et attend le bouton de validation de série ; après validation, REST est chronométré puis WORK réapparaît. En français, le libellé de phase est WORK puis REPOS ; en anglais WORK/REST.
+- L'estimation manuelle est volontairement limitée au temps de repos restant, puisque le temps d'effort manuel n'est pas mesuré. En Tabata, l'estimation utilise les durées des intervalles et les séries restantes.
+- À valider : build Vite, rendu mobile (320 px et hauteurs réduites), cycle manuel WORK → REST → WORK, pause/reprise et skip REST, cycle Tabata WORK/REST, temps estimé, fenêtre de démonstration et navigation accueil/agenda.

@@ -548,3 +548,186 @@ Object.assign(dictionaries.es, {
   'Impossible de supprimer le son personnalisé.':'No se pudo eliminar el sonido personalizado.',
   'Suppression audio interrompue.':'Se interrumpió la eliminación del audio.'
 });
+
+
+Object.assign(dictionaries.en, {
+  'Photo de profil':'Profile photo',
+  'Modifier la photo de profil':'Change profile photo',
+  'Ajouter une photo':'Add a photo',
+  'Ta photo de profil':'Your profile photo',
+  'Choisir une photo':'Choose a photo',
+  'Supprimer la photo':'Remove photo',
+  'Photo carrée recadrée automatiquement · 10 Mo maximum · conservée sur cet appareil.':'Square photo cropped automatically · 10 MB max · saved on this device.',
+  'La photo doit faire 10 Mo maximum.':'The photo must be 10 MB or smaller.',
+  'Impossible de préparer cette photo sur cet appareil.':'Could not prepare this photo on this device.',
+  'Ouvrir la démonstration de l’exercice':'Open exercise demo',
+  'DÉMONSTRATION':'DEMO',
+  'Fermer la démonstration':'Close demo',
+  'Voir la démonstration':'View demo',
+  'Temps de travail':'Work interval',
+  'Temps de récupération':'Rest interval',
+  'Réinitialiser le minuteur':'Reset timer'
+});
+Object.assign(dictionaries.es, {
+  'Photo de profil':'Foto de perfil',
+  'Modifier la photo de profil':'Cambiar foto de perfil',
+  'Ajouter une photo':'Añadir una foto',
+  'Ta photo de profil':'Tu foto de perfil',
+  'Choisir une photo':'Elegir una foto',
+  'Supprimer la photo':'Eliminar foto',
+  'Photo carrée recadrée automatiquement · 10 Mo maximum · conservée sur cet appareil.':'Foto cuadrada recortada automáticamente · Máx. 10 MB · guardada en este dispositivo.',
+  'La photo doit faire 10 Mo maximum.':'La foto debe tener un máximo de 10 MB.',
+  'Impossible de préparer cette photo sur cet appareil.':'No se pudo preparar esta foto en este dispositivo.',
+  'Ouvrir la démonstration de l’exercice':'Abrir demostración del ejercicio',
+  'DÉMONSTRATION':'DEMOSTRACIÓN',
+  'Fermer la démonstration':'Cerrar demostración',
+  'Voir la démonstration':'Ver demostración',
+  'Temps de travail':'Tiempo de trabajo',
+  'Temps de récupération':'Tiempo de descanso',
+  'Réinitialiser le minuteur':'Reiniciar temporizador'
+});
+
+Object.assign(dictionaries.en, {
+  'Choisis un fichier image.':'Choose an image file.',
+  'Cette image ne peut pas être ouverte.':'This image could not be opened.'
+});
+Object.assign(dictionaries.es, {
+  'Choisis un fichier image.':'Elige un archivo de imagen.',
+  'Cette image ne peut pas être ouverte.':'No se pudo abrir esta imagen.'
+});
+
+
+Object.assign(dictionaries.en, {
+  'Bonjour':'Hello',
+  'Bienvenue':'Welcome',
+  'Cette semaine':'This week',
+  'SUIVI HEBDOMADAIRE':'WEEKLY PROGRESS',
+  'Aperçu des entraînements':'Workout overview',
+  'TON ACTIVITÉ':'YOUR ACTIVITY',
+  'RÉALISÉES':'COMPLETED',
+  'séance(s)':'workout(s)',
+  'des séances planifiées terminées':'of planned workouts completed',
+  'Aucune séance planifiée cette semaine':'No workouts planned this week',
+  'Terminées':'Completed',
+  'Restantes':'Remaining',
+  'Minutes actives':'Active minutes',
+  'séance(s) partielle(s)':'partial workout(s)',
+  'Progression du planning':'Plan progress',
+  'Continue comme ça, tu avances vers ton objectif.':'Keep going, you are moving towards your goal.',
+  'Toutes tes séances planifiées sont terminées.':'All your planned workouts are complete.',
+  'Planifie tes séances dans l’agenda pour suivre ta progression.':'Schedule workouts in your calendar to track your progress.',
+  'Démarrer maintenant':'Start now',
+  'Séances au total':'Workouts overall',
+  'kcal / jour estimées':'Estimated kcal / day',
+  'Actives cette semaine':'Active this week',
+  'Ouvrir mon agenda':'Open my calendar',
+  'Voir mon agenda':'View my calendar',
+  'ENTRAÎNEMENT':'WORKOUT',
+  'EXERCICES':'EXERCISES',
+  'SÉRIES':'SETS',
+  'TEMPS RESTANT ESTIMÉ':'ESTIMATED TIME LEFT',
+  'REPOS RESTANT ESTIMÉ':'ESTIMATED REST LEFT',
+  'Reprendre':'Resume',
+  'EFFORT':'WORK',
+  'REPOS':'REST'
+});
+Object.assign(dictionaries.es, {
+  'Bonjour':'Hola',
+  'Bienvenue':'Bienvenido/a',
+  'Cette semaine':'Esta semana',
+  'SUIVI HEBDOMADAIRE':'PROGRESO SEMANAL',
+  'Aperçu des entraînements':'Resumen de entrenamientos',
+  'TON ACTIVITÉ':'TU ACTIVIDAD',
+  'RÉALISÉES':'COMPLETADAS',
+  'séance(s)':'entrenamiento(s)',
+  'des séances planifiées terminées':'de los entrenamientos planificados completados',
+  'Aucune séance planifiée cette semaine':'No hay entrenamientos planificados esta semana',
+  'Terminées':'Completados',
+  'Restantes':'Pendientes',
+  'Minutes actives':'Minutos activos',
+  'séance(s) partielle(s)':'entrenamiento(s) parcial(es)',
+  'Progression du planning':'Progreso del plan',
+  'Continue comme ça, tu avances vers ton objectif.':'Sigue así, estás avanzando hacia tu objetivo.',
+  'Toutes tes séances planifiées sont terminées.':'Has completado todos los entrenamientos planificados.',
+  'Planifie tes séances dans l’agenda pour suivre ta progression.':'Planifica tus entrenamientos en la agenda para seguir tu progreso.',
+  'Démarrer maintenant':'Empezar ahora',
+  'Séances au total':'Entrenamientos en total',
+  'kcal / jour estimées':'Kcal estimadas / día',
+  'Actives cette semaine':'Activas esta semana',
+  'Ouvrir mon agenda':'Abrir mi agenda',
+  'Voir mon agenda':'Ver mi agenda',
+  'ENTRAÎNEMENT':'ENTRENAMIENTO',
+  'EXERCICES':'EJERCICIOS',
+  'SÉRIES':'SERIES',
+  'TEMPS RESTANT ESTIMÉ':'TIEMPO RESTANTE ESTIMADO',
+  'REPOS RESTANT ESTIMÉ':'DESCANSO RESTANTE ESTIMADO',
+  'Reprendre':'Reanudar',
+  'EFFORT':'ESFUERZO',
+  'REPOS':'DESCANSO'
+});
+
+
+Object.assign(dictionaries.en, {
+  'Bibliothèque':'Library','Bibliothèque d’exercices':'Exercise library','TON PLANNING':'YOUR WEEK','Voir le calendrier':'View calendar',
+  'Calendrier de la semaine':'Weekly calendar','Entraînement':'Workout','Repas planifié':'Planned meal',
+  'Profil sportif':'Athlete profile','Identifiant public':'Public username','3 à 24 caractères : lettres minuscules, chiffres, point, tiret ou tiret bas. Utilisé dans ton lien public.':'3–24 characters: lowercase letters, numbers, dot, dash or underscore. Used in your public profile link.',
+  'Biographie':'Bio','Présente-toi en quelques mots…':'Introduce yourself in a few words…','Sports pratiqués':'Sports','Réseaux sociaux et liens':'Social networks and links','Site web':'Website',
+  'Confidentialité du profil':'Profile privacy','Ton profil est privé par défaut. Choisis les informations qui pourront être affichées lorsque tu activeras le partage.':'Your profile is private by default. Choose which information can appear when you enable sharing.',
+  'Privé':'Private','Visible uniquement par toi':'Only visible to you','Partageable':'Shareable','Partager certaines informations':'Share selected information',
+  'Informations autorisées au partage':'Information allowed for sharing','Nom ou pseudonyme':'Name or nickname','Niveau sportif':'Fitness level','Nombre de séances':'Workout count','Temps d’activité':'Active time','Série de jours actifs':'Active-day streak',
+  'Les données personnelles (email, âge, poids et taille) restent privées. Le partage public nécessite un compte FitFlow connecté. Les champs privés ne sont jamais publiés.':'Personal data (email, age, weight and height) stays private. Public sharing requires a FitFlow account. Private fields are never published.',
+  'Compte FitFlow':'FitFlow account','Synchronisation cloud en attente':'Cloud sync pending','La base de données est prête. Ajoute les deux variables publiques Supabase dans GitHub Actions pour activer les comptes et les profils partageables.':'The database is ready. Add the two public Supabase variables in GitHub Actions to enable accounts and shareable profiles.',
+  'Ne partage jamais une clé secret ou service_role : seule la clé publishable est utilisée dans le navigateur.':'Never share a secret or service_role key: only the publishable key is used in the browser.',
+  'Un compte permet de retrouver ton profil personnel sur plusieurs appareils et d’activer un lien de profil public.':'An account lets you access your personal profile on multiple devices and enable a public profile link.',
+  'Compte connecté':'Account connected','Ton profil personnel est synchronisé avec ton compte. Tu contrôles séparément les informations visibles sur ton lien public.':'Your personal profile is synced to your account. You separately control which information appears on your public link.',
+  'Se déconnecter':'Sign out','Connexion':'Sign in','Créer un compte':'Create account','Adresse e-mail':'Email address','Mot de passe':'Password',
+  'Connexion en cours…':'Signing in…','Créer mon compte':'Create account','Me connecter':'Sign in','Compte créé et connecté. Enregistre ton profil pour activer la synchronisation.':'Account created and signed in. Save your profile to enable sync.',
+  'Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.':'Check your inbox to confirm your email, then sign in.',
+  'Impossible de se connecter.':'Unable to sign in.','Connexion réussie. Ton profil en ligne est en cours de chargement.':'Signed in. Your online profile is loading.',
+  'Tu es déconnecté de FitFlow.':'You are signed out of FitFlow.','Synchronisation cloud en attente':'Cloud sync pending',
+  'Profil synchronisé. Il reste privé.':'Profile synced. It remains private.','Privé par défaut':'Private by default',
+  'Le partage nécessite un compte FitFlow connecté.':'Sharing requires a signed-in FitFlow account.',
+  'Site web':'Website','Musculation':'Strength training','Course à pied':'Running','Fitness':'Fitness','Yoga':'Yoga','Cyclisme':'Cycling',
+  'Chargement du profil…':'Loading profile…','Profil indisponible':'Profile unavailable','Accueil FitFlow':'FitFlow home',
+  'Profil partagé':'Shared profile','Sports pratiqués':'Sports','Niveau sportif':'Fitness level','Activité':'Activity','Séances':'Workouts','Minutes actives':'Active minutes','Jours consécutifs':'Consecutive days','Me retrouver':'Find me'
+});
+Object.assign(dictionaries.es, {
+  'Bibliothèque':'Biblioteca','Bibliothèque d’exercices':'Biblioteca de ejercicios','TON PLANNING':'TU PLAN','Voir le calendrier':'Ver calendario',
+  'Calendrier de la semaine':'Calendario semanal','Entraînement':'Entrenamiento','Repas planifié':'Comida planificada',
+  'Profil sportif':'Perfil deportivo','Identifiant public':'Nombre de usuario público','3 à 24 caractères : lettres minuscules, chiffres, point, tiret ou tiret bas. Utilisé dans ton lien public.':'De 3 a 24 caracteres: letras minúsculas, números, punto, guion o guion bajo. Se usa en tu enlace público.',
+  'Biographie':'Biografía','Présente-toi en quelques mots…':'Preséntate en pocas palabras…','Sports pratiqués':'Deportes','Réseaux sociaux et liens':'Redes sociales y enlaces','Site web':'Sitio web',
+  'Confidentialité du profil':'Privacidad del perfil','Ton profil est privé par défaut. Choisis les informations qui pourront être affichées lorsque tu activeras le partage.':'Tu perfil es privado por defecto. Elige qué información se mostrará cuando actives el uso compartido.',
+  'Privé':'Privado','Visible uniquement par toi':'Solo visible para ti','Partageable':'Compartible','Partager certaines informations':'Compartir información seleccionada',
+  'Informations autorisées au partage':'Información permitida para compartir','Nom ou pseudonyme':'Nombre o alias','Niveau sportif':'Nivel deportivo','Nombre de séances':'Número de entrenamientos','Temps d’activité':'Tiempo de actividad','Série de jours actifs':'Racha de días activos',
+  'Les données personnelles (email, âge, poids et taille) restent privées. Le partage public nécessite un compte FitFlow connecté. Les champs privés ne sont jamais publiés.':'Los datos personales (correo, edad, peso y altura) permanecen privados. Compartir públicamente requiere una cuenta FitFlow. Los campos privados nunca se publican.',
+  'Compte FitFlow':'Cuenta FitFlow','Synchronisation cloud en attente':'Sincronización en la nube pendiente','La base de données est prête. Ajoute les deux variables publiques Supabase dans GitHub Actions pour activer les comptes et les profils partageables.':'La base de datos está lista. Añade las dos variables públicas de Supabase en GitHub Actions para activar las cuentas y los perfiles compartibles.',
+  'Ne partage jamais une clé secret ou service_role : seule la clé publishable est utilisée dans le navigateur.':'Nunca compartas una clave secreta o service_role: el navegador solo usa la clave publishable.',
+  'Un compte permet de retrouver ton profil personnel sur plusieurs appareils et d’activer un lien de profil public.':'Una cuenta permite acceder a tu perfil personal desde varios dispositivos y activar un enlace de perfil público.',
+  'Compte connecté':'Cuenta conectada','Ton profil personnel est synchronisé avec ton compte. Tu contrôles séparément les informations visibles sur ton lien public.':'Tu perfil personal se sincroniza con tu cuenta. Tú decides qué información aparece en tu enlace público.',
+  'Se déconnecter':'Cerrar sesión','Connexion':'Iniciar sesión','Créer un compte':'Crear cuenta','Adresse e-mail':'Correo electrónico','Mot de passe':'Contraseña',
+  'Connexion en cours…':'Conectando…','Créer mon compte':'Crear cuenta','Me connecter':'Iniciar sesión','Compte créé et connecté. Enregistre ton profil pour activer la synchronisation.':'Cuenta creada y sesión iniciada. Guarda el perfil para activar la sincronización.',
+  'Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.':'Revisa tu correo para confirmar la dirección y luego inicia sesión.',
+  'Impossible de se connecter.':'No se pudo iniciar sesión.','Connexion réussie. Ton profil en ligne est en cours de chargement.':'Sesión iniciada. Tu perfil en línea se está cargando.',
+  'Tu es déconnecté de FitFlow.':'Has cerrado sesión en FitFlow.','Profil synchronisé. Il reste privé.':'Perfil sincronizado. Sigue siendo privado.',
+  'Chargement du profil…':'Cargando perfil…','Profil indisponible':'Perfil no disponible','Accueil FitFlow':'Inicio de FitFlow',
+  'Profil partagé':'Perfil compartido','Sports pratiqués':'Deportes','Niveau sportif':'Nivel deportivo','Activité':'Actividad','Séances':'Entrenamientos','Minutes actives':'Minutos activos','Jours consécutifs':'Días consecutivos','Me retrouver':'Encuéntrame',
+  'Musculation':'Entrenamiento de fuerza','Course à pied':'Correr','Fitness':'Fitness','Yoga':'Yoga','Cyclisme':'Ciclismo'
+});
+
+
+Object.assign(dictionaries.en, {
+  'Apparence':'Appearance',
+  'Mode d’affichage':'Display mode',
+  'Jour':'Light',
+  'Nuit':'Dark',
+  'Système':'System',
+  'Le mode Système suit automatiquement le thème de ton appareil.':'System mode automatically follows your device theme.'
+});
+Object.assign(dictionaries.es, {
+  'Apparence':'Apariencia',
+  'Mode d’affichage':'Modo de visualización',
+  'Jour':'Claro',
+  'Nuit':'Oscuro',
+  'Système':'Sistema',
+  'Le mode Système suit automatiquement le thème de ton appareil.':'El modo Sistema sigue automáticamente el tema de tu dispositivo.'
+});

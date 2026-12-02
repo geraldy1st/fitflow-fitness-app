@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Activity, Apple, ArrowUpRight, BarChart3, Dumbbell, Flame, RefreshCw,
-  Home, Settings, User, Camera, Trash2, CalendarDays
+  Home, Settings, User, Camera, Trash2, CalendarDays, Bell, ChevronDown, Clock3, CheckCircle2, BookOpen
 } from 'lucide-react';
 import exercises from './data/exercises.json';
 import meals from './data/meals.json';
@@ -13,6 +13,9 @@ import { useLocalStorage } from './hooks/useLocalStorage.js';
 import { calculateNutritionTargets } from './utils/calculations.js';
 import { generateWorkout } from './services/workoutService.js';
 import { localizeExercise, localizeMeal, localeTag, t } from './i18n.js';
+import AccountAccess from './components/AccountAccess.jsx';
+import PublicProfileView from './components/PublicProfileView.jsx';
+import { fetchCloudProfile, getActiveSession, saveCloudProfile } from './services/supabase.js';
 
 function getLocalDateKey(date = new Date()) {
   const year = date.getFullYear();
@@ -21,17 +24,34 @@ function getLocalDateKey(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
+
+function getWeekStartKey(date = new Date()) {
+  const start = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  return getLocalDateKey(start);
+}
+
+function getWeekEndKey(date = new Date()) {
+  const end = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+  end.setDate(end.getDate() - ((end.getDay() + 6) % 7) + 6);
+  return getLocalDateKey(end);
+}
+
 const navItems = [
   { id: 'home', label: 'Accueil', icon: Home },
   { id: 'workout', label: 'Séance', icon: Dumbbell },
-  { id: 'catalog', label: 'Catalogue', icon: Activity },
   { id: 'nutrition', label: 'Nutrition', icon: Apple },
-  { id: 'agenda', label: 'Agenda', icon: CalendarDays },
   { id: 'profile', label: 'Profil', icon: User }
 ];
 
 export default function App() {
   const [profile, setProfile] = useLocalStorage('fitflow-profile', null);
+  const [authSession, setAuthSession] = useState(null);
+  const [cloudNotice, setCloudNotice] = useState('');
+  const [cloudShareUrl, setCloudShareUrl] = useState('');
+  const [cloudError, setCloudError] = useState('');
+  const [cloudReady, setCloudReady] = useState(false);
+  const sharedUsername = new URLSearchParams(window.location.search).get('profile');
   const locale = profile?.language || 'fr';
   const [page, setPage] = useState('home');
   const [workout, setWorkout] = useState(null);
@@ -42,8 +62,84 @@ export default function App() {
   const [showMealScanner, setShowMealScanner] = useState(false);
   const [plannedItems, setPlannedItems] = useLocalStorage('fitflow-planned-items', []);
   const [workoutHistory, setWorkoutHistory] = useLocalStorage('fitflow-workout-history', []);
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: light)');
+    const applyTheme = () => {
+      const mode = ['light', 'dark', 'system'].includes(profile?.themeMode) ? profile.themeMode : 'system';
+      const resolved = mode === 'system' ? (media.matches ? 'light' : 'dark') : mode;
+      document.documentElement.dataset.theme = resolved;
+      document.documentElement.style.colorScheme = resolved;
+    };
+    applyTheme();
+    media.addEventListener?.('change', applyTheme);
+    return () => media.removeEventListener?.('change', applyTheme);
+  }, [profile?.themeMode]);
+
+  useEffect(() => {
+    let active = true;
+    getActiveSession().then((session) => { if (active) setAuthSession(session); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!authSession) {
+      setCloudReady(false);
+      return;
+    }
+    let active = true;
+    fetchCloudProfile(authSession, profile)
+      .then(async (remoteProfile) => {
+        if (!active) return;
+        if (remoteProfile) setProfile(remoteProfile);
+        if (active) setCloudReady(true);
+      })
+      .catch((error) => {
+        if (!active) return;
+        setCloudError(error.message || 'La synchronisation du profil a échoué.');
+        setCloudReady(true);
+      });
+    return () => { active = false; };
+    // Load the cloud profile first, so an existing account is never overwritten by stale local data.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authSession]);
+
+  useEffect(() => {
+    if (!authSession || !cloudReady || !profile) return;
+    let active = true;
+    saveCloudProfile(profile, authSession, workoutHistory)
+      .then((result) => {
+        if (!active) return;
+        setCloudError('');
+        setCloudShareUrl(result.shareUrl || '');
+        setCloudNotice(result.shareUrl ? 'Profil synchronisé. Ton lien de partage est prêt.' : 'Profil synchronisé. Il reste privé.');
+      })
+      .catch((error) => {
+        if (!active) return;
+        setCloudError(error.message || 'La synchronisation du profil a échoué.');
+        setCloudNotice('');
+        setCloudShareUrl('');
+      });
+    return () => { active = false; };
+  }, [authSession, cloudReady, profile, workoutHistory]);
   const todayKey = getDateKey();
+  const weekStartKey = getWeekStartKey();
+  const weekEndKey = getWeekEndKey();
   const todaysMeals = mealLog.filter((meal) => meal.dateKey === todayKey);
+  const weeklyWorkouts = workoutHistory.filter((item) => item.dateKey >= weekStartKey && item.dateKey <= weekEndKey);
+  const weeklyPlannedWorkouts = plannedItems.filter((item) => item.type === 'workout' && item.dateKey >= weekStartKey && item.dateKey <= weekEndKey);
+  const weeklyPlannedIds = new Set(weeklyPlannedWorkouts.map((item) => item.id));
+  const weeklyCompletedCount = weeklyWorkouts.filter((item) => item.status === 'completed' && weeklyPlannedIds.has(item.plannedItemId)).length;
+  const weeklyPartialCount = weeklyWorkouts.filter((item) => item.status === 'partial' && weeklyPlannedIds.has(item.plannedItemId)).length;
+  const weeklyActiveMinutes = Math.round(weeklyWorkouts.reduce((total, item) => {
+    const start = Date.parse(item.startedAt || '');
+    const end = Date.parse(item.completedAt || '');
+    return total + (Number.isFinite(start) && Number.isFinite(end) && end > start ? (end - start) / 60000 : 0);
+  }, 0));
+  const weeklyProgress = weeklyPlannedWorkouts.length
+    ? Math.min(100, Math.round((weeklyCompletedCount / weeklyPlannedWorkouts.length) * 100))
+    : 0;
+  const weeklyRemaining = Math.max(0, weeklyPlannedWorkouts.length - weeklyCompletedCount);
   const consumed = todaysMeals.reduce((total, meal) => ({
     calories: total.calories + (Number(meal.totals?.calories) || 0),
     protein: total.protein + (Number(meal.totals?.protein) || 0),
@@ -54,6 +150,21 @@ export default function App() {
     () => profile ? calculateNutritionTargets(profile) : null,
     [profile]
   );
+
+  const handleProfileSave = async (nextProfile) => {
+    setProfile(nextProfile);
+    setCloudNotice('');
+    setCloudShareUrl('');
+    setCloudError('');
+  };
+
+  const handleSessionChange = async (nextSession) => {
+    setCloudReady(false);
+    setCloudError('');
+    setCloudNotice('');
+    setCloudShareUrl('');
+    setAuthSession(nextSession);
+  };
 
   const confirmScannedMeal = (meal) => {
     setMealLog((current) => [...current, { ...meal, dateKey: getDateKey() }]);
@@ -128,7 +239,20 @@ export default function App() {
     setMealLog((current) => [...current, entry]);
   };
 
-  if (!profile) return <ProfileSetup locale={locale} onSave={setProfile} />;
+  if (sharedUsername) {
+    return <PublicProfileView username={sharedUsername} onBack={() => {
+      window.history.replaceState({}, '', window.location.pathname);
+      setPage('home');
+    }} />;
+  }
+  if (!profile) return (
+    <div className="setup-wrap setup-first-run">
+      <div className="setup-first-run-inner">
+        <AccountAccess session={authSession} onSession={handleSessionChange} locale={locale} />
+        <ProfileSetup locale={locale} onSave={setProfile} />
+      </div>
+    </div>
+  );
   if (workout) {
     return (
       <WorkoutPlayer
@@ -141,12 +265,6 @@ export default function App() {
       />
     );
   }
-
-  const greeting = profile.goal === 'gain'
-    ? t('Prêt à progresser ?', locale)
-    : profile.goal === 'loss'
-      ? t('Chaque pas compte.', locale)
-      : t('On bouge aujourd’hui ?', locale);
 
   return (
     <div className="app-shell" lang={locale}>
@@ -171,62 +289,158 @@ export default function App() {
         </div>
       </aside>
 
-      <main className="main-area">
+      <main className={'main-area ' + (page === 'home' ? 'is-home-page' : '')}>
         <header className="topbar">
           <div className="brand mobile-brand">
             <div className="brand-mark"><Activity /></div>
             <span>fit<span>flow</span></span>
           </div>
           <div className="today-label">{t('TON ESPACE FITNESS', locale)}</div>
-          <button className="avatar" onClick={() => setPage('profile')} aria-label={t('Ouvrir le profil', locale)}>
-            {(profile.name || 'U').slice(0, 1).toUpperCase()}
+          <button className={'avatar ' + (profile.photoDataUrl ? 'has-photo' : '')} onClick={() => setPage('profile')} aria-label={t('Ouvrir le profil', locale)}>
+            {profile.photoDataUrl
+              ? <img src={profile.photoDataUrl} alt={t('Photo de profil', locale)} />
+              : (profile.name || 'U').slice(0, 1).toUpperCase()}
           </button>
         </header>
 
         {page === 'home' && (
-          <div className="page-content">
-            <section className="welcome">
-              <div>
-                <p className="eyebrow">{t('ESPACE PERSONNEL', locale)}</p>
-                <h1>{greeting}</h1>
-                <p className="muted">{t('Ta forme, ton rythme, tes objectifs.', locale)}</p>
+          <div className="page-content home-dashboard">
+            <section className="home-greeting">
+              <button className="home-profile-button" onClick={() => setPage('profile')} aria-label={t('Ouvrir le profil', locale)}>
+                <span className="home-profile-image">
+                  {profile.photoDataUrl
+                    ? <img src={profile.photoDataUrl} alt={t('Photo de profil', locale)} />
+                    : <span>{(profile.name || 'U').trim().slice(0, 1).toUpperCase()}</span>}
+                </span>
+              </button>
+              <div className="home-greeting-copy">
+                <span>{t('Bonjour', locale)}</span>
+                <h1>{profile.name?.trim() || t('Bienvenue', locale)}</h1>
               </div>
-              <div className="welcome-icon">⚡</div>
-            </section>
-
-            <section className="hero-workout">
-              <div className="hero-copy">
-                <span className="hero-chip">{t('PROGRAMME DU JOUR', locale)}</span>
-                <h2>{t('Full body', locale)}<br />{t('essentiel', locale)}</h2>
-                <p>{t('Une séance équilibrée à adapter à ton énergie du jour.', locale)}</p>
-                <button className="primary-btn" onClick={() => generate('home')}>
-                  {t('Démarrer ma séance', locale)} <ArrowUpRight size={18} />
+              <div className="home-greeting-actions">
+                <button className="home-header-icon" onClick={() => setPage('agenda')} aria-label={t('Ouvrir mon agenda', locale)} title={t('Ouvrir mon agenda', locale)}>
+                  <Bell size={19} />
+                  <i />
+                </button>
+                <button className="home-period-chip" onClick={() => setPage('agenda')}>
+                  {t('Cette semaine', locale)} <ChevronDown size={14} />
                 </button>
               </div>
-              <div className="hero-art">
-                <div className="art-ring" />
-                <div className="art-person">🏃</div>
-                <div className="art-stats"><span>30–40</span><small>{t('MINUTES', locale)}</small></div>
+            </section>
+
+            <section className="home-calendar-card" aria-label={t('Calendrier de la semaine', locale)}>
+              <div className="home-calendar-heading">
+                <div>
+                  <span className="eyebrow">{t('TON PLANNING', locale)}</span>
+                  <h2>{t('Cette semaine', locale)}</h2>
+                </div>
+                <button className="home-calendar-link" onClick={() => setPage('agenda')}>
+                  {t('Voir le calendrier', locale)} <ArrowUpRight size={15} />
+                </button>
+              </div>
+              <div className="home-calendar-days">
+                {Array.from({ length: 7 }, (_, index) => {
+                  const date = new Date(`${weekStartKey}T12:00:00`);
+                  date.setDate(date.getDate() + index);
+                  const dateKey = getLocalDateKey(date);
+                  const dayPlans = plannedItems.filter((item) => item.dateKey === dateKey);
+                  const daySessions = workoutHistory.filter((item) => item.dateKey === dateKey);
+                  const hasWorkout = dayPlans.some((item) => item.type === 'workout') || daySessions.length > 0;
+                  const hasMeal = dayPlans.some((item) => item.type === 'meal') || mealLog.some((item) => item.dateKey === dateKey);
+                  return (
+                    <button type="button" key={dateKey} className={'home-calendar-day ' + (dateKey === todayKey ? 'today' : '')} onClick={() => setPage('agenda')}>
+                      <span>{date.toLocaleDateString(localeTag(locale), { weekday: 'short' }).replace('.', '')}</span>
+                      <strong>{date.getDate()}</strong>
+                      <i className="home-calendar-dots">
+                        {hasWorkout && <b className="workout" />}
+                        {hasMeal && <b className="meal" />}
+                      </i>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="home-calendar-legend">
+                <span><i className="workout" /> {t('Entraînement', locale)}</span>
+                <span><i className="meal" /> {t('Repas planifié', locale)}</span>
               </div>
             </section>
 
-            <div className="stats-grid">
-              <div className="stat-card">
-                <span className="stat-icon"><Dumbbell /></span>
-                <strong>{completed}</strong><small>{t('SÉANCES TERMINÉES', locale)}</small>
+            <section className="home-overview-card">
+              <div className="home-overview-heading">
+                <div className="home-overview-title">
+                  <span className="home-overview-icon"><Dumbbell size={17} /></span>
+                  <div>
+                    <span className="eyebrow">{t('SUIVI HEBDOMADAIRE', locale)}</span>
+                    <h2>{t('Aperçu des entraînements', locale)}</h2>
+                  </div>
+                </div>
+                <button className="home-overview-expand" onClick={() => setPage('agenda')} aria-label={t('Voir mon agenda', locale)}>
+                  <ArrowUpRight size={17} />
+                </button>
               </div>
-              <div className="stat-card">
-                <span className="stat-icon orange"><Flame /></span>
-                <strong>{targets.kcal.toLocaleString(localeTag(locale))}</strong><small>{t('KCAL / JOUR (EST.)', locale)}</small>
-              </div>
-              <div className="stat-card">
-                <span className="stat-icon"><BarChart3 /></span>
-                <strong>{t(profile.level === 'beginner' ? 'Débutant' : profile.level === 'intermediate' ? 'Intermédiaire' : 'Avancé', locale)}</strong>
-                <small>{t('TON NIVEAU', locale)}</small>
-              </div>
-            </div>
 
-            <section className="section-block">
+              <div className="home-overview-main">
+                <div className="home-progress-ring" style={{ '--progress-angle': `${weeklyProgress * 2.85}deg` }}>
+                  <div className="home-progress-core">
+                    <span>{weeklyCompletedCount}</span>
+                    <strong>{weeklyPlannedWorkouts.length ? `/ ${weeklyPlannedWorkouts.length}` : '—'}</strong>
+                    <small>{t('RÉALISÉES', locale)}</small>
+                  </div>
+                  <span className="home-ring-marker" />
+                </div>
+
+                <div className="home-overview-side">
+                  <span className="home-overview-kicker">{t('TON ACTIVITÉ', locale)}</span>
+                  <h3>{weeklyProgress}%</h3>
+                  <p>{weeklyPlannedWorkouts.length
+                    ? t('des séances planifiées terminées', locale)
+                    : t('Aucune séance planifiée cette semaine', locale)}</p>
+                  <div className="home-mini-metrics">
+                    <div><span className="home-metric-dot done" /><strong>{weeklyCompletedCount}</strong><small>{t('Terminées', locale)}</small></div>
+                    <div><span className="home-metric-dot pending" /><strong>{weeklyRemaining}</strong><small>{t('Restantes', locale)}</small></div>
+                    <div><span className="home-metric-dot active" /><strong>{weeklyActiveMinutes}</strong><small>{t('Minutes actives', locale)}</small></div>
+                  </div>
+                  {weeklyPartialCount > 0 && (
+                    <small className="home-partial-note">{weeklyPartialCount} {t('séance(s) partielle(s)', locale)}</small>
+                  )}
+                </div>
+              </div>
+
+              <div className="home-overview-footer">
+                <div className="home-overview-progress-label">
+                  <span>{t('Progression du planning', locale)}</span>
+                  <strong>{weeklyProgress}%</strong>
+                </div>
+                <div className="home-overview-track"><span style={{ width: `${weeklyProgress}%` }} /></div>
+                <div className="home-overview-progress-copy">
+                  {weeklyPlannedWorkouts.length
+                    ? (weeklyRemaining > 0
+                      ? t('Continue comme ça, tu avances vers ton objectif.', locale)
+                      : t('Toutes tes séances planifiées sont terminées.', locale))
+                    : t('Planifie tes séances dans l’agenda pour suivre ta progression.', locale)}
+                  <button className="home-start-button" onClick={() => generate('home')}>
+                    {t('Démarrer maintenant', locale)} <ArrowUpRight size={16} />
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section className="home-quick-stats">
+              <article className="home-quick-stat">
+                <span className="home-quick-stat-icon"><CheckCircle2 size={17} /></span>
+                <div><strong>{completed}</strong><small>{t('Séances au total', locale)}</small></div>
+              </article>
+              <article className="home-quick-stat">
+                <span className="home-quick-stat-icon energy"><Flame size={17} /></span>
+                <div><strong>{targets.kcal.toLocaleString(localeTag(locale))}</strong><small>{t('kcal / jour estimées', locale)}</small></div>
+              </article>
+              <article className="home-quick-stat">
+                <span className="home-quick-stat-icon time"><Clock3 size={17} /></span>
+                <div><strong>{weeklyActiveMinutes} min</strong><small>{t('Actives cette semaine', locale)}</small></div>
+              </article>
+            </section>
+
+            <section className="section-block home-training-options">
               <div className="section-heading"><h2>{t('Choisis ton terrain', locale)}</h2><span>{t('ADAPTE TA SÉANCE', locale)}</span></div>
               <div className="mode-grid">
                 <button className="mode-card home-mode" onClick={() => generate('home')}>
@@ -264,7 +478,12 @@ export default function App() {
 
         {page === 'workout' && (
           <div className="page-content">
-            <PageTitle eyebrow={t('ENTRAÎNEMENT', locale)} title={t('Ta prochaine séance', locale)} text={t('Génère une routine compatible avec tes équipements.', locale)} />
+            <div className="workout-page-heading">
+              <PageTitle eyebrow={t('ENTRAÎNEMENT', locale)} title={t('Ta prochaine séance', locale)} text={t('Génère une routine compatible avec tes équipements.', locale)} />
+              <button type="button" className="workout-library-button" onClick={() => setPage('catalog')}>
+                <BookOpen size={17} /> {t('Bibliothèque', locale)}
+              </button>
+            </div>
             <div className="mode-grid">
               <button className="mode-card home-mode" onClick={() => generate('home')}>
                 <div className="mode-icon">🏠</div><div><strong>{t('Sans matériel', locale)}</strong><p>{t('Exercices au poids du corps', locale)}</p></div><ArrowUpRight />
@@ -280,7 +499,7 @@ export default function App() {
 
         {page === 'catalog' && (
           <div className="page-content">
-            <PageTitle eyebrow={t('BIBLIOTHÈQUE', locale)} title={t('Catalogue d’exercices', locale)} text={t('Consulte les mouvements disponibles dans le prototype.', locale)} />
+            <PageTitle eyebrow={t('BIBLIOTHÈQUE', locale)} title={t('Bibliothèque d’exercices', locale)} text={t('Consulte les mouvements disponibles dans le prototype.', locale)} />
             <div className="exercise-list">
               {exercises.map((rawExercise) => {
                 const exercise = localizeExercise(rawExercise, locale);
@@ -404,7 +623,10 @@ export default function App() {
         {page === 'profile' && (
           <div className="page-content">
             <PageTitle eyebrow={t('TON PROFIL', locale)} title={t('Paramètres personnels', locale)} text={t('Modifie tes informations et tes préférences.', locale)} />
-            <ProfileSetup locale={locale} initialProfile={profile} onSave={(nextProfile) => { setProfile(nextProfile); setPage('home'); }} />
+            <AccountAccess session={authSession} onSession={handleSessionChange} locale={locale} />
+            {cloudNotice && <div className="cloud-sync-result" role="status">{cloudNotice}{cloudShareUrl && <a href={cloudShareUrl} target="_blank" rel="noreferrer">Voir mon profil partagé ↗</a>}</div>}
+            {cloudError && <p className="profile-photo-error" role="alert">{cloudError}</p>}
+            <ProfileSetup locale={locale} initialProfile={profile} onSave={async (nextProfile) => { await handleProfileSave(nextProfile); setPage('home'); }} />
           </div>
         )}
 

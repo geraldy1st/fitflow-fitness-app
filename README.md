@@ -19,9 +19,15 @@ The repository also maintains [`AI_CONTEXT.md`](./AI_CONTEXT.md), a continuity n
 - Profile setup: age, sex (for BMR formula), weight, height, goal, activity and equipment.
 - Approximate BMR/maintenance calories and macro estimates.
 - Exercise catalog and random home/equipment workout generation.
-- Full-screen vertical workout player (demo 30%, timer 60%, sets 10%), manual set completion or automatic Tabata intervals with a real football referee whistle. Users can preview and select a local audio file for interval cues; the choice stays on that device.
+- Full-screen vertical workout player with manual set completion or automatic Tabata intervals and a real football referee whistle. Users can preview and select a local audio file for interval cues; the choice stays on that device.
+
+- Reference-led home overview: rounded profile photo, a real weekly workout progress ring, activity summary and a working start-workout action.
+- Timer-first Tabata/manual workout screen with circular countdown progress, WORK/REST phase labels and a clickable exercise demo modal.
 - French, English and Spanish interface language selected in the profile; localized exercise guidance, meal ideas, agenda and photo-analysis output.
 - Meal ideas and a photo meal scanner with editable food names and serving sizes.
+- Circular profile photo on the home screen (square crop, compressed and stored only in the browser profile).
+- Weekly agenda activity lists with planned/done counts and meal macro details.
+- Timer-first workout player with WORK/REST phase labels and a separate exercise demo modal.
 - Nutrition estimates with calories, protein, carbohydrates and fat.
 - Daily meal journal: only confirmed meals are added; totals update from confirmed entries.
 - Profile, workout count and meal log saved in browser LocalStorage; custom workout audio is stored locally in IndexedDB.
@@ -36,7 +42,7 @@ The scanner UI and the server-side Edge Function are in the repository. The AI e
    - `supabase link --project-ref YOUR_PROJECT_REF`
 3. Apply the global rate-limit table and RPC:
    - `supabase db push`
-   - The migration is `supabase/migrations/202611290001_meal_scan_rate_limit.sql`.
+   - The migration is `supabase/migrations/20261201212312_meal_scan_rate_limit.sql`.
 4. Add the OpenAI key as a Supabase secret (never in GitHub, React or a `VITE_*` variable):
    - `supabase secrets set OPENAI_API_KEY=YOUR_OPENAI_API_KEY`
    - Optional: `supabase secrets set OPENAI_MEAL_MODEL=gpt-4.1-mini`
@@ -60,3 +66,12 @@ The production site is published with GitHub Actions from the Vite `dist` direct
 ## Safety note
 
 Photo-based portion sizes and nutrition values are approximations, not exact measurements or medical advice. Visible images cannot reliably reveal hidden ingredients, cooking fats or exact serving weights. Review the result before confirming it. Calorie and macro targets are generalized estimates, not strict prescriptions.
+
+
+## FitFlow accounts and shareable profiles
+
+The dedicated FitFlow Supabase project stores private profile data separately from its public profile projection. Both tables use Row Level Security. Private profile rows are only available to their owner; the public profile projection is readable only while its owner has enabled sharing. Age, sex, weight, height and account email are never copied to the public profile.
+
+For local builds, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` using the project's URL and **publishable** key. For GitHub Pages builds, add the same names under **Settings → Secrets and variables → Actions → Variables**. Only the publishable key belongs in the browser. Never use a secret or service_role key in Vite, GitHub variables, or browser code.
+
+Users may keep the app local-only, or create a FitFlow account to sync their profile and publish a limited profile link. Email confirmation may need to be enabled/confirmed in Supabase Auth settings, with the GitHub Pages URL added to the allowed redirect URLs.

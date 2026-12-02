@@ -22,4 +22,6 @@ jobs:
       - name: Build production bundle
         env:
           VITE_MEAL_ANALYSIS_URL: ${{ vars.VITE_MEAL_ANALYSIS_URL }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: npm run build

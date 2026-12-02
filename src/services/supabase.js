@@ -82,11 +82,8 @@ export async function getActiveSession() {
 
 async function restRequest(path, { method = 'GET', session = null, body, prefer } = {}) {
   if (!isSupabaseConfigured) throw new Error('Ajoute les variables Supabase publiques pour activer le partage.');
-  const headers = {
-    apikey: SUPABASE_KEY,
-    Authorization: `Bearer ${session?.access_token || SUPABASE_KEY}`,
-    'Content-Type': 'application/json'
-  };
+  const headers = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' };
+  if (session?.access_token) headers.Authorization = `Bearer ${session.access_token}`;
   if (prefer) headers.Prefer = prefer;
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     method, headers, body: body === undefined ? undefined : JSON.stringify(body)

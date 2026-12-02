@@ -50,7 +50,8 @@ async function authRequest(path, body, session = null) {
 }
 
 export async function signUp(email, password) {
-  const data = await authRequest('signup', { email: email.trim(), password });
+  const emailRedirectTo = `${window.location.origin}${window.location.pathname}`;
+  const data = await authRequest('signup', { email: email.trim(), password, options: { emailRedirectTo } });
   return data.access_token ? persistSession(data) : null;
 }
 

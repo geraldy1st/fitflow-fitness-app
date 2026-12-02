@@ -48,6 +48,7 @@ export default function App() {
   const [profile, setProfile] = useLocalStorage('fitflow-profile', null);
   const [authSession, setAuthSession] = useState(null);
   const [cloudNotice, setCloudNotice] = useState('');
+  const [cloudShareUrl, setCloudShareUrl] = useState('');
   const [cloudError, setCloudError] = useState('');
   const sharedUsername = new URLSearchParams(window.location.search).get('profile');
   const locale = profile?.language || 'fr';
@@ -72,15 +73,16 @@ export default function App() {
     saveCloudProfile(profile, authSession, workoutHistory)
       .then((result) => {
         setCloudError('');
-        setCloudNotice(result.shareUrl ? `Profil partageable : ${result.shareUrl}` : 'Profil synchronisé. Il reste privé.');
+        setCloudShareUrl(result.shareUrl || '');
+        setCloudNotice(result.shareUrl ? 'Profil synchronisé. Ton lien de partage est prêt.' : 'Profil synchronisé. Il reste privé.');
       })
       .catch((error) => {
         setCloudError(error.message || 'La synchronisation du profil a échoué.');
         setCloudNotice('');
+        setCloudShareUrl('');
       });
-    // Synchronize on authentication changes; profile saves are handled explicitly below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authSession]);
+  }, [authSession, workoutHistory]);
   const todayKey = getDateKey();
   const weekStartKey = getWeekStartKey();
   const weekEndKey = getWeekEndKey();
@@ -113,11 +115,13 @@ export default function App() {
   const handleProfileSave = async (nextProfile) => {
     setProfile(nextProfile);
     setCloudNotice('');
+    setCloudShareUrl('');
     setCloudError('');
     if (!authSession) return;
     try {
       const result = await saveCloudProfile(nextProfile, authSession, workoutHistory);
-      setCloudNotice(result.shareUrl ? `Profil partageable : ${result.shareUrl}` : 'Profil synchronisé. Il reste privé.');
+      setCloudShareUrl(result.shareUrl || '');
+      setCloudNotice(result.shareUrl ? 'Profil synchronisé. Ton lien de partage est prêt.' : 'Profil synchronisé. Il reste privé.');
     } catch (error) {
       setCloudError(error.message || 'La synchronisation du profil a échoué.');
     }
@@ -578,7 +582,7 @@ export default function App() {
           <div className="page-content">
             <PageTitle eyebrow={t('TON PROFIL', locale)} title={t('Paramètres personnels', locale)} text={t('Modifie tes informations et tes préférences.', locale)} />
             <AccountAccess session={authSession} onSession={handleSessionChange} locale={locale} />
-            {cloudNotice && <p className="cloud-sync-result" role="status">{cloudNotice}</p>}
+            {cloudNotice && <div className="cloud-sync-result" role="status">{cloudNotice}{cloudShareUrl && <a href={cloudShareUrl} target="_blank" rel="noreferrer">Voir mon profil partagé ↗</a>}</div>}
             {cloudError && <p className="profile-photo-error" role="alert">{cloudError}</p>}
             <ProfileSetup locale={locale} initialProfile={profile} onSave={async (nextProfile) => { await handleProfileSave(nextProfile); setPage('home'); }} />
           </div>

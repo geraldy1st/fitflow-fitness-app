@@ -1610,3 +1610,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .public-athlete-card{padding:17px}
   .public-athlete-badge{margin-left:99px}
 }
+
+
+.setup-first-run{
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  padding:18px 20px 36px!important;
+}
+.setup-first-run-inner{width:100%;max-width:700px;margin:0 auto}
+.setup-first-run-inner>.cloud-account-section{
+  margin:0 0 12px;padding:17px;border:1px solid #2e3b2e;border-radius:18px;background:#171e17;
+}
+.setup-first-run-inner>.setup-wrap{
+  min-height:0;padding:0;background:transparent;
+}
+.setup-first-run-inner>.setup-wrap .setup-card{max-width:700px}
+@media(max-width:760px){
+  .setup-first-run{padding:12px 14px 28px!important}
+  .setup-first-run-inner>.cloud-account-section{padding:14px}
+}

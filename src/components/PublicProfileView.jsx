@@ -16,8 +16,33 @@ export default function PublicProfileView({ username, onBack }) {
     return () => { cancelled = true; };
   }, [username]);
 
-  const socialLinks = profile?.show_social_links ? Object.entries(profile.social_links || {}) : [];
+  const allowedHosts = {
+    instagram: ['instagram.com', 'www.instagram.com'],
+    tiktok: ['tiktok.com', 'www.tiktok.com'],
+    youtube: ['youtube.com', 'www.youtube.com', 'youtu.be'],
+    strava: ['strava.com', 'www.strava.com'],
+    website: null
+  };
+  const socialLinks = profile?.show_social_links
+    ? Object.entries(profile.social_links || {}).filter(([platform, value]) => {
+        try {
+          const url = new URL(value);
+          return url.protocol === 'https:'
+            && Object.prototype.hasOwnProperty.call(allowedHosts, platform)
+            && (!allowedHosts[platform] || allowedHosts[platform].includes(url.hostname.toLowerCase()));
+        } catch { return false; }
+      })
+    : [];
   const title = profile?.show_name && profile.display_name ? profile.display_name : `Athlète @${username}`;
+  const avatarSrc = (() => {
+    try {
+      const url = new URL(profile?.avatar_url || '');
+      return url.protocol === 'https:'
+        && url.hostname === 'xtunenjcppxxfyzjuvyu.supabase.co'
+        && url.pathname.startsWith('/storage/v1/object/public/profile-avatars/')
+        ? url.href : '';
+    } catch { return ''; }
+  })();
 
   return (
     <main className="public-profile-shell">
@@ -30,8 +55,8 @@ export default function PublicProfileView({ username, onBack }) {
       ) : (
         <article className="public-athlete-card">
           <div className="public-athlete-hero">
-            {profile.show_photo && profile.avatar_url
-              ? <img className="public-athlete-avatar" src={profile.avatar_url} alt="" />
+            {profile.show_photo && avatarSrc
+              ? <img className="public-athlete-avatar" src={avatarSrc} alt="" />
               : <div className="public-athlete-avatar public-athlete-placeholder"><UserRound size={37}/></div>}
             <div className="public-athlete-identity">
               <span className="eyebrow">FITFLOW ATHLETE</span>

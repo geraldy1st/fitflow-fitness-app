@@ -1898,3 +1898,13 @@ html[data-theme="light"] .app-footer{color:#879381}
   html[data-theme="light"] .sidebar,
   html[data-theme="light"] .main-area{transition:background-color .2s ease,color .2s ease}
 }
+
+
+/* Appearance selector */
+.theme-mode-label{display:grid;gap:8px;color:#aab8a2;font-size:12px;font-weight:600}
+.theme-mode-label select{
+  width:100%;max-width:100%;padding:11px 12px;border:1px solid #303830;border-radius:10px;
+  background:#101410;color:#e8eee6;outline:none;
+}
+.theme-mode-label select:focus{border-color:#8fb954}
+.theme-mode-label small{color:#879582;font-size:10px;line-height:1.5}

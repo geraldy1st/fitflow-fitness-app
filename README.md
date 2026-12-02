@@ -42,7 +42,7 @@ The scanner UI and the server-side Edge Function are in the repository. The AI e
    - `supabase link --project-ref YOUR_PROJECT_REF`
 3. Apply the global rate-limit table and RPC:
    - `supabase db push`
-   - The migration is `supabase/migrations/202611290001_meal_scan_rate_limit.sql`.
+   - The migration is `supabase/migrations/20261201212312_meal_scan_rate_limit.sql`.
 4. Add the OpenAI key as a Supabase secret (never in GitHub, React or a `VITE_*` variable):
    - `supabase secrets set OPENAI_API_KEY=YOUR_OPENAI_API_KEY`
    - Optional: `supabase secrets set OPENAI_MEAL_MODEL=gpt-4.1-mini`

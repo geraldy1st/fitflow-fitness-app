@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Activity, Apple, ArrowUpRight, BarChart3, Dumbbell, Flame, RefreshCw,
   Home, Settings, User, Camera, Trash2, CalendarDays, Bell, ChevronDown, Clock3, CheckCircle2, BookOpen
@@ -13,6 +13,9 @@ import { useLocalStorage } from './hooks/useLocalStorage.js';
 import { calculateNutritionTargets } from './utils/calculations.js';
 import { generateWorkout } from './services/workoutService.js';
 import { localizeExercise, localizeMeal, localeTag, t } from './i18n.js';
+import AccountAccess from './components/AccountAccess.jsx';
+import PublicProfileView from './components/PublicProfileView.jsx';
+import { getActiveSession, saveCloudProfile } from './services/supabase.js';
 
 function getLocalDateKey(date = new Date()) {
   const year = date.getFullYear();
@@ -43,6 +46,10 @@ const navItems = [
 
 export default function App() {
   const [profile, setProfile] = useLocalStorage('fitflow-profile', null);
+  const [authSession, setAuthSession] = useState(null);
+  const [cloudNotice, setCloudNotice] = useState('');
+  const [cloudError, setCloudError] = useState('');
+  const sharedUsername = new URLSearchParams(window.location.search).get('profile');
   const locale = profile?.language || 'fr';
   const [page, setPage] = useState('home');
   const [workout, setWorkout] = useState(null);
@@ -53,6 +60,27 @@ export default function App() {
   const [showMealScanner, setShowMealScanner] = useState(false);
   const [plannedItems, setPlannedItems] = useLocalStorage('fitflow-planned-items', []);
   const [workoutHistory, setWorkoutHistory] = useLocalStorage('fitflow-workout-history', []);
+
+  useEffect(() => {
+    let active = true;
+    getActiveSession().then((session) => { if (active) setAuthSession(session); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!authSession || !profile) return;
+    saveCloudProfile(profile, authSession, workoutHistory)
+      .then((result) => {
+        setCloudError('');
+        setCloudNotice(result.shareUrl ? `Profil partageable : ${result.shareUrl}` : 'Profil synchronisé. Il reste privé.');
+      })
+      .catch((error) => {
+        setCloudError(error.message || 'La synchronisation du profil a échoué.');
+        setCloudNotice('');
+      });
+    // Synchronize on authentication changes; profile saves are handled explicitly below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authSession]);
   const todayKey = getDateKey();
   const weekStartKey = getWeekStartKey();
   const weekEndKey = getWeekEndKey();
@@ -81,6 +109,23 @@ export default function App() {
     () => profile ? calculateNutritionTargets(profile) : null,
     [profile]
   );
+
+  const handleProfileSave = async (nextProfile) => {
+    setProfile(nextProfile);
+    setCloudNotice('');
+    setCloudError('');
+    if (!authSession) return;
+    try {
+      const result = await saveCloudProfile(nextProfile, authSession, workoutHistory);
+      setCloudNotice(result.shareUrl ? `Profil partageable : ${result.shareUrl}` : 'Profil synchronisé. Il reste privé.');
+    } catch (error) {
+      setCloudError(error.message || 'La synchronisation du profil a échoué.');
+    }
+  };
+
+  const handleSessionChange = async (nextSession) => {
+    setAuthSession(nextSession);
+  };
 
   const confirmScannedMeal = (meal) => {
     setMealLog((current) => [...current, { ...meal, dateKey: getDateKey() }]);
@@ -155,6 +200,12 @@ export default function App() {
     setMealLog((current) => [...current, entry]);
   };
 
+  if (sharedUsername) {
+    return <PublicProfileView username={sharedUsername} onBack={() => {
+      window.history.replaceState({}, '', window.location.pathname);
+      setPage('home');
+    }} />;
+  }
   if (!profile) return <ProfileSetup locale={locale} onSave={setProfile} />;
   if (workout) {
     return (
@@ -526,7 +577,10 @@ export default function App() {
         {page === 'profile' && (
           <div className="page-content">
             <PageTitle eyebrow={t('TON PROFIL', locale)} title={t('Paramètres personnels', locale)} text={t('Modifie tes informations et tes préférences.', locale)} />
-            <ProfileSetup locale={locale} initialProfile={profile} onSave={(nextProfile) => { setProfile(nextProfile); setPage('home'); }} />
+            <AccountAccess session={authSession} onSession={handleSessionChange} locale={locale} />
+            {cloudNotice && <p className="cloud-sync-result" role="status">{cloudNotice}</p>}
+            {cloudError && <p className="profile-photo-error" role="alert">{cloudError}</p>}
+            <ProfileSetup locale={locale} initialProfile={profile} onSave={async (nextProfile) => { await handleProfileSave(nextProfile); setPage('home'); }} />
           </div>
         )}
 

@@ -158,6 +158,44 @@ async function removePublicAvatar(session) {
   if (!response.ok && response.status !== 404) await parseResponse(response);
 }
 
+
+export async function fetchCloudProfile(session, localProfile = null) {
+  if (!session?.user?.id) return null;
+  const id = encodeURIComponent(session.user.id);
+  const rows = await restRequest(`user_profiles?id=eq.${id}&select=*`, { session });
+  if (!rows.length) return null;
+  const row = rows[0];
+  const publicRows = await restRequest(`public_profiles?id=eq.${id}&select=username,avatar_url,show_photo`, { session });
+  const publicInfo = publicRows[0] || {};
+  const level = row.level || 'beginner';
+  return {
+    ...(localProfile || {}),
+    name: row.display_name || '',
+    age: row.age || 25,
+    sex: row.sex || 'other',
+    weight: row.weight_kg || 65,
+    height: row.height_cm || 165,
+    level,
+    goal: row.goal || 'maintain',
+    activity: row.activity || 'light',
+    equipment: row.equipment || ['none'],
+    language: row.language || 'fr',
+    bio: row.bio || '',
+    sports: row.sports || [],
+    socialLinks: row.social_links || {},
+    profileVisibility: row.profile_visibility || 'private',
+    visibilitySettings: row.visibility_settings || {},
+    username: publicInfo.username || '',
+    photoDataUrl: publicInfo.show_photo && publicInfo.avatar_url
+      ? publicInfo.avatar_url
+      : (localProfile?.photoDataUrl || ''),
+    showSetCompleteButton: row.show_set_complete_button !== false,
+    tabataWorkSeconds: row.tabata_work_seconds || 20,
+    tabataRestSeconds: row.tabata_rest_seconds ?? 10,
+    tabataSoundEnabled: row.tabata_sound_enabled !== false
+  };
+}
+
 export async function saveCloudProfile(profile, session, workoutHistory = []) {
   if (!session?.user?.id) throw new Error('Connecte-toi à FitFlow pour enregistrer ton profil en ligne.');
   const userId = session.user.id;
@@ -185,6 +223,10 @@ export async function saveCloudProfile(profile, session, workoutHistory = []) {
     social_links: safeSocialLinks(profile.socialLinks),
     profile_visibility: shareable ? 'shareable' : 'private',
     visibility_settings: visibility,
+    show_set_complete_button: profile.showSetCompleteButton !== false,
+    tabata_work_seconds: Math.max(5, Math.min(300, Number(profile.tabataWorkSeconds) || 20)),
+    tabata_rest_seconds: Math.max(0, Math.min(180, Number(profile.tabataRestSeconds ?? 10) || 0)),
+    tabata_sound_enabled: profile.tabataSoundEnabled !== false,
     updated_at: new Date().toISOString()
   };
   await restRequest('user_profiles?on_conflict=id', {

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   Activity, Apple, ArrowUpRight, BarChart3, Dumbbell, Flame, RefreshCw,
-  Home, Settings, User, Camera, Trash2, CalendarDays, Bell, ChevronDown, Clock3, CheckCircle2
+  Home, Settings, User, Camera, Trash2, CalendarDays, Bell, ChevronDown, Clock3, CheckCircle2, BookOpen
 } from 'lucide-react';
 import exercises from './data/exercises.json';
 import meals from './data/meals.json';
@@ -37,9 +37,7 @@ function getWeekEndKey(date = new Date()) {
 const navItems = [
   { id: 'home', label: 'Accueil', icon: Home },
   { id: 'workout', label: 'Séance', icon: Dumbbell },
-  { id: 'catalog', label: 'Catalogue', icon: Activity },
   { id: 'nutrition', label: 'Nutrition', icon: Apple },
-  { id: 'agenda', label: 'Agenda', icon: CalendarDays },
   { id: 'profile', label: 'Profil', icon: User }
 ];
 
@@ -233,6 +231,43 @@ export default function App() {
               </div>
             </section>
 
+            <section className="home-calendar-card" aria-label={t('Calendrier de la semaine', locale)}>
+              <div className="home-calendar-heading">
+                <div>
+                  <span className="eyebrow">{t('TON PLANNING', locale)}</span>
+                  <h2>{t('Cette semaine', locale)}</h2>
+                </div>
+                <button className="home-calendar-link" onClick={() => setPage('agenda')}>
+                  {t('Voir le calendrier', locale)} <ArrowUpRight size={15} />
+                </button>
+              </div>
+              <div className="home-calendar-days">
+                {Array.from({ length: 7 }, (_, index) => {
+                  const date = new Date(`${weekStartKey}T12:00:00`);
+                  date.setDate(date.getDate() + index);
+                  const dateKey = getLocalDateKey(date);
+                  const dayPlans = plannedItems.filter((item) => item.dateKey === dateKey);
+                  const daySessions = workoutHistory.filter((item) => item.dateKey === dateKey);
+                  const hasWorkout = dayPlans.some((item) => item.type === 'workout') || daySessions.length > 0;
+                  const hasMeal = dayPlans.some((item) => item.type === 'meal') || mealLog.some((item) => item.dateKey === dateKey);
+                  return (
+                    <button type="button" key={dateKey} className={'home-calendar-day ' + (dateKey === todayKey ? 'today' : '')} onClick={() => setPage('agenda')}>
+                      <span>{date.toLocaleDateString(localeTag(locale), { weekday: 'short' }).replace('.', '')}</span>
+                      <strong>{date.getDate()}</strong>
+                      <i className="home-calendar-dots">
+                        {hasWorkout && <b className="workout" />}
+                        {hasMeal && <b className="meal" />}
+                      </i>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="home-calendar-legend">
+                <span><i className="workout" /> {t('Entraînement', locale)}</span>
+                <span><i className="meal" /> {t('Repas planifié', locale)}</span>
+              </div>
+            </section>
+
             <section className="home-overview-card">
               <div className="home-overview-heading">
                 <div className="home-overview-title">
@@ -346,7 +381,12 @@ export default function App() {
 
         {page === 'workout' && (
           <div className="page-content">
-            <PageTitle eyebrow={t('ENTRAÎNEMENT', locale)} title={t('Ta prochaine séance', locale)} text={t('Génère une routine compatible avec tes équipements.', locale)} />
+            <div className="workout-page-heading">
+              <PageTitle eyebrow={t('ENTRAÎNEMENT', locale)} title={t('Ta prochaine séance', locale)} text={t('Génère une routine compatible avec tes équipements.', locale)} />
+              <button type="button" className="workout-library-button" onClick={() => setPage('catalog')}>
+                <BookOpen size={17} /> {t('Bibliothèque', locale)}
+              </button>
+            </div>
             <div className="mode-grid">
               <button className="mode-card home-mode" onClick={() => generate('home')}>
                 <div className="mode-icon">🏠</div><div><strong>{t('Sans matériel', locale)}</strong><p>{t('Exercices au poids du corps', locale)}</p></div><ArrowUpRight />
@@ -362,7 +402,7 @@ export default function App() {
 
         {page === 'catalog' && (
           <div className="page-content">
-            <PageTitle eyebrow={t('BIBLIOTHÈQUE', locale)} title={t('Catalogue d’exercices', locale)} text={t('Consulte les mouvements disponibles dans le prototype.', locale)} />
+            <PageTitle eyebrow={t('BIBLIOTHÈQUE', locale)} title={t('Bibliothèque d’exercices', locale)} text={t('Consulte les mouvements disponibles dans le prototype.', locale)} />
             <div className="exercise-list">
               {exercises.map((rawExercise) => {
                 const exercise = localizeExercise(rawExercise, locale);

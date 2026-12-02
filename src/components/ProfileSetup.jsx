@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Activity, Camera, Check, Dumbbell, Globe2, Ruler, Target, Trash2, UserRound, Weight } from 'lucide-react';
 import { t } from '../i18n.js';
 
@@ -54,6 +54,7 @@ const defaultProfile = {
   activity: 'light',
   equipment: ['none'],
   language: 'fr',
+  themeMode: 'system',
   showSetCompleteButton: true,
   tabataWorkSeconds: 20,
   tabataRestSeconds: 10,
@@ -75,6 +76,19 @@ export default function ProfileSetup({ initialProfile, onSave, locale = 'fr' }) 
   const photoInputRef = useRef(null);
   const language = profile.language || locale;
   const update = (key, value) => setProfile((current) => ({ ...current, [key]: value }));
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: light)');
+    const applyTheme = () => {
+      const mode = ['light', 'dark', 'system'].includes(profile.themeMode) ? profile.themeMode : 'system';
+      const resolved = mode === 'system' ? (media.matches ? 'light' : 'dark') : mode;
+      document.documentElement.dataset.theme = resolved;
+      document.documentElement.style.colorScheme = resolved;
+    };
+    applyTheme();
+    media.addEventListener?.('change', applyTheme);
+    return () => media.removeEventListener?.('change', applyTheme);
+  }, [profile.themeMode]);
   const toggleSport = (sport) => setProfile((current) => ({
     ...current,
     sports: (current.sports || []).includes(sport)
@@ -126,6 +140,7 @@ export default function ProfileSetup({ initialProfile, onSave, locale = 'fr' }) 
       height: Number(profile.height),
       equipment: profile.equipment?.length ? profile.equipment : ['none'],
       language: profile.language || 'fr',
+      themeMode: ['light', 'dark', 'system'].includes(profile.themeMode) ? profile.themeMode : 'system',
       bio: String(profile.bio || '').trim().slice(0, 180),
       sports: Array.isArray(profile.sports) ? profile.sports : [],
       socialLinks: Object.fromEntries(Object.entries({ ...defaultProfile.socialLinks, ...(profile.socialLinks || {}) }).map(([key, value]) => [key, String(value || '').trim()])),
@@ -269,6 +284,19 @@ export default function ProfileSetup({ initialProfile, onSave, locale = 'fr' }) 
             ))}
           </div>
           <p className="profile-privacy-note">{t('Les données personnelles (email, âge, poids et taille) restent privées. Le partage public nécessite un compte FitFlow connecté. Les champs privés ne sont jamais publiés.', language)}</p>
+        </section>
+
+        <section className="form-section">
+          <h3><Globe2 size={18} /> {t('Apparence', language)}</h3>
+          <label className="theme-mode-label">
+            {t('Mode d’affichage', language)}
+            <select value={profile.themeMode || 'system'} onChange={(e) => update('themeMode', e.target.value)}>
+              <option value="light">{t('Jour', language)}</option>
+              <option value="dark">{t('Nuit', language)}</option>
+              <option value="system">{t('Système', language)}</option>
+            </select>
+            <small>{t('Le mode Système suit automatiquement le thème de ton appareil.', language)}</small>
+          </label>
         </section>
 
         <section className="form-section">

@@ -1445,3 +1445,168 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .workout-player-v2 .timer-ring-content{width:60%}
   .workout-player-v2 .timer-display{font-size:clamp(35px,7vh,48px)}
 }
+
+
+/* Home calendar and Workout's embedded exercise-library shortcut */
+.home-calendar-card{
+  margin:0 0 15px;padding:15px 16px 12px;border:1px solid #2d3b2e;border-radius:18px;
+  background:linear-gradient(145deg,#19231a,#121912);
+}
+.home-calendar-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.home-calendar-heading h2{margin:4px 0 0;color:#edf4e8;font:700 16px 'Space Grotesk'}
+.home-calendar-link{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#b8f35a;font-size:10px;font-weight:800;white-space:nowrap}
+.home-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.home-calendar-day{
+  min-width:0;display:grid;justify-items:center;gap:6px;padding:9px 2px 7px;
+  border:1px solid #2e3b2e;border-radius:12px;background:#1b281d;color:#9eab98;
+}
+.home-calendar-day>span{font-size:9px;font-weight:700;text-transform:capitalize}
+.home-calendar-day>strong{color:#edf4e8;font:700 16px 'Space Grotesk'}
+.home-calendar-day.today{border-color:#b8f35a;background:#283a20;box-shadow:inset 0 0 0 1px #b8f35a30}
+.home-calendar-day.today>span,.home-calendar-day.today>strong{color:#d5fa9c}
+.home-calendar-dots{height:5px;display:flex;align-items:center;gap:3px}
+.home-calendar-dots b,.home-calendar-legend i{width:5px;height:5px;display:inline-block;border-radius:50%}
+.home-calendar-dots .workout,.home-calendar-legend .workout{background:#b8f35a}
+.home-calendar-dots .meal,.home-calendar-legend .meal{background:#80b8de}
+.home-calendar-legend{display:flex;gap:13px;margin-top:11px;color:#7f8e7c;font-size:9px}
+.home-calendar-legend span{display:inline-flex;align-items:center;gap:5px}
+.workout-page-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.workout-page-heading .page-title{flex:1;min-width:0}
+.workout-library-button{
+  min-height:43px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  flex-shrink:0;margin-top:9px;padding:0 14px;border:1px solid #485942;border-radius:12px;
+  background:#1b281b;color:#eaf3e4;font-size:11px;font-weight:800;transition:.18s ease;
+}
+.workout-library-button svg{color:#b8f35a}
+.workout-library-button:hover{border-color:#b8f35a;background:#24341f;transform:translateY(-1px)}
+
+/* Athlete profile details and granular privacy controls */
+.profile-field-label{position:relative;display:grid;gap:7px;color:#b4c0ad;font-size:12px;font-weight:700;margin-bottom:13px}
+.profile-field-label input,.profile-field-label textarea{
+  width:100%;padding:12px;border:1px solid #303830;border-radius:10px;
+  background:#101410;color:#e8eee6;font:400 13px 'DM Sans';outline:none;
+}
+.profile-field-label textarea{resize:vertical;min-height:84px}
+.profile-field-label input:focus,.profile-field-label textarea:focus{border-color:#9fcf62;box-shadow:0 0 0 3px #b8f35a14}
+.profile-field-label>small{color:#84927f;font-size:9px;line-height:1.45}
+.profile-char-count{justify-self:end;color:#84927f;font-size:9px}
+.profile-sport-choices,.profile-social-grid{margin-top:17px}
+.profile-social-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.profile-social-grid>.profile-field-caption{grid-column:1/-1;margin-bottom:0}
+.profile-social-grid label{display:grid;gap:6px;color:#9eac98;font-size:10px;font-weight:700}
+.profile-social-grid input{
+  width:100%;min-width:0;padding:10px 11px;border:1px solid #303830;border-radius:10px;
+  background:#101410;color:#e8eee6;font-size:11px;outline:none;
+}
+.profile-social-grid input:focus{border-color:#9fcf62}
+.profile-privacy-intro{margin:0 0 14px;color:#8f9c88;font-size:11px;line-height:1.55}
+.profile-visibility-mode{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:18px}
+.profile-visibility-mode button{
+  display:grid;justify-items:start;gap:5px;padding:13px;border:1px solid #303b30;border-radius:13px;
+  background:#111811;color:#e8eee6;text-align:left;
+}
+.profile-visibility-mode button svg{color:#8e9b87}
+.profile-visibility-mode button strong{font:700 12px 'Space Grotesk'}
+.profile-visibility-mode button small{color:#879582;font-size:9px;line-height:1.35}
+.profile-visibility-mode button.selected{border-color:#b8f35a;background:#202e1c;box-shadow:inset 0 0 0 1px #b8f35a2b}
+.profile-visibility-mode button.selected svg,.profile-visibility-mode button.selected strong{color:#c8f77f}
+.profile-visibility-list{display:grid;grid-template-columns:1fr 1fr;gap:1px 14px}
+.profile-visibility-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #2a3529;color:#b1bdae;font-size:11px}
+.profile-visibility-row input{width:16px;height:16px;accent-color:#b8f35a}
+.profile-visibility-row input:disabled{opacity:.35}
+.profile-privacy-note{margin:14px 0 0;color:#879582;font-size:10px;line-height:1.55}
+
+/* Account access and cloud sync */
+.cloud-account-section{padding:18px 0}
+.cloud-setup-note,.cloud-account-state{
+  padding:15px;border:1px solid #354631;border-radius:14px;background:#131b13;
+}
+.cloud-setup-note strong,.cloud-account-user strong{display:block;color:#eaf3e4;font:700 13px 'Space Grotesk'}
+.cloud-setup-note p,.cloud-account-state p{margin:9px 0 0;color:#94a28d;font-size:10px;line-height:1.6}
+.cloud-setup-note small{display:block;margin-top:12px;padding:9px;border-radius:8px;background:#0d130d;color:#b8f35a;font-size:9px;overflow-wrap:anywhere}
+.cloud-account-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
+.cloud-account-tabs button{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:39px;
+  border:1px solid #354331;border-radius:10px;background:#111811;color:#98a590;font-size:11px;font-weight:700;
+}
+.cloud-account-tabs button.active{border-color:#b8f35a;background:#24331f;color:#d4f79e}
+.cloud-account-form{display:grid;gap:10px}
+.cloud-account-form label{display:grid;gap:6px;color:#aab8a2;font-size:11px;font-weight:700}
+.cloud-account-form input{
+  width:100%;padding:11px 12px;border:1px solid #303830;border-radius:10px;
+  background:#101410;color:#e8eee6;font-size:12px;outline:none;
+}
+.cloud-account-form input:focus{border-color:#9fcf62}
+.cloud-account-form .primary-btn:disabled,.cloud-account-secondary:disabled{opacity:.55;cursor:wait}
+.cloud-account-user{display:flex;align-items:center;gap:11px}
+.cloud-account-user>div{display:grid;gap:3px}
+.cloud-account-user small{color:#91a08a;font-size:10px}
+.cloud-account-check{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#273a21;color:#b8f35a}
+.cloud-account-secondary{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:9px 12px;border:1px solid #4a5544;border-radius:9px;background:#192119;color:#cad7c3;font-size:10px;font-weight:700}
+.cloud-account-notice,.cloud-sync-result{padding:10px 12px;border:1px solid #405438;border-radius:10px;background:#1b2a18;color:#c6ed91;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.cloud-sync-result{margin:10px 0}
+.cloud-sync-result a{color:#d9ffa1;text-decoration:underline}
+
+/* Public profile page reached through a share link */
+.public-profile-shell{
+  min-height:100vh;padding:0 20px 34px;
+  background:radial-gradient(ellipse at 70% 0%,#263722 0%,transparent 42%),#101510;color:#edf4e8;
+}
+.public-profile-topbar{
+  width:100%;max-width:760px;height:76px;margin:0 auto 28px;
+  display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #2b382b;
+}
+.public-profile-topbar .brand{display:flex;align-items:center;gap:10px;font:800 21px 'Space Grotesk'}
+.public-profile-topbar .brand>span>span{color:#b8f35a}
+.public-profile-back{display:inline-flex;align-items:center;gap:7px;border:1px solid #344332;border-radius:10px;padding:9px 12px;background:#182118;color:#b9c9b0;font-size:10px;font-weight:700}
+.public-athlete-card{
+  width:100%;max-width:680px;margin:0 auto;padding:24px;
+  border:1px solid #354431;border-radius:22px;background:linear-gradient(145deg,#1b261b,#141b14);
+  box-shadow:0 22px 65px #0004;
+}
+.public-athlete-hero{display:flex;align-items:center;gap:17px;flex-wrap:wrap}
+.public-athlete-avatar{width:82px;height:82px;flex-shrink:0;object-fit:cover;border:2px solid #b8f35a;border-radius:50%}
+.public-athlete-placeholder{display:grid;place-items:center;background:#2c3b28;color:#b8f35a}
+.public-athlete-identity{flex:1;min-width:150px}
+.public-athlete-identity h1{margin:5px 0 3px;color:#f0f6eb;font:800 clamp(21px,4vw,30px) 'Space Grotesk'}
+.public-athlete-identity small{color:#95a58e;font-size:11px}
+.public-athlete-badge{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid #41543a;border-radius:99px;color:#c9ec98;font-size:9px;font-weight:800}
+.public-athlete-bio{margin:22px 0 0;color:#c2d0ba;font-size:13px;line-height:1.65}
+.public-athlete-section{margin-top:23px;padding-top:18px;border-top:1px solid #344131}
+.public-athlete-section h2{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#b8f35a;font:700 13px 'Space Grotesk'}
+.public-athlete-section p{color:#d6e0d0;font-size:12px}
+.public-athlete-tags,.public-athlete-socials{display:flex;flex-wrap:wrap;gap:8px}
+.public-athlete-tags span,.public-athlete-socials a{padding:8px 11px;border:1px solid #40513a;border-radius:99px;background:#202c1d;color:#cbd9c1;font-size:10px;text-decoration:none}
+.public-athlete-socials a:hover{border-color:#b8f35a;color:#e4ffb9}
+.public-athlete-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.public-athlete-stats>div{display:grid;gap:4px;padding:12px;border-radius:12px;background:#202b1e}
+.public-athlete-stats strong{color:#e9f4e1;font:700 21px 'Space Grotesk'}
+.public-athlete-stats small{color:#92a18b;font-size:9px}
+.public-profile-message{width:100%;max-width:520px;margin:12vh auto 0;padding:30px;text-align:center;color:#a9b79f}
+.public-profile-message h1{color:#e9f3e4;font:700 23px 'Space Grotesk'}
+.public-profile-message p{font-size:12px;line-height:1.5}
+.public-profile-error svg{color:#b8f35a}
+.public-profile-shell .app-footer{max-width:680px;margin:30px auto 0;text-align:center;color:#687761;font-size:9px}
+@media(max-width:760px){
+  .home-calendar-card{padding:13px 10px 10px}
+  .home-calendar-days{gap:4px}
+  .home-calendar-day{padding:8px 1px 6px;border-radius:10px}
+  .home-calendar-day>span{font-size:8px}
+  .home-calendar-day>strong{font-size:14px}
+  .workout-page-heading{gap:8px;align-items:center}
+  .workout-library-button{min-height:39px;margin-top:0;padding:0 10px;font-size:10px}
+  .profile-social-grid,.profile-visibility-list{grid-template-columns:1fr}
+  .profile-visibility-mode{grid-template-columns:1fr 1fr}
+}
+@media(max-width:390px){
+  .home-calendar-heading h2{font-size:14px}
+  .home-calendar-link{font-size:9px}
+  .home-calendar-days{gap:3px}
+  .home-calendar-day>span{font-size:7px}
+  .workout-page-heading{align-items:flex-start}
+  .workout-library-button{margin-top:4px}
+  .profile-visibility-mode{grid-template-columns:1fr}
+  .public-profile-shell{padding-inline:13px}
+  .public-athlete-card{padding:17px}
+  .public-athlete-badge{margin-left:99px}
+}

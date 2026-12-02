@@ -64,6 +64,19 @@ export default function App() {
   const [workoutHistory, setWorkoutHistory] = useLocalStorage('fitflow-workout-history', []);
 
   useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: light)');
+    const applyTheme = () => {
+      const mode = ['light', 'dark', 'system'].includes(profile?.themeMode) ? profile.themeMode : 'system';
+      const resolved = mode === 'system' ? (media.matches ? 'light' : 'dark') : mode;
+      document.documentElement.dataset.theme = resolved;
+      document.documentElement.style.colorScheme = resolved;
+    };
+    applyTheme();
+    media.addEventListener?.('change', applyTheme);
+    return () => media.removeEventListener?.('change', applyTheme);
+  }, [profile?.themeMode]);
+
+  useEffect(() => {
     let active = true;
     getActiveSession().then((session) => { if (active) setAuthSession(session); });
     return () => { active = false; };

@@ -57,7 +57,15 @@ const defaultProfile = {
   showSetCompleteButton: true,
   tabataWorkSeconds: 20,
   tabataRestSeconds: 10,
-  tabataSoundEnabled: true
+  tabataSoundEnabled: true,
+  bio: '',
+  sports: [],
+  socialLinks: { instagram: '', tiktok: '', youtube: '', strava: '', website: '' },
+  profileVisibility: 'private',
+  visibilitySettings: {
+    photo: false, name: false, bio: false, sports: false, level: false,
+    socialLinks: false, sessions: false, activeMinutes: false, streak: false
+  }
 };
 
 export default function ProfileSetup({ initialProfile, onSave, locale = 'fr' }) {
@@ -66,6 +74,16 @@ export default function ProfileSetup({ initialProfile, onSave, locale = 'fr' }) 
   const photoInputRef = useRef(null);
   const language = profile.language || locale;
   const update = (key, value) => setProfile((current) => ({ ...current, [key]: value }));
+  const toggleSport = (sport) => setProfile((current) => ({
+    ...current,
+    sports: (current.sports || []).includes(sport)
+      ? current.sports.filter((item) => item !== sport)
+      : [...(current.sports || []), sport]
+  }));
+  const toggleVisibility = (field) => setProfile((current) => ({
+    ...current,
+    visibilitySettings: { ...defaultProfile.visibilitySettings, ...(current.visibilitySettings || {}), [field]: !(current.visibilitySettings || {})[field] }
+  }));
 
   const handlePhotoChange = async (event) => {
     const file = event.target.files?.[0];
@@ -107,6 +125,11 @@ export default function ProfileSetup({ initialProfile, onSave, locale = 'fr' }) 
       height: Number(profile.height),
       equipment: profile.equipment?.length ? profile.equipment : ['none'],
       language: profile.language || 'fr',
+      bio: String(profile.bio || '').trim().slice(0, 180),
+      sports: Array.isArray(profile.sports) ? profile.sports : [],
+      socialLinks: Object.fromEntries(Object.entries({ ...defaultProfile.socialLinks, ...(profile.socialLinks || {}) }).map(([key, value]) => [key, String(value || '').trim()])),
+      profileVisibility: profile.profileVisibility === 'shareable' ? 'shareable' : 'private',
+      visibilitySettings: { ...defaultProfile.visibilitySettings, ...(profile.visibilitySettings || {}) },
       showSetCompleteButton: profile.showSetCompleteButton !== false,
       tabataWorkSeconds: Math.max(5, Math.min(300, Number(profile.tabataWorkSeconds) || 20)),
       tabataRestSeconds: Math.max(0, Math.min(180, Number(profile.tabataRestSeconds ?? 10) || 0))
@@ -177,6 +200,70 @@ export default function ProfileSetup({ initialProfile, onSave, locale = 'fr' }) 
               </select>
             </label>
           </div>
+        </section>
+
+        <section className="form-section profile-public-section">
+          <h3><UserRound size={18} /> {t('Profil sportif', language)}</h3>
+          <label className="profile-field-label">{t('Biographie', language)}
+            <textarea value={profile.bio || ''} onChange={(e) => update('bio', e.target.value.slice(0, 180))} maxLength={180} rows={3} placeholder={t('Présente-toi en quelques mots…', language)} />
+            <small className="profile-char-count">{(profile.bio || '').length}/180</small>
+          </label>
+          <div className="profile-sport-choices">
+            <span className="profile-field-caption">{t('Sports pratiqués', language)}</span>
+            <div className="equipment-grid">
+              {['Musculation', 'Course à pied', 'Fitness', 'Yoga', 'Cyclisme'].map((sport) => (
+                <button type="button" key={sport} className={'equip-option ' + ((profile.sports || []).includes(sport) ? 'selected' : '')} onClick={() => toggleSport(sport)}>
+                  {(profile.sports || []).includes(sport) && <Check size={14} />} {t(sport, language)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="profile-social-grid">
+            <span className="profile-field-caption">{t('Réseaux sociaux et liens', language)}</span>
+            {[
+              ['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['youtube', 'YouTube'],
+              ['strava', 'Strava'], ['website', t('Site web', language)]
+            ].map(([key, label]) => (
+              <label key={key}>{label}
+                <input type="url" inputMode="url" placeholder={key === 'website' ? 'https://monsite.fr' : `https://${key}.com/…`}
+                  value={(profile.socialLinks || {})[key] || ''}
+                  onChange={(e) => update('socialLinks', { ...(profile.socialLinks || {}), [key]: e.target.value })} />
+              </label>
+            ))}
+          </div>
+        </section>
+
+        <section className="form-section profile-privacy-section">
+          <h3><Globe2 size={18} /> {t('Confidentialité du profil', language)}</h3>
+          <p className="profile-privacy-intro">{t('Ton profil est privé par défaut. Choisis les informations qui pourront être affichées lorsque tu activeras le partage.', language)}</p>
+          <div className="profile-visibility-mode">
+            <button type="button" className={profile.profileVisibility !== 'shareable' ? 'selected' : ''} onClick={() => update('profileVisibility', 'private')}>
+              <UserRound size={17} /><strong>{t('Privé', language)}</strong><small>{t('Visible uniquement par toi', language)}</small>
+            </button>
+            <button type="button" className={profile.profileVisibility === 'shareable' ? 'selected' : ''} onClick={() => update('profileVisibility', 'shareable')}>
+              <Globe2 size={17} /><strong>{t('Partageable', language)}</strong><small>{t('Partager certaines informations', language)}</small>
+            </button>
+          </div>
+          <span className="profile-field-caption">{t('Informations autorisées au partage', language)}</span>
+          <div className="profile-visibility-list">
+            {[
+              ['photo', t('Photo de profil', language)],
+              ['name', t('Nom ou pseudonyme', language)],
+              ['bio', t('Biographie', language)],
+              ['sports', t('Sports pratiqués', language)],
+              ['level', t('Niveau sportif', language)],
+              ['socialLinks', t('Réseaux sociaux', language)],
+              ['sessions', t('Nombre de séances', language)],
+              ['activeMinutes', t('Temps d’activité', language)],
+              ['streak', t('Série de jours actifs', language)]
+            ].map(([key, label]) => (
+              <label className="profile-visibility-row" key={key}>
+                <span>{label}</span>
+                <input type="checkbox" checked={Boolean(profile.visibilitySettings?.[key])} onChange={() => toggleVisibility(key)} disabled={profile.profileVisibility !== 'shareable'} />
+              </label>
+            ))}
+          </div>
+          <p className="profile-privacy-note">{t('Les données personnelles (email, âge, poids et taille) restent privées. La publication du profil sera disponible après activation de ton compte FitFlow.', language)}</p>
         </section>
 
         <section className="form-section">

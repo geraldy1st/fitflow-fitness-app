@@ -66,3 +66,12 @@ The production site is published with GitHub Actions from the Vite `dist` direct
 ## Safety note
 
 Photo-based portion sizes and nutrition values are approximations, not exact measurements or medical advice. Visible images cannot reliably reveal hidden ingredients, cooking fats or exact serving weights. Review the result before confirming it. Calorie and macro targets are generalized estimates, not strict prescriptions.
+
+
+## FitFlow accounts and shareable profiles
+
+The dedicated FitFlow Supabase project stores private profile data separately from its public profile projection. Both tables use Row Level Security. Private profile rows are only available to their owner; the public profile projection is readable only while its owner has enabled sharing. Age, sex, weight, height and account email are never copied to the public profile.
+
+For local builds, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` using the project's URL and **publishable** key. For GitHub Pages builds, add the same names under **Settings → Secrets and variables → Actions → Variables**. Only the publishable key belongs in the browser. Never use a secret or service_role key in Vite, GitHub variables, or browser code.
+
+Users may keep the app local-only, or create a FitFlow account to sync their profile and publish a limited profile link. Email confirmation may need to be enabled/confirmed in Supabase Auth settings, with the GitHub Pages URL added to the allowed redirect URLs.

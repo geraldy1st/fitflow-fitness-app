@@ -32,3 +32,42 @@
 .fit-media-title span{font-size:10px;font-weight:800;letter-spacing:.18em;color:var(--muted)}
 .fit-media-title strong{font-size:clamp(22px,5vw,36px);line-height:1.1;font-weight:850;text-transform:uppercase;overflow-wrap:anywhere}
 .fit-media-title small{font-size:12px;color:var(--muted)}
+
+
+/* Exercise detail layout inspired by the supplied FitFlow reference */
+.fit-detail-layout{display:grid;grid-template-columns:minmax(300px,.86fr) minmax(0,1.14fr);gap:22px;align-items:start}
+.fit-detail-left,.fit-detail-right{min-width:0}
+.fit-detail-left h1{font-size:clamp(28px,3vw,38px);margin:18px 4px 4px}
+.fit-detail-video-placeholder{height:clamp(210px,25vw,330px);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;overflow:hidden;border:1px solid var(--border);border-radius:18px;background:radial-gradient(ellipse at 50% 35%,#526d3c,#1c2b20 48%,#0a110c 88%)}
+.fit-detail-video-placeholder:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#050b08aa,transparent 65%);pointer-events:none}
+.fit-detail-video-placeholder>span,.fit-detail-video-placeholder>strong,.fit-detail-video-placeholder>small,.fit-placeholder-play{position:relative;z-index:1}
+.fit-detail-video-placeholder>span{font-size:10px;font-weight:800;letter-spacing:.16em;color:#d4e4cb}
+.fit-detail-video-placeholder>strong{font-size:clamp(20px,3vw,30px);color:#fff;line-height:1.15}
+.fit-detail-video-placeholder>small{font-size:12px;color:#c5d2c1}
+.fit-placeholder-play{display:grid;place-items:center;width:54px;height:54px;border:2px solid #fff;border-radius:50%;color:#fff;background:#07100b99}
+.fit-detail-left .fit-target{margin:8px 4px 12px}
+.fit-detail-left .fit-tags,.fit-detail-left .fit-description{margin-left:4px;margin-right:4px}
+.fit-muscle-summary{margin-top:22px}
+.fit-muscle-summary .fit-muscles{min-height:145px}
+.fit-anatomy-panel,.fit-execution-panel,.fit-detail-right .fit-tips{padding:17px;border:1px solid var(--border);border-radius:19px;background:var(--surface);margin-bottom:14px}
+.fit-anatomy-panel h2{font-size:clamp(19px,2.2vw,26px);margin:0 0 14px}
+.fit-anatomy-panel h2 span{font-weight:400;color:var(--muted)}
+.fit-anatomy-placeholder{min-height:260px;position:relative;display:flex;align-items:center;justify-content:center;gap:18px;padding:18px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#263b2b,#101812 72%)}
+.fit-anatomy-figure{width:42%;height:230px;position:relative;border-radius:46% 46% 24% 24%;background:radial-gradient(ellipse at 50% 27%,#9aa398 0 8%,#647064 9% 22%,#354337 23% 47%,transparent 68%);filter:drop-shadow(0 0 12px #a5e95022)}
+.fit-anatomy-highlight{position:absolute;left:22%;right:22%;top:28%;height:29%;border-radius:50%;background:radial-gradient(ellipse,#b8f35a 0 38%,#789d43 62%,transparent 72%);filter:drop-shadow(0 0 9px #b8f35a88)}
+.fit-anatomy-placeholder.fit-back .fit-anatomy-highlight{top:22%;height:43%;left:16%;right:16%}
+.fit-anatomy-labels{display:grid;gap:14px;max-width:48%}
+.fit-anatomy-labels p{display:flex;align-items:flex-start;gap:8px;margin:0;font-size:13px;line-height:1.35;color:var(--text)}
+.fit-anatomy-labels b,.fit-anatomy-legend b{display:inline-block;flex:0 0 11px;width:11px;height:11px;margin-top:3px;border-radius:50%;background:#b8f35a}
+.fit-anatomy-labels b.secondary,.fit-anatomy-legend b.secondary{background:#d6e0d1}
+.fit-anatomy-placeholder>small{position:absolute;bottom:9px;left:12px;color:var(--muted);font-size:10px}
+.fit-anatomy-legend{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:12px}
+.fit-anatomy-legend span{display:flex;align-items:center;gap:7px}
+.fit-anatomy-legend b{margin:0}
+.fit-execution-panel{margin-top:14px}
+.fit-execution-panel .fit-steps{gap:9px;margin:0}
+.fit-execution-panel .fit-steps li{font-size:14px}
+.fit-detail-right .fit-tips{margin:0}
+.fit-detail-right .fit-tips p{padding-left:30px}
+.fit-detail-layout+.fit-add-session{max-width:460px;margin:22px 0 0 auto}
+@media(max-width:760px){.fit-detail-layout{grid-template-columns:1fr;gap:10px}.fit-detail-video-placeholder{height:220px}.fit-anatomy-placeholder{min-height:220px}.fit-anatomy-figure{height:190px}.fit-detail-layout+.fit-add-session{max-width:none}.fit-anatomy-panel,.fit-execution-panel,.fit-detail-right .fit-tips{padding:14px}}

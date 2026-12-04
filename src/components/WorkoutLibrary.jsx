@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Bookmark, Play, Search, Dumbbell, ChevronRight, Target, Lightbulb, Plus } from 'lucide-react';
-import { localizeExercise, t } from '../i18n.js';
+import { localizeExercise } from '../i18n.js';
+import './WorkoutLibrary.css';
 
 const muscleGroups = [
   { id: 'chest', label: 'Pectoraux', count: '32 exercices', icon: '♧', muscles: 'Grand et petit pectoral', description: 'Développe la force, le volume et la définition de tes pectoraux.', art: 'chest' },
@@ -51,11 +52,11 @@ export default function WorkoutLibrary({ exercises = [], locale = 'fr', onStart 
       {selected ? (
         <div className="fit-exercise-detail">
           <div className="fit-detail-top"><button className="fit-back" onClick={() => setSelected(null)}><ArrowLeft size={18}/> Retour à {category?.label || 'Workout'}</button><button className={'fit-save ' + (saved.includes(selected.id) ? 'is-saved' : '')} onClick={() => setSaved((s) => s.includes(selected.id) ? s.filter((id) => id !== selected.id) : [...s, selected.id])} aria-label="Favori"><Bookmark size={19}/></button></div>
-          <div className="fit-detail-media"><div className="fit-anatomy fit-${category?.art || selected.category}"><span className="fit-muscle-glow"/></div><button className="fit-play"><Play size={24} fill="currentColor"/></button><span className="fit-media-caption">Démonstration · aperçu</span></div>
+          <div className="fit-detail-media"><div className={`fit-anatomy fit-${category?.art || selected.category}`}><span className="fit-muscle-glow"/></div><button className="fit-play"><Play size={24} fill="currentColor"/></button><span className="fit-media-caption">Démonstration · aperçu</span></div>
           <h1>{selected.name}</h1><p className="fit-target"><Target size={17}/> {selected.muscleGroup}</p>
           <div className="fit-tags"><span>▥ {levelLabel(selected.level)}</span><span>⌘ {equipmentLabel(selected.equipment)}</span><span>⚡ Force / Masse</span></div>
           <p className="fit-description">{selected.description || `Un mouvement ciblé pour renforcer ${selected.muscleGroup.toLowerCase()} avec une exécution contrôlée.`}</p>
-          <section className="fit-detail-section"><h2><i/>Muscles sollicités</h2><div className="fit-muscles"><div className="fit-muscle-map fit-${selected.category}"><span/></div><div><p><b/> {selected.primaryMuscles?.join(', ') || selected.muscleGroup} <small>(principal)</small></p>{selected.secondaryMuscles?.length > 0 && <p><b className="secondary"/> {selected.secondaryMuscles.join(', ')} <small>(secondaire)</small></p>}</div></div></section>
+          <section className="fit-detail-section"><h2><i/>Muscles sollicités</h2><div className="fit-muscles"><div className={`fit-muscle-map fit-${selected.category}`}><span/></div><div><p><b/> {selected.primaryMuscles?.join(', ') || selected.muscleGroup} <small>(principal)</small></p>{selected.secondaryMuscles?.length > 0 && <p><b className="secondary"/> {selected.secondaryMuscles.join(', ')} <small>(secondaire)</small></p>}</div></div></section>
           <section className="fit-detail-section"><h2><i/>Exécution</h2><ol className="fit-steps">{selected.instructions?.map((step, i) => <li key={i}><span>{i + 1}</span>{step}</li>)}</ol></section>
           <section className="fit-tips"><h2><Lightbulb size={18}/> Conseils</h2><p>{selected.tips || 'Garde un mouvement contrôlé et adapte la charge à ton niveau.'}</p></section>
           <button className="fit-add-session" onClick={() => addToSession(selected)}><Plus size={18}/> Ajouter à ma séance</button>

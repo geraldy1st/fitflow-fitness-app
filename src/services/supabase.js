@@ -67,6 +67,37 @@ export async function signOut(session) {
   localStorage.removeItem(SESSION_KEY);
 }
 
+export function signInWithGoogle() {
+  if (!isSupabaseConfigured) throw new Error('Supabase n’est pas encore configuré.');
+  const redirectTo = `${window.location.origin}${window.location.pathname}`;
+  const url = new URL(`${SUPABASE_URL}/auth/v1/authorize`);
+  url.searchParams.set('provider', 'google');
+  url.searchParams.set('redirect_to', redirectTo);
+  url.searchParams.set('prompt', 'select_account');
+  window.location.assign(url.toString());
+}
+
+async function restoreOAuthSessionFromUrl() {
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const accessToken = params.get('access_token');
+  const refreshToken = params.get('refresh_token');
+  if (!accessToken || !refreshToken) return null;
+
+  // Remove OAuth tokens from the address bar as soon as they have been read.
+  window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}` }
+  });
+  const user = await parseResponse(response);
+  return persistSession({
+    access_token: accessToken,
+    refresh_token: refreshToken,
+    token_type: params.get('token_type') || 'bearer',
+    expires_in: Number(params.get('expires_in')) || 3600,
+    user
+  });
+}
+
 export async function getActiveSession() {
   if (!isSupabaseConfigured) return null;
   const session = readSession();

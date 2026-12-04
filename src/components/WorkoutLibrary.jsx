@@ -54,16 +54,24 @@ export default function WorkoutLibrary({ exercises = [], locale = 'fr', onStart 
       {selected ? (
         <div className="fit-exercise-detail">
           <div className="fit-detail-top"><button className="fit-back" onClick={() => setSelected(null)}><ArrowLeft size={18}/> Retour à {category?.label || 'Workout'}</button><button className={'fit-save ' + (saved.includes(selected.id) ? 'is-saved' : '')} onClick={() => setSaved((s) => s.includes(selected.id) ? s.filter((id) => id !== selected.id) : [...s, selected.id])} aria-label="Favori"><Bookmark size={19}/></button></div>
-          <div className="fit-detail-media fit-media-placeholder"><div className={`fit-media-title fit-${selected.category}`}><span>FITFLOW · EXERCICE</span><strong>{selected.name}</strong><small>Image / vidéo à ajouter</small></div></div>
-          <h1>{selected.name}</h1><p className="fit-target"><Target size={17}/> {selected.muscleGroup}</p>
-          <div className="fit-tags"><span>▥ {levelLabel(selected.level)}</span><span>⌘ {equipmentLabel(selected.equipment)}</span><span>⚡ Force / Masse</span></div>
-          <p className="fit-description">{selected.description || `Un mouvement ciblé pour renforcer ${selected.muscleGroup.toLowerCase()} avec une exécution contrôlée.`}</p>
-          <section className="fit-detail-section"><h2><i/>Muscles sollicités</h2><div className="fit-muscles"><div className={`fit-muscle-map fit-${selected.category}`}><span/></div><div><p><b/> {selected.primaryMuscles?.join(', ') || selected.muscleGroup} <small>(principal)</small></p>{selected.secondaryMuscles?.length > 0 && <p><b className="secondary"/> {selected.secondaryMuscles.join(', ')} <small>(secondaire)</small></p>}</div></div></section>
-          <section className="fit-detail-section"><h2><i/>Exécution</h2><ol className="fit-steps">{selected.instructions?.map((step, i) => <li key={i}><span>{i + 1}</span>{step}</li>)}</ol></section>
-          <section className="fit-tips"><h2><Lightbulb size={18}/> Conseils</h2><p>{selected.tips || 'Garde un mouvement contrôlé et adapte la charge à ton niveau.'}</p></section>
+          <div className="fit-detail-layout">
+            <div className="fit-detail-left">
+              <div className="fit-detail-video-placeholder"><div className="fit-placeholder-play"><Play size={24} fill="currentColor"/></div><span>VIDÉO DE DÉMONSTRATION</span><strong>{selected.name}</strong><small>Vidéo personnelle à ajouter</small></div>
+              <h1>{selected.name}</h1>
+              <p className="fit-target"><Target size={17}/> {selected.muscleGroup}</p>
+              <div className="fit-tags"><span>▥ {levelLabel(selected.level)}</span><span>⌘ {equipmentLabel(selected.equipment)}</span><span>⚡ Force / Masse</span></div>
+              <p className="fit-description">{selected.description || `Un mouvement ciblé pour renforcer ${selected.muscleGroup.toLowerCase()} avec une exécution contrôlée.`}</p>
+              <section className="fit-detail-section fit-muscle-summary"><h2><i/>Muscles sollicités</h2><div className="fit-muscles"><div className={`fit-muscle-map fit-${selected.category}`}><span/></div><div><p><b/> {selected.primaryMuscles?.join(', ') || selected.muscleGroup} <small>(principal)</small></p>{selected.secondaryMuscles?.length > 0 && <p><b className="secondary"/> {selected.secondaryMuscles.join(', ')} <small>(secondaire)</small></p>}</div></div></section>
+            </div>
+            <div className="fit-detail-right">
+              <section className="fit-anatomy-panel"><h2>Vue anatomique <span>(muscles travaillés)</span></h2><div className={`fit-anatomy-placeholder fit-${selected.category}`}><div className="fit-anatomy-figure"><span className="fit-anatomy-highlight"/></div><div className="fit-anatomy-labels"><p><b/> {selected.primaryMuscles?.join(', ') || selected.muscleGroup}</p>{selected.secondaryMuscles?.length > 0 && <p><b className="secondary"/> {selected.secondaryMuscles.join(', ')}</p>}</div><small>Illustration anatomique à ajouter</small></div><div className="fit-anatomy-legend"><span><b/> Muscle principal</span><span><b className="secondary"/> Muscle secondaire</span></div></section>
+              <section className="fit-detail-section fit-execution-panel"><h2><i/>Exécution</h2><ol className="fit-steps">{selected.instructions?.map((step, i) => <li key={i}><span>{i + 1}</span>{step}</li>)}</ol></section>
+              <section className="fit-tips"><h2><Lightbulb size={22}/> Conseils</h2><p>{selected.tips || 'Garde un mouvement contrôlé et adapte la charge à ton niveau.'}</p></section>
+            </div>
+          </div>
           <button className="fit-add-session" onClick={() => addToSession(selected)}><Plus size={18}/> Ajouter à ma séance</button>
         </div>
-      ) : (
+
         <>
           <div className="fit-library-title"><div><span className="fit-eyebrow">FITFLOW · EXERCICES</span><h1>{category?.label || 'Workout'}</h1><p>{category ? category.description : 'Bibliothèque d’exercices'}</p></div>{category && <button className="fit-back" onClick={() => {setCategory(null);setSearch('');setFilter('Tout')}}><ArrowLeft size={17}/> Toutes catégories</button>}</div>
           {!category && <div className="fit-search"><Search size={19}/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher un exercice…"/></div>}

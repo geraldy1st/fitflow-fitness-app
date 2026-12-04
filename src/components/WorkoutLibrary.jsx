@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Bookmark, Play, Search, Dumbbell, ChevronRight, Target, Lightbulb, Plus } from 'lucide-react';
 import { localizeExercise } from '../i18n.js';
 import './WorkoutLibrary.css';
@@ -37,6 +37,17 @@ export default function WorkoutLibrary({ exercises = [], locale = 'fr', onStart 
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('Tout');
   const [saved, setSaved] = useState([]);
+  const [media, setMedia] = useState(null);
+  useEffect(() => {
+    if (!selected) { setMedia(null); return; }
+    let active = true;
+    const aliases = { 'bench-press':'barbell bench press', 'incline-press':'incline dumbbell press', 'dumbbell-fly':'dumbbell fly', 'pull-up':'pull up', 'shoulder-press':'dumbbell shoulder press', 'biceps-curl':'dumbbell curl', 'squat-barbell':'barbell squat', 'hip-thrust':'hip thrust', 'crunch':'crunch', 'calf-raise':'standing calf raise' };
+    fetch('https://exercise-database.zenithfits.com/api/v1/search?q=' + encodeURIComponent(aliases[selected.id] || selected.name))
+      .then((response) => response.ok ? response.json() : null)
+      .then((payload) => { const match = payload?.data?.[0]; if (active && match) setMedia(match); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [selected]);
   const baseExercises = useMemo(() => exercises.map((raw) => ({ ...localizeExercise(raw, locale), category: raw.id === 'squat' ? 'legs' : raw.id === 'plank' ? 'abs' : raw.id === 'dumbbell-row' ? 'back' : raw.id === 'band-pull-apart' ? 'shoulders' : raw.id === 'push-up' ? 'chest' : 'arms' })), [exercises, locale]);
   const allExercises = [...baseExercises, ...extraExercises];
   const visible = allExercises.filter((item) => (!category || item.category === category.id || item.muscleGroup?.toLowerCase().includes(category.label.toLowerCase())) && (item.name.toLowerCase().includes(search.toLowerCase()) || item.muscleGroup.toLowerCase().includes(search.toLowerCase())) && (filter === 'Tout' || equipmentLabel(item.equipment) === filter));
@@ -52,7 +63,7 @@ export default function WorkoutLibrary({ exercises = [], locale = 'fr', onStart 
       {selected ? (
         <div className="fit-exercise-detail">
           <div className="fit-detail-top"><button className="fit-back" onClick={() => setSelected(null)}><ArrowLeft size={18}/> Retour à {category?.label || 'Workout'}</button><button className={'fit-save ' + (saved.includes(selected.id) ? 'is-saved' : '')} onClick={() => setSaved((s) => s.includes(selected.id) ? s.filter((id) => id !== selected.id) : [...s, selected.id])} aria-label="Favori"><Bookmark size={19}/></button></div>
-          <div className="fit-detail-media"><div className={`fit-anatomy fit-${category?.art || selected.category}`}><span className="fit-muscle-glow"/></div><button className="fit-play"><Play size={24} fill="currentColor"/></button><span className="fit-media-caption">Démonstration · aperçu</span></div>
+          <div className="fit-detail-media"><img className="fit-anatomy-image" src={'https://api.anatome.dev/generateImage?gender=male&view=front&layers=DC2626:' + (selected.category === 'back' ? 'latissimus' : selected.category === 'legs' ? 'quadriceps' : selected.category === 'glutes' ? 'gluteal' : selected.category === 'abs' ? 'abs' : selected.category === 'shoulders' ? 'deltoids' : selected.category === 'arms' ? 'biceps' : selected.category === 'calves' ? 'calves' : 'chest') + '&output=raw'} alt={'Schéma anatomique des muscles sollicités : ' + selected.muscleGroup} loading="lazy"/>{media?.videos?.male ? <video className="fit-demo-video" controls playsInline preload="metadata" poster={media?.thumbnails?.male}><source src={media.videos.male} type="video/mp4"/>La vidéo ne peut pas être lue.</video> : <a className="fit-video-fallback" href={'https://www.youtube.com/results?search_query=' + encodeURIComponent(selected.name + ' démonstration exercice')} target="_blank" rel="noreferrer"><Play size={20}/> Voir une démonstration vidéo</a>}<span className="fit-media-caption">{media?.videos?.male ? 'Vidéo HD · démonstration' : 'Illustration anatomique · vidéo en recherche'}</span></div>
           <h1>{selected.name}</h1><p className="fit-target"><Target size={17}/> {selected.muscleGroup}</p>
           <div className="fit-tags"><span>▥ {levelLabel(selected.level)}</span><span>⌘ {equipmentLabel(selected.equipment)}</span><span>⚡ Force / Masse</span></div>
           <p className="fit-description">{selected.description || `Un mouvement ciblé pour renforcer ${selected.muscleGroup.toLowerCase()} avec une exécution contrôlée.`}</p>

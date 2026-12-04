@@ -6,6 +6,7 @@ import {
 import exercises from './data/exercises.json';
 import meals from './data/meals.json';
 import ProfileSetup from './components/ProfileSetup.jsx';
+import WorkoutLibrary from './components/WorkoutLibrary.jsx';
 import WorkoutPlayer from './components/WorkoutPlayer.jsx';
 import MealScanner from './components/MealScanner.jsx';
 import WeeklyAgenda, { getDateKey } from './components/WeeklyAgenda.jsx';
@@ -499,25 +500,14 @@ export default function App() {
 
         {page === 'catalog' && (
           <div className="page-content">
-            <PageTitle eyebrow={t('BIBLIOTHÈQUE', locale)} title={t('Bibliothèque d’exercices', locale)} text={t('Consulte les mouvements disponibles dans le prototype.', locale)} />
-            <div className="exercise-list">
-              {exercises.map((rawExercise) => {
-                const exercise = localizeExercise(rawExercise, locale);
-                return (
-                <article className="catalog-card" key={exercise.id}>
-                  <div className="catalog-emoji large">{exercise.type === 'cardio' ? '⚡' : exercise.type === 'core' ? '🧘' : '💪'}</div>
-                  <div className="catalog-details">
-                    <div className="catalog-label">{t(exercise.type.toUpperCase(), locale)}</div>
-                    <h3>{exercise.name}</h3>
-                    <p>{exercise.muscleGroup}</p>
-                    <div className="instructions-inline">
-                      {exercise.instructions.map((step, index) => <p key={index}>{index + 1}. {step}</p>)}
-                    </div>
-                    <span className="tiny-pill">{exercise.equipment.includes('none') ? t('Poids du corps', locale) : t('Matériel', locale)}</span>
-                  </div>
-                </article>
-              ); })}
-            </div>
+            <WorkoutLibrary
+              exercises={exercises}
+              locale={locale}
+              onStart={(exercise) => {
+                setWorkoutMeta({ dateKey: getDateKey(), title: exercise.name, originPage: 'catalog' });
+                setWorkout([exercise]);
+              }}
+            />
           </div>
         )}
 

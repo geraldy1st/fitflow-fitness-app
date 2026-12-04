@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Cloud, LogIn, LogOut, UserPlus } from 'lucide-react';
 import { t } from '../i18n.js';
-import { isSupabaseConfigured, signIn, signOut, signUp } from '../services/supabase.js';
+import { isSupabaseConfigured, signIn, signInWithGoogle, signOut, signUp } from '../services/supabase.js';
 
 export default function AccountAccess({ session, onSession, locale = 'fr' }) {
   const [mode, setMode] = useState('signin');
@@ -64,6 +64,11 @@ export default function AccountAccess({ session, onSession, locale = 'fr' }) {
       ) : (
         <>
           <p className="profile-privacy-intro">{t('Un compte permet de retrouver ton profil personnel sur plusieurs appareils et d’activer un lien de profil public.', locale)}</p>
+          <button type="button" className="fit-google-signin" onClick={() => { try { signInWithGoogle(); } catch (caught) { setError(caught.message || 'Connexion Google impossible.'); } }} disabled={busy}>
+            <span className="fit-google-mark">G</span>
+            Continuer avec Google
+          </button>
+          <div className="fit-auth-divider"><span>ou avec ton e-mail</span></div>
           <div className="cloud-account-tabs">
             <button type="button" className={mode === 'signin' ? 'active' : ''} onClick={() => {setMode('signin');setError('');setNotice('');}}><LogIn size={14}/>{t('Connexion',locale)}</button>
             <button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => {setMode('signup');setError('');setNotice('');}}><UserPlus size={14}/>{t('Créer un compte',locale)}</button>

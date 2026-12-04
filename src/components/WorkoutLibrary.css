@@ -6,3 +6,29 @@
 .fit-video-fallback{min-height:230px;display:flex;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;border-radius:14px;background:linear-gradient(145deg,#263d2b,#101812);color:#c6ff79;font-weight:700;text-decoration:none}
 .fit-media-caption{grid-column:1/-1;color:var(--muted);font-size:12px;text-align:center}
 @media(max-width:600px){.fit-detail-media{grid-template-columns:1fr}.fit-anatomy-image,.fit-demo-video,.fit-video-fallback{height:210px;min-height:210px}.fit-media-caption{grid-column:auto}}
+
+
+/* Temporary media placeholders: exercise names until personal assets are ready */
+.fit-exercise-thumb.fit-text-thumb{
+  display:flex;align-items:center;justify-content:center;
+  padding:12px;text-align:center;border:1px solid var(--border);
+  background:linear-gradient(145deg,#1d2b20,#101812);
+  color:#c6ff79;cursor:pointer;
+}
+.fit-exercise-thumb.fit-text-thumb::before,
+.fit-exercise-thumb.fit-text-thumb::after{content:none}
+.fit-exercise-thumb.fit-text-thumb span{
+  position:relative;z-index:1;font-size:clamp(11px,1.8vw,14px);
+  font-weight:800;line-height:1.25;text-transform:uppercase;
+  letter-spacing:.04em;overflow-wrap:anywhere;
+}
+.fit-detail-media.fit-media-placeholder{
+  display:flex;align-items:center;justify-content:center;min-height:220px;
+  padding:20px;border-radius:20px;overflow:hidden;
+  background:linear-gradient(145deg,#1d2b20,#101812);
+  border:1px solid var(--border);
+}
+.fit-media-title{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:#c6ff79}
+.fit-media-title span{font-size:10px;font-weight:800;letter-spacing:.18em;color:var(--muted)}
+.fit-media-title strong{font-size:clamp(22px,5vw,36px);line-height:1.1;font-weight:850;text-transform:uppercase;overflow-wrap:anywhere}
+.fit-media-title small{font-size:12px;color:var(--muted)}

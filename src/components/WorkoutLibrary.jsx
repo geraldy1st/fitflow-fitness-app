@@ -71,7 +71,7 @@ export default function WorkoutLibrary({ exercises = [], locale = 'fr', onStart 
           </div>
           <button className="fit-add-session" onClick={() => addToSession(selected)}><Plus size={18}/> Ajouter à ma séance</button>
         </div>
-
+      ) : (
         <>
           <div className="fit-library-title"><div><span className="fit-eyebrow">FITFLOW · EXERCICES</span><h1>{category?.label || 'Workout'}</h1><p>{category ? category.description : 'Bibliothèque d’exercices'}</p></div>{category && <button className="fit-back" onClick={() => {setCategory(null);setSearch('');setFilter('Tout')}}><ArrowLeft size={17}/> Toutes catégories</button>}</div>
           {!category && <div className="fit-search"><Search size={19}/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher un exercice…"/></div>}

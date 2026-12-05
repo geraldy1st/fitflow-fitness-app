@@ -54,6 +54,7 @@ export default function App() {
   const [cloudShareUrl, setCloudShareUrl] = useState('');
   const [cloudError, setCloudError] = useState('');
   const [cloudReady, setCloudReady] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
   const sharedUsername = new URLSearchParams(window.location.search).get('profile');
   const locale = profile?.language || 'fr';
   const [page, setPage] = useState('home');
@@ -81,7 +82,7 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    getActiveSession().then((session) => { if (active) setAuthSession(session); });
+    getActiveSession().then((session) => { if (active) { setAuthSession(session); setAuthChecked(true); } }).catch(() => { if (active) setAuthChecked(true); });
     return () => { active = false; };
   }, []);
 
@@ -249,14 +250,15 @@ export default function App() {
       setPage('home');
     }} />;
   }
-  if (!profile && !showWelcomeSetup) return (
+  if (!authChecked) return <div className="fit-auth-loading">FitFlow<span>.</span></div>;
+  if (!authSession && !guestMode && !showWelcomeSetup) return (
     <div className="fit-welcome-screen">
       <div className="fit-welcome-card">
         <div className="fit-welcome-brand"><span className="fit-welcome-mark">F</span> Fit<span>Flow</span></div>
         <div className="fit-welcome-hero"><div className="fit-welcome-orbit">FITNESS <b>·</b> NUTRITION <b>·</b> PROGRESSION</div><h1>Transforme tes objectifs<br/><em>en résultats.</em></h1><p>Ton entraînement. Ta progression. Ton rythme.</p><div className="fit-welcome-glow"/></div>
         <button className="fit-welcome-primary" onClick={() => setShowWelcomeSetup(true)}>Créer mon profil <ArrowUpRight size={18}/></button>
         <div className="fit-welcome-auth"><AccountAccess session={authSession} onSession={handleSessionChange} locale={locale}/></div>
-        <button className="fit-welcome-guest" onClick={() => {setGuestMode(true);localStorage.setItem('fitflow-guest-mode','true');setShowWelcomeSetup(true);}}>Continuer en invité <ArrowUpRight size={16}/></button>
+        <button className="fit-welcome-guest" onClick={() => {setGuestMode(true);localStorage.setItem('fitflow-guest-mode','true');setShowWelcomeSetup(!profile);}}>Continuer en invité <ArrowUpRight size={16}/></button>
         <small>Sans compte · Accès à l’entraînement · Nutrition limitée</small>
       </div>
     </div>
@@ -634,6 +636,14 @@ export default function App() {
 
         {page === 'account' && (
           <div className="page-content"><PageTitle eyebrow={t('COMPTE FITFLOW', locale)} title={t('Connexion et synchronisation', locale)} text={t('Connecte-toi pour sauvegarder et retrouver tes données sur plusieurs appareils.', locale)} /><AccountAccess session={authSession} onSession={handleSessionChange} locale={locale}/>{cloudNotice && <div className="cloud-sync-result">{cloudNotice}</div>}{cloudError && <p className="profile-photo-error">{cloudError}</p>}</div>
+        )}
+
+        {page === 'settings' && (
+          <div className="page-content">
+            <PageTitle eyebrow={t('PARAMÈTRES', locale)} title={t('Paramètres du compte', locale)} text={t('Gère ta connexion et ta session FitFlow.', locale)} />
+            <AccountAccess session={authSession} onSession={handleSessionChange} locale={locale}/>
+            <button className="profile-settings-back" onClick={() => setPage('profile')}>← Retour au profil</button>
+          </div>
         )}
 
         {page === 'profile' && (

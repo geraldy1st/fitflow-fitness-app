@@ -48,6 +48,8 @@ const navItems = [
 export default function App() {
   const [profile, setProfile] = useLocalStorage('fitflow-profile', null);
   const [authSession, setAuthSession] = useState(null);
+  const [guestMode, setGuestMode] = useState(() => localStorage.getItem('fitflow-guest-mode') === 'true');
+  const [showWelcomeSetup, setShowWelcomeSetup] = useState(false);
   const [cloudNotice, setCloudNotice] = useState('');
   const [cloudShareUrl, setCloudShareUrl] = useState('');
   const [cloudError, setCloudError] = useState('');
@@ -165,6 +167,7 @@ export default function App() {
     setCloudNotice('');
     setCloudShareUrl('');
     setAuthSession(nextSession);
+    if (nextSession) { setGuestMode(false); localStorage.removeItem('fitflow-guest-mode'); }
   };
 
   const confirmScannedMeal = (meal) => {
@@ -246,10 +249,22 @@ export default function App() {
       setPage('home');
     }} />;
   }
+  if (!profile && !showWelcomeSetup) return (
+    <div className="fit-welcome-screen">
+      <div className="fit-welcome-card">
+        <div className="fit-welcome-brand"><span className="fit-welcome-mark">F</span> Fit<span>Flow</span></div>
+        <div className="fit-welcome-hero"><div className="fit-welcome-orbit">FITNESS <b>·</b> NUTRITION <b>·</b> PROGRESSION</div><h1>Transforme tes objectifs<br/><em>en résultats.</em></h1><p>Ton entraînement. Ta progression. Ton rythme.</p><div className="fit-welcome-glow"/></div>
+        <button className="fit-welcome-primary" onClick={() => setShowWelcomeSetup(true)}>Créer mon profil <ArrowUpRight size={18}/></button>
+        <div className="fit-welcome-auth"><AccountAccess session={authSession} onSession={handleSessionChange} locale={locale}/></div>
+        <button className="fit-welcome-guest" onClick={() => {setGuestMode(true);localStorage.setItem('fitflow-guest-mode','true');setShowWelcomeSetup(true);}}>Continuer en invité <ArrowUpRight size={16}/></button>
+        <small>Sans compte · Accès à l’entraînement · Nutrition limitée</small>
+      </div>
+    </div>
+  );
   if (!profile) return (
     <div className="setup-wrap setup-first-run">
       <div className="setup-first-run-inner">
-        <AccountAccess session={authSession} onSession={handleSessionChange} locale={locale} />
+        <button className="fit-welcome-back" onClick={() => setShowWelcomeSetup(false)}>← Retour à l’accueil</button>
         <ProfileSetup locale={locale} onSave={setProfile} />
       </div>
     </div>
@@ -511,6 +526,13 @@ export default function App() {
           </div>
         )}
 
+        {page === 'nutrition' && guestMode && !authSession && (
+          <div className="page-content fit-guest-nutrition">
+            <PageTitle eyebrow={t('NUTRITION', locale)} title={t('Un suivi nutritionnel à ton rythme', locale)} text={t('Découvre les repères et idées de repas. Crée un compte gratuit pour enregistrer tes repas et suivre tes macros.', locale)} />
+            <section className="fit-guest-lock-card"><div className="fit-guest-lock-icon"><Apple size={30}/></div><span className="eyebrow">FONCTIONNALITÉ COMPTE</span><h2>Débloque ton suivi nutrition</h2><p>Enregistre tes repas, suis tes calories et tes macros, puis retrouve tes données sur tous tes appareils.</p><button className="primary-btn" onClick={() => setPage('account')}>Créer un compte gratuitement <ArrowUpRight size={16}/></button><button className="fit-guest-later" onClick={() => setPage('home')}>Plus tard</button></section>
+            <section className="meal-list fit-guest-meal-preview">{Array.from({ length: 3 }, (_, index) => meals[index]).map((rawMeal) => {const meal=localizeMeal(rawMeal,locale);return <article className="meal-card" key={meal.id}><div className="meal-info"><small>{t(meal.type,locale).toUpperCase()}</small><h3>{meal.name}</h3><p>{meal.ingredients.join(' · ')}</p></div></article>;})}</section>
+          </div>
+        )}
         {page === 'nutrition' && (
           <div className="page-content">
             <PageTitle eyebrow={t('ALIMENTATION', locale)} title={t('Équilibre au quotidien', locale)} text={t('Idées de repas et repères nutritionnels estimatifs à adapter à tes besoins.', locale)} />
@@ -608,6 +630,10 @@ export default function App() {
             onStartWorkout={startPlannedWorkout}
             onConsumeMeal={consumePlannedMeal}
           />
+        )}
+
+        {page === 'account' && (
+          <div className="page-content"><PageTitle eyebrow={t('COMPTE FITFLOW', locale)} title={t('Connexion et synchronisation', locale)} text={t('Connecte-toi pour sauvegarder et retrouver tes données sur plusieurs appareils.', locale)} /><AccountAccess session={authSession} onSession={handleSessionChange} locale={locale}/>{cloudNotice && <div className="cloud-sync-result">{cloudNotice}</div>}{cloudError && <p className="profile-photo-error">{cloudError}</p>}</div>
         )}
 
         {page === 'profile' && (

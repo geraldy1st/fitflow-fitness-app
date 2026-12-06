@@ -31,6 +31,7 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
   const whistleAudioRef = useRef(null);
   const audioContextRef = useRef(null);
   const autoStartNextRef = useRef(false);
+  const preparationStartedRef = useRef(false);
   const handledExpiryRef = useRef('');
   const previousRemainingRef = useRef(null);
 
@@ -333,10 +334,12 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
   }, [customSoundUrl]);
 
   useEffect(() => {
-    const initialTimerSeconds = index === 0 ? preparationSeconds : (isTabataMode ? tabataWorkSeconds : (exercise.restSeconds || 60));
+    const shouldStartPreparation = index === 0 && !preparationStartedRef.current;
+    const initialTimerSeconds = shouldStartPreparation ? preparationSeconds : (isTabataMode ? tabataWorkSeconds : (exercise.restSeconds || 60));
     timer.reset(initialTimerSeconds);
     previousRemainingRef.current = initialTimerSeconds;
-    if (index === 0) {
+    if (shouldStartPreparation) {
+      preparationStartedRef.current = true;
       setWorkoutPhase('preparation');
       timer.start(preparationSeconds);
       speak(t('Préparation. Premier exercice : ', locale) + localizeExercise(workout[0], locale).name);

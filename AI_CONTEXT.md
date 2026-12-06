@@ -327,3 +327,15 @@ Séances partagées :
 - Décision produit confirmée : option 2. Tabata alterne automatiquement WORK et REST ; le mode manuel n'a pas de chronomètre de travail, affiche WORK et attend le bouton de validation de série ; après validation, REST est chronométré puis WORK réapparaît. En français, le libellé de phase est WORK puis REPOS ; en anglais WORK/REST.
 - L'estimation manuelle est volontairement limitée au temps de repos restant, puisque le temps d'effort manuel n'est pas mesuré. En Tabata, l'estimation utilise les durées des intervalles et les séries restantes.
 - À valider : build Vite, rendu mobile (320 px et hauteurs réduites), cycle manuel WORK → REST → WORK, pause/reprise et skip REST, cycle Tabata WORK/REST, temps estimé, fenêtre de démonstration et navigation accueil/agenda.
+
+
+## 15. Étape 2 — phase de préparation initiale (6 décembre 2026)
+
+- Première modification de code réalisée sur la branche `feat/workout-preparation-phase`, sans publication sur GitHub Pages.
+- `src/components/WorkoutPlayer.jsx` initialise désormais le lecteur classique avec une phase de préparation de 15 secondes, uniquement au démarrage du premier exercice.
+- Le lecteur affiche « PRÉPARATION » (et les équivalents anglais/espagnols) et propose pause/reprise pendant cette phase.
+- À la fin du compte à rebours, le lecteur passe à l’état de travail manuel : les exercices classiques restent basés sur les répétitions à valider et le repos chronométré entre séries, sans minuterie d’effort imposée.
+- Le guidage vocal annonce la préparation et le nom du premier exercice si la voix est activée ; un signal sonore est émis à la fin de la préparation si les alertes sonores sont activées.
+- Les transitions Tabata et le contrat de sauvegarde `onFinish` n’ont pas été intentionnellement modifiés.
+- Validation locale du build non effectuée : l’environnement d’exécution n’a pas pu résoudre github.com pour cloner le dépôt. À vérifier par GitHub Actions/installation locale avant fusion.
+- Étape suivante : vérifier la phase de préparation dans GitHub Actions, puis compléter les transitions/contrôles et tests mobile avant fusion et déploiement.

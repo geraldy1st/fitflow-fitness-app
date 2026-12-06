@@ -18,6 +18,8 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
   const [instructionsOpen, setInstructionsOpen] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
   const [manualPhase, setManualPhase] = useState('work');
+  const [workoutPhase, setWorkoutPhase] = useState('preparation');
+  const preparationSeconds = 15;
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const [tabataPhase, setTabataPhase] = useState('idle');
@@ -157,6 +159,7 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
     setInstructionsOpen(false);
     setDemoOpen(false);
     setManualPhase('work');
+    setWorkoutPhase('work');
     setIndex(nextIndex);
     setImageFailed(false);
     handledExpiryRef.current = '';
@@ -330,8 +333,16 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
   }, [customSoundUrl]);
 
   useEffect(() => {
-    timer.reset(isTabataMode ? tabataWorkSeconds : (exercise.restSeconds || 60));
-    previousRemainingRef.current = isTabataMode ? tabataWorkSeconds : (exercise.restSeconds || 60);
+    const initialTimerSeconds = isTabataMode ? tabataWorkSeconds : (index === 0 ? preparationSeconds : (exercise.restSeconds || 60));
+    timer.reset(initialTimerSeconds);
+    previousRemainingRef.current = initialTimerSeconds;
+    if (index === 0 && !isTabataMode) {
+      setWorkoutPhase('preparation');
+      timer.start(preparationSeconds);
+      speak(t('Préparation. Premier exercice : ', locale) + localizeExercise(workout[0], locale).name);
+    } else {
+      setWorkoutPhase('work');
+    }
     if (autoStartNextRef.current && isTabataMode) {
       autoStartNextRef.current = false;
       timer.start(tabataWorkSeconds);
@@ -373,7 +384,13 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
 
   useEffect(() => {
     const previous = previousRemainingRef.current;
-    if (!isTabataMode && previous !== null && previous > 0 && timer.remaining === 0) {
+    if (!isTabataMode && workoutPhase === 'preparation' && previous !== null && previous > 0 && timer.remaining === 0) {
+      setWorkoutPhase('work');
+      timer.reset(exercise.restSeconds || 60);
+      previousRemainingRef.current = exercise.restSeconds || 60;
+      playWhistle('end');
+      speak(t('Préparation terminée. À toi de jouer.', locale));
+    } else if (!isTabataMode && workoutPhase === 'work' && manualPhase === 'rest' && previous !== null && previous > 0 && timer.remaining === 0) {
       setManualPhase('work');
       playWhistle('end');
       speak(t('Repos terminé. À toi de jouer.', locale));
@@ -382,7 +399,7 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
       speak(t('Plus que dix secondes.', locale));
     }
     previousRemainingRef.current = timer.remaining;
-  }, [timer.remaining, timer.running, isTabataMode, soundEnabled, voiceEnabled, locale]);
+  }, [timer.remaining, timer.running, isTabataMode, workoutPhase, manualPhase, soundEnabled, voiceEnabled, locale]);
 
   useEffect(() => {
     if (!isTabataMode || timer.running || timer.remaining !== 0 || !['work', 'rest'].includes(tabataPhase)) return;
@@ -428,15 +445,15 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
       : t('EXERCICE SUIVANT', locale);
   const timerWord = isTabataMode
     ? (tabataPhase === 'rest' ? 'REST' : 'WORK')
-    : (manualPhase === 'rest' ? 'REST' : 'WORK');
+    : workoutPhase === 'preparation' ? 'PREPARATION' : (manualPhase === 'rest' ? 'REST' : 'WORK');
   const phaseLabel = locale === 'fr'
-    ? (timerWord === 'WORK' ? 'WORK' : 'REPOS')
+    ? (timerWord === 'PREPARATION' ? 'PRÉPARATION' : timerWord === 'WORK' ? 'WORK' : 'REPOS')
     : locale === 'es'
-      ? (timerWord === 'WORK' ? 'TRABAJO' : 'DESCANSO')
+      ? (timerWord === 'PREPARATION' ? 'PREPARACIÓN' : timerWord === 'WORK' ? 'TRABAJO' : 'DESCANSO')
       : timerWord;
   const timerDuration = isTabataMode
     ? (tabataPhase === 'rest' ? tabataRestSeconds : tabataWorkSeconds)
-    : (manualPhase === 'rest' ? (exercise.restSeconds || 60) : 0);
+    : workoutPhase === 'preparation' ? preparationSeconds : (manualPhase === 'rest' ? (exercise.restSeconds || 60) : 0);
   const timerProgress = timerDuration > 0
     ? Math.max(0, Math.min(1, 1 - (timer.remaining / timerDuration)))
     : 0;
@@ -528,7 +545,7 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
           </svg>
           <div className="timer-ring-content">
             <div className="timer-display" aria-live="off">
-              {isTabataMode ? format(timer.remaining) : manualPhase === 'rest' ? format(timer.remaining) : '00:00'}
+              {isTabataMode || workoutPhase === 'preparation' || manualPhase === 'rest' ? format(timer.remaining) : '00:00'}
             </div>
             {isTabataMode ? (
               <div className="timer-ring-action">
@@ -543,6 +560,16 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
                     {timer.running ? t('Pause', locale) : t('Reprendre', locale)}
                   </button>
                 )}
+              </div>
+            ) : workoutPhase === 'preparation' ? (
+              <div className="timer-ring-action">
+                <button className="timer-ring-button" onClick={() => {
+                  if (timer.running) timer.pause();
+                  else { unlockAudio(); timer.start(); }
+                }}>
+                  {timer.running ? <Pause size={15} /> : <Play size={15} />}
+                  {timer.running ? t('Pause', locale) : t('Reprendre', locale)}
+                </button>
               </div>
             ) : manualPhase === 'rest' ? (
               <div className="timer-ring-action timer-ring-rest-controls">

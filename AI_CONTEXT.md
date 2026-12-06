@@ -1,7 +1,7 @@
 # FitFlow — AI project context
 
 > Document de continuité pour les assistants IA qui contribuent au dépôt.  
-> Dernière mise à jour : 30 novembre 2026.  
+> Dernière mise à jour : 6 décembre 2026.  
 > Le code du dépôt reste la source de vérité : ce document est un résumé de travail et peut devenir obsolète.
 
 ## 1. Mission du projet
@@ -205,6 +205,122 @@ Le socle de cette évolution a été fusionné via la [PR #3](https://github.com
 
 
 ## 11. Ajustement des références visuelles Accueil et Chronomètre (1 décembre 2026)
+
+- La maquette mobile de référence fournie par l'utilisateur précise l'accueil : photo ronde, message personnalisé, notification, période hebdomadaire, carte Workout Overview avec progression circulaire, indicateurs, barre de progression et bouton Start Now. La version FitFlow utilise les données réelles : séances planifiées/terminées, minutes enregistrées et progression des séances hebdomadaires. Les boutons notification/période ouvrent l'agenda.
+- Le chronomètre reprend la référence Tabata : en-tête, titre de phase grand, nom de l'exercice cliquable juste sous WORK/REPOS, anneau circulaire autour du compte à rebours, contrôle Pause, statistiques séries/exercices/temps restant estimé. La démonstration s'ouvre dans une fenêtre superposée et se ferme avec la coche.
+- Décision produit confirmée : option 2. Tabata alterne automatiquement WORK et REST ; le mode manuel n'a pas de chronomètre de travail, affiche WORK et attend le bouton de validation de série ; après validation, REST est chronométré puis WORK réapparaît. En français, le libellé de phase est WORK puis REPOS ; en anglais WORK/REST.
+- L'estimation manuelle est volontairement limitée au temps de repos restant, puisque le temps d'effort manuel n'est pas mesuré. En Tabata, l'estimation utilise les durées des intervalles et les séries restantes.
+- À valider : build Vite, rendu mobile (320 px et hauteurs réduites), cycle manuel WORK → REST → WORK, pause/reprise et skip REST, cycle Tabata WORK/REST, temps estimé, fenêtre de démonstration et navigation accueil/agenda.
+
+## 12. Feuille de route produit validée en conversation — 6 décembre 2026
+
+**Statut général :** les décisions UX/fonctionnelles ci-dessous ont été validées par l'utilisateur avant le développement. Elles décrivent le comportement attendu, pas des fonctionnalités déjà implémentées. Avant de coder, auditer les fichiers concernés et vérifier ce qui existe déjà. Conserver les fonctionnalités en place et les contrats de données/callbacks. Développer progressivement, tester localement sur téléphone avant publication.
+
+### Étape 1 — Audit de l'application existante
+- Faire l'inventaire du code et des fonctionnalités déjà présentes : authentification/connexion Google et invité, profil, lecteur de workout et timer, catalogue d'exercices, agenda/suivi hebdomadaire, paramètres, Supabase et persistance.
+- Repérer les écarts entre l'existant et les décisions ci-dessous.
+- Ne pas déclarer une fonctionnalité présente sans l'avoir vérifiée dans le code.
+
+### Étape 2 — Lecteur et enchaînement automatique des entraînements
+- Préparation de **15 secondes une seule fois au début de la séance**, avant le premier exercice ; guidage vocal facultatif annonçant le nom de l'exercice et sa durée estimée.
+- Les phases doivent s'enchaîner automatiquement : préparation, travail, récupération, séries/exercices suivants et fin de séance ; pas d'obligation de toucher « Série terminée » pour faire avancer les modes chronométrés.
+- Les exercices prescrits en répétitions doivent rester compatibles avec l'exécution réelle ; les exercices chronométrés ont un temps de travail configurable.
+- Repos classique par défaut : **60 secondes**.
+- Pause/reprise à tout moment ; possibilité d'ajouter du temps en cours de phase.
+- Pendant le repos, ajustement rapide par pas de **+5 / −5 secondes**, disponible à tout moment.
+- Tabata standard : **20 secondes de travail, 10 secondes de repos, 8 cycles/répétitions** par défaut (4 minutes d'intervalles, hors préparation). Les transitions sont automatiques.
+- Les paramètres Tabata peuvent être personnalisés pour créer un format personnel.
+
+### Étape 3 — Réglages du chronomètre et séances personnalisées
+Architecture UX à trois niveaux :
+1. **Lecteur :** contrôles rapides et ajustements immédiats sans quitter la séance ; ils n'écrasent pas les préférences générales.
+2. **Séance personnalisée :** paramètres précis sauvegardés avec le programme.
+3. **Paramètres > Chronomètre :** préférences globales servant de valeurs par défaut.
+
+Préférences générales proposées :
+- Préparation par défaut : 15 s.
+- Repos classique : 60 s.
+- Tabata travail/repos/cycles : 20 s / 10 s / 8.
+- Travail chronométré par défaut : à définir selon les besoins du catalogue ou à choisir lors de la création.
+- Guidage vocal et signal sonore activables/désactivables ; son de fin configurable, sifflet football préféré comme valeur initiale.
+
+Séances personnalisées :
+- Jusqu'à **10 séances personnalisées par utilisateur**.
+- Chaque séance comprend un nom, temps de préparation, liste d'exercices choisis, temps de travail, temps de récupération et nombre de séries/répétitions pour chaque exercice.
+- Réorganisation de l'ordre des exercices par **glisser-déposer**, avec interaction adaptée au tactile (poignée visible recommandée).
+- Créer, modifier, dupliquer, supprimer et lancer une séance.
+- Les paramètres propres à une séance sont sauvegardés avec elle.
+
+### Étape 4 — « Démarrer maintenant » et génération intelligente de séances
+- Page de choix de type d'entraînement, avec quatre options : **Full Body**, **Muscle ciblé**, **Séance personnalisée**, **Tabata**.
+- Full Body et Muscle ciblé : FitFlow génère automatiquement une proposition selon le profil/niveau sportif et le groupe musculaire demandé.
+- Nombre de séries proposé selon le niveau : valeurs de départ suggérées **débutant 2, intermédiaire 3, avancé 4** par exercice ; à ajuster selon la logique sportive et le catalogue.
+- Avant le démarrage, l'utilisateur voit le récapitulatif et peut modifier/composer librement la séance : ajouter, supprimer, remplacer des exercices, réordonner par glisser-déposer, modifier séries et durées.
+- Bouton de confirmation « Commencer l'entraînement » ; puis préparation de 15 s et lecteur.
+- Séance personnalisée : choisir parmi les programmes enregistrés et démarrer ou modifier.
+- Tabata : format standard ou paramètres personnalisés, choix d'exercices avant lancement.
+
+### Étape 5 — Suivi hebdomadaire et planning sportif uniquement
+- Le bloc **Suivi hebdomadaire** doit se trouver au-dessus du planning de la semaine.
+- Supprimer la flèche en haut à droite du bloc de suivi.
+- Afficher uniquement le suivi sportif : séances planifiées/créées par l'utilisateur, séances terminées, jours de repos et progression. **Ne pas intégrer repas, calories ni macros dans le planning hebdomadaire** ; la nutrition reste dans son onglet dédié pour éviter une vue surchargée.
+- Planning lundi-dimanche, planification anticipée et modification/déplacement des séances futures.
+- Distinguer visuellement séance planifiée, séance terminée et jour de repos.
+- À la fin d'un workout, mettre à jour la jauge et les statistiques, avec animation subtile de zoom d'environ 5 px puis retour à la normale.
+- Le suivi porte sur les séances sportives prévues/réalisées par l'utilisateur.
+
+### Étape 6 — Profils sociaux, abonnements et partage de programmes
+Profil social :
+- Photo, nom/pseudo, biographie, sports, statistiques, compteurs abonnés/abonnements et réseaux sociaux selon les choix de confidentialité.
+- Recherche/découverte d'utilisateurs par nom ou username.
+- Suivre/se désabonner ; compteurs et listes doivent se mettre à jour correctement.
+- Les relations sociales doivent être persistées et synchronisées avec Supabase.
+
+Confidentialité et demandes :
+- Profil public ou privé, avec contrôle des informations visibles.
+- Pour un profil privé, **demande d'abonnement avec acceptation/refus manuel** par le propriétaire du profil ; ne pas accepter automatiquement.
+- Les informations réservées d'un profil privé ne sont accessibles qu'aux abonnés acceptés.
+
+Séances partagées :
+- Les séances créées par un utilisateur peuvent apparaître sur son profil social.
+- Chaque séance a son propre statut **publique ou privée** ; les séances privées restent dans l'espace du créateur, les publiques sont visibles sur son profil.
+- Un abonné peut enregistrer/copier une séance publique dans son espace « Mes séances personnalisées ».
+- La séance enregistrée devient une **copie indépendante** : les modifications/suppressions de l'original ne changent pas la copie existante.
+- Conserver l'attribution/nom du créateur d'origine pour créditer l'auteur et pouvoir retrouver son profil.
+- Prévoir les règles de confidentialité et de permission côté base de données (Supabase/RLS), pas seulement masquer l'interface.
+
+### Étape 7 — Profil, paramètres, compte et photo
+- Page Profil social/sportif séparée de la page de réglages.
+- Bouton **⚙️ Paramètres** en haut à droite du profil ; la barre de navigation principale reste inchangée.
+- Paramètres regroupés par rubriques : Compte/authentification, Chronomètre, Confidentialité, Apparence (clair/sombre/système), Langue (français/anglais/espagnol), Sécurité/données et suppression du compte.
+- Mode invité : peut accéder aux paramètres et modifier ses préférences locales ; inviter à créer un compte pour synchroniser/conserver les données sur plusieurs appareils.
+- Gestion du compte et déconnexion accessibles depuis les paramètres ; vérifier l'intégration avec l'authentification existante.
+- Éditeur photo : sélection depuis le téléphone, aperçu, déplacement, zoom, aperçu avatar circulaire, annuler/confirmer. Synchronisation de la photo pour les comptes connectés via Supabase Storage, après audit de la solution actuelle.
+
+### Étape 8 — Validation, test mobile-first et publication
+- Avant déploiement : audit global de la réalisation des étapes 1–7, vérifier les régressions et les parcours complets.
+- Tester en priorité smartphone Android portrait, puis paysage, tailles réduites (au moins 320 px), et desktop/tablette.
+- Vérifier cibles tactiles, lisibilité du timer à distance, lecteur sans scroll, glisser-déposer tactile, chargement, persistance après fermeture/rechargement.
+- Tests fonctionnels : auth Google/compte/invité ; génération et édition des séances ; Tabata et transitions auto ; pause/ajustements ; 10 programmes ; planning sportif ; profils publics/privés ; demandes manuelles ; recherche/follow ; partage et copie indépendante des séances ; paramètres et recadrage photo ; synchronisation Supabase.
+- Exécuter `npm run build`, inspecter les résultats GitHub Actions et tester localement sur téléphone via réseau Wi-Fi avant publication.
+- **Ne pas publier chaque petite modification.** Publier seulement après validation d'une étape majeure ou d'une version stable ; vérifier le workflow et la version GitHub Pages avant de déclarer le déploiement terminé.
+
+### Prochaines actions
+1. Lire `AI_CONTEXT.md` et `README.md` au début du prochain chat.
+2. Auditer le code actuel des éléments concernés et confirmer l'état réel.
+3. Commencer l'implémentation progressive, avec l'étape 2 (lecteur et timer) après validation du temps de travail chronométré classique si ce choix reste nécessaire.
+4. Mettre à jour ce document après chaque étape avec les fichiers modifiés, décisions, tests, état (local/branche/merge/déployé) et suite à donner.
+
+## 13. Refonte accueil, agenda liste et lecteur WORK/REST (1 décembre 2026)
+
+- **Accueil et profil :** ajout d'une photo de profil carrée recadrée automatiquement en 480 × 480, compressée en JPEG côté navigateur et conservée dans le profil LocalStorage. Affichage en avatar circulaire sur l'accueil et dans la barre supérieure. La photo peut être remplacée ou supprimée depuis le profil. Aucun envoi vers un serveur.
+- **Agenda :** les deux groupes « Planning prévu » et « Réalisé / consommé » sont conservés avec leurs compteurs, mais les événements sont désormais affichés sous forme de listes verticales compactes avec heure/statut à gauche et détail à droite. Les repas réalisés conservent leurs kcal et macros ; les séances gardent le résumé des séries.
+- **Lecteur d'entraînement :** priorité visuelle au chronomètre ; affichage permanent de WORK ou REST, en mode manuel comme en Tabata. En manuel, WORK correspond à la phase d'exécution et REST au compte à rebours après validation d'une série. En Tabata, les phases restent automatiques. Le nom de l'exercice est placé sous le chronomètre et ouvre une fenêtre de démonstration ; la fenêtre se ferme avec une coche en haut à droite.
+- **Préservation :** le contrat onFinish, les données de séries, le calcul du timer, les sons, le guidage vocal et le passage automatique Tabata restent en place. Les images/vidéos de démonstration ne sont visibles que si imageUrl, videoUrl ou demoUrl est renseigné dans le catalogue ; le catalogue actuel ne contient pas encore de médias pour la plupart des exercices, donc le fallback pictogramme reste utile.
+- **À valider :** build Vite, rendu responsive sur 320 px et téléphone, sélection/suppression de photo, transitions WORK → REST → WORK en manuel, transitions Tabata et fermeture de la modale avec la coche.
+
+
+## 14. Ajustement des références visuelles Accueil et Chronomètre (1 décembre 2026)
 
 - La maquette mobile de référence fournie par l'utilisateur précise l'accueil : photo ronde, message personnalisé, notification, période hebdomadaire, carte Workout Overview avec progression circulaire, indicateurs, barre de progression et bouton Start Now. La version FitFlow utilise les données réelles : séances planifiées/terminées, minutes enregistrées et progression des séances hebdomadaires. Les boutons notification/période ouvrent l'agenda.
 - Le chronomètre reprend la référence Tabata : en-tête, titre de phase grand, nom de l'exercice cliquable juste sous WORK/REPOS, anneau circulaire autour du compte à rebours, contrôle Pause, statistiques séries/exercices/temps restant estimé. La démonstration s'ouvre dans une fenêtre superposée et se ferme avec la coche.

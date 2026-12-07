@@ -100,7 +100,21 @@ async function restoreOAuthSessionFromUrl() {
 
 export async function getActiveSession() {
   if (!isSupabaseConfigured) return null;
-  const session = readSession();
+
+  // Supabase's implicit OAuth flow returns access/refresh tokens in the URL hash.
+  // Restore that session before rendering the welcome/login screen, otherwise a
+  // successful Google redirect is mistaken for an unauthenticated visit.
+  let oauthSession = null;
+  try {
+    oauthSession = await restoreOAuthSessionFromUrl();
+  } catch {
+    // Remove failed/expired OAuth credentials from the address bar and fall
+    // back to a previously persisted session, if one is still valid.
+    if (window.location.hash) {
+      window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+    }
+  }
+  const session = oauthSession || readSession();
   if (!session?.refresh_token) return null;
   if ((session.expires_at || 0) > Math.floor(Date.now() / 1000) + 60) return session;
   try {

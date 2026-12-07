@@ -640,7 +640,7 @@ export default function App() {
 
         {page === 'settings' && (
           <div className="page-content">
-            <PageTitle eyebrow={t('PARAMÈTRES', locale)} title={t('Paramètres du compte', locale)} text={t('Gère ta connexion et ta session FitFlow.', locale)} />
+            <PageTitle eyebrow={t('PARAMÈTRES', locale)} title={t('Compte et préférences', locale)} text={t('Gère ta connexion, ta synchronisation et tes préférences FitFlow.', locale)} />
             <AccountAccess session={authSession} onSession={handleSessionChange} locale={locale}/>
             <button className="profile-settings-back" onClick={() => setPage('profile')}>← Retour au profil</button>
           </div>
@@ -649,7 +649,6 @@ export default function App() {
         {page === 'profile' && (
           <div className="page-content">
             <PageTitle eyebrow={t('TON PROFIL', locale)} title={t('Paramètres personnels', locale)} text={t('Modifie tes informations et tes préférences.', locale)} />
-            <AccountAccess session={authSession} onSession={handleSessionChange} locale={locale} />
             {cloudNotice && <div className="cloud-sync-result" role="status">{cloudNotice}{cloudShareUrl && <a href={cloudShareUrl} target="_blank" rel="noreferrer">Voir mon profil partagé ↗</a>}</div>}
             {cloudError && <p className="profile-photo-error" role="alert">{cloudError}</p>}
             <ProfileSetup locale={locale} initialProfile={profile} onSave={async (nextProfile) => { await handleProfileSave(nextProfile); setPage('home'); }} />

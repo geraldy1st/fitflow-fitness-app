@@ -453,8 +453,10 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
     : locale === 'es'
       ? (timerWord === 'WORK' ? 'TRABAJO' : 'DESCANSO')
       : timerWord;
-  const timerDuration = isTabataMode
-    ? (tabataPhase === 'rest' ? tabataRestSeconds : tabataWorkSeconds)
+  const timerDuration = preparationPhase === 'countdown'
+    ? 15
+    : isTabataMode
+      ? (tabataPhase === 'rest' ? tabataRestSeconds : tabataWorkSeconds)
     : (manualPhase === 'rest' ? (exercise.restSeconds || 60) : 0);
   const timerProgress = timerDuration > 0
     ? Math.max(0, Math.min(1, 1 - (timer.remaining / timerDuration)))
@@ -547,7 +549,7 @@ export default function WorkoutPlayer({ workout, profile, onUpdateProfile, local
           </svg>
           <div className="timer-ring-content">
             <div className="timer-display" aria-live="off">
-              {isTabataMode ? format(timer.remaining) : manualPhase === 'rest' ? format(timer.remaining) : '00:00'}
+              {preparationPhase === 'countdown' || isTabataMode ? format(timer.remaining) : manualPhase === 'rest' ? format(timer.remaining) : '00:00'}
             </div>
             {preparationPhase === 'ready' ? (
               <div className="timer-ring-action">

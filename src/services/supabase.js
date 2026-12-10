@@ -100,6 +100,13 @@ async function restoreOAuthSessionFromUrl() {
 
 export async function getActiveSession() {
   if (!isSupabaseConfigured) return null;
+
+  // Supabase returns the Google OAuth tokens in the URL hash after redirecting
+  // back to the app. Restore and persist that session before checking LocalStorage,
+  // otherwise the user is incorrectly sent back to the welcome/login screen.
+  const oauthSession = await restoreOAuthSessionFromUrl();
+  if (oauthSession) return oauthSession;
+
   const session = readSession();
   if (!session?.refresh_token) return null;
   if ((session.expires_at || 0) > Math.floor(Date.now() / 1000) + 60) return session;

@@ -9,7 +9,7 @@
 FitFlow est une application web mobile-first de fitness et de nutrition. L'objectif produit est de proposer une expérience simple et motivante pour organiser les entraînements, suivre les séries réellement effectuées et journaliser les repas.
 
 - Dépôt : https://github.com/geraldy1st/fitflow-fitness-app
-- Application publiée : https://geraldy1st.github.io/fitflow-fitness-app/
+- Application principale publiée : https://fitflow99.netlify.app/ ; miroir GitHub Pages : https://geraldy1st.github.io/fitflow-fitness-app/.
 - Langue de l'interface : français.
 - Cible principale : téléphone, avec une expérience adaptée à l'ordinateur.
 - Direction visuelle : fond sombre vert/noir, accent vert lime (#b8f35a), typographies DM Sans et Space Grotesk, composants arrondis et contrastés.
@@ -21,8 +21,9 @@ FitFlow est une application web mobile-first de fitness et de nutrition. L'objec
 - JavaScript (ES modules), CSS global dans `src/index.css`.
 - Lucide React pour les icônes.
 - Persistance prototype principalement dans le navigateur via LocalStorage.
-- Déploiement GitHub Pages par GitHub Actions.
-- Base Vite configurée pour le chemin GitHub Pages : `/fitflow-fitness-app/`.
+- Déploiement Netlify à la racine du domaine, configuré dans `netlify.toml`.
+- Miroir GitHub Pages par GitHub Actions, avec `VITE_BASE_PATH=/fitflow-fitness-app/`.
+- Vite utilise `/` par défaut (Netlify/local) et le workflow Pages définit explicitement le chemin de projet.
 
 Commandes usuelles :
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Cloud, LogIn, LogOut, UserPlus } from 'lucide-react';
 import { t } from '../i18n.js';
-import { isSupabaseConfigured, signIn, signInWithGoogle, signOut, signUp } from '../services/supabase.js';
+import { isSupabaseConfigured, signIn, signInWithGoogle, signOut, signUp, supabaseConfigStatus } from '../services/supabase.js';
 
 export default function AccountAccess({ session, onSession, locale = 'fr' }) {
   const [mode, setMode] = useState('signin');
@@ -46,8 +46,11 @@ export default function AccountAccess({ session, onSession, locale = 'fr' }) {
       {!isSupabaseConfigured ? (
         <div className="cloud-setup-note">
           <strong>{t('Synchronisation cloud en attente', locale)}</strong>
-          <p>{t('La base de données est prête. Ajoute les deux variables publiques Supabase dans GitHub Actions pour activer les comptes et les profils partageables.', locale)}</p>
+          <p>{t('Ajoute les variables publiques Supabase dans les variables d’environnement Netlify, avec le scope Builds et les contextes de déploiement utilisés, pour activer les comptes et les profils partageables.', locale)}</p>
           <small>VITE_SUPABASE_URL · VITE_SUPABASE_PUBLISHABLE_KEY</small>
+          <small className="cloud-config-diagnostic" role="status" aria-label="Diagnostic de configuration Supabase">
+            VITE_SUPABASE_URL présente : {String(supabaseConfigStatus.urlPresent)} · VITE_SUPABASE_PUBLISHABLE_KEY présente : {String(supabaseConfigStatus.publishableKeyPresent)}
+          </small>
           <p>{t('Ne partage jamais une clé secret ou service_role : seule la clé publishable est utilisée dans le navigateur.', locale)}</p>
         </div>
       ) : session ? (

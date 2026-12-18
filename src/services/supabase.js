@@ -1,10 +1,12 @@
 import { createGoogleAuthorizeUrl, getOAuthRedirectUrl, resolveActiveSession, restoreOAuthSession } from './oauthFlow.js';
+import { getSupabaseConfigStatus, hasCompleteSupabaseConfig } from './supabaseConfig.js';
 
-const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
-const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '';
+const SUPABASE_URL = String(import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/$/, '');
+const SUPABASE_KEY = String(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '').trim();
 const SESSION_KEY = 'fitflow-auth-session';
 
-export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_KEY);
+export const supabaseConfigStatus = getSupabaseConfigStatus(SUPABASE_URL, SUPABASE_KEY);
+export const isSupabaseConfigured = hasCompleteSupabaseConfig(supabaseConfigStatus);
 
 function getErrorMessage(payload, fallback) {
   return payload?.msg || payload?.message || payload?.error_description || payload?.error || fallback;

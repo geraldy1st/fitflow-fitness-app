@@ -1,3 +1,5 @@
+import { createGoogleAuthorizeUrl, getOAuthRedirectUrl, resolveActiveSession, restoreOAuthSession } from './oauthFlow.js';
+
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '';
 const SESSION_KEY = 'fitflow-auth-session';
@@ -50,7 +52,7 @@ async function authRequest(path, body, session = null) {
 }
 
 export async function signUp(email, password) {
-  const emailRedirectTo = `${window.location.origin}${window.location.pathname}`;
+  const emailRedirectTo = getOAuthRedirectUrl(window.location);
   const data = await authRequest('signup', { email: email.trim(), password, options: { emailRedirectTo } });
   return data.access_token ? persistSession(data) : null;
 }
@@ -69,54 +71,35 @@ export async function signOut(session) {
 
 export function signInWithGoogle() {
   if (!isSupabaseConfigured) throw new Error('Supabase n’est pas encore configuré.');
-  const redirectTo = `${window.location.origin}${window.location.pathname}`;
-  const url = new URL(`${SUPABASE_URL}/auth/v1/authorize`);
-  url.searchParams.set('provider', 'google');
-  url.searchParams.set('redirect_to', redirectTo);
-  url.searchParams.set('prompt', 'select_account');
-  window.location.assign(url.toString());
+  const redirectTo = getOAuthRedirectUrl(window.location);
+  window.location.assign(createGoogleAuthorizeUrl(SUPABASE_URL, redirectTo));
 }
 
 async function restoreOAuthSessionFromUrl() {
-  const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-  const accessToken = params.get('access_token');
-  const refreshToken = params.get('refresh_token');
-  if (!accessToken || !refreshToken) return null;
-
-  // Remove OAuth tokens from the address bar as soon as they have been read.
-  window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
-  const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}` }
-  });
-  const user = await parseResponse(response);
-  return persistSession({
-    access_token: accessToken,
-    refresh_token: refreshToken,
-    token_type: params.get('token_type') || 'bearer',
-    expires_in: Number(params.get('expires_in')) || 3600,
-    user
+  return restoreOAuthSession({
+    hash: window.location.hash,
+    // Remove OAuth tokens from the address bar as soon as they have been read.
+    clearCallback: () => window.history.replaceState({}, document.title, window.location.pathname + window.location.search),
+    fetchUser: async (accessToken) => {
+      const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${accessToken}` }
+      });
+      return parseResponse(response);
+    },
+    persistSession
   });
 }
 
 export async function getActiveSession() {
-  if (!isSupabaseConfigured) return null;
-
-  // Supabase returns the Google OAuth tokens in the URL hash after redirecting
-  // back to the app. Restore and persist that session before checking LocalStorage,
-  // otherwise the user is incorrectly sent back to the welcome/login screen.
-  const oauthSession = await restoreOAuthSessionFromUrl();
-  if (oauthSession) return oauthSession;
-
-  const session = readSession();
-  if (!session?.refresh_token) return null;
-  if ((session.expires_at || 0) > Math.floor(Date.now() / 1000) + 60) return session;
-  try {
-    const refreshed = await authRequest('token?grant_type=refresh_token', { refresh_token: session.refresh_token });
-    return persistSession(refreshed);
-  } catch {
-    localStorage.removeItem(SESSION_KEY);
-    return null;
-  }
+  // Restore callback tokens first, then recognize or refresh a persisted session.
+  return resolveActiveSession({
+    configured: isSupabaseConfigured,
+    restoreCallback: restoreOAuthSessionFromUrl,
+    readSession,
+    refreshSession: (refreshToken) => authRequest('token?grant_type=refresh_token', { refresh_token: refreshToken }),
+    persistSession,
+    clearSession: () => localStorage.removeItem(SESSION_KEY)
+  });
 }
 
 async function restRequest(path, { method = 'GET', session = null, body, prefer } = {}) {

@@ -32,6 +32,7 @@ jobs:
 
       - name: Build Vite app
         env:
+          VITE_BASE_PATH: /fitflow-fitness-app/
           VITE_MEAL_ANALYSIS_URL: ${{ vars.VITE_MEAL_ANALYSIS_URL }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}

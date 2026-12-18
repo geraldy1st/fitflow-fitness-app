@@ -61,7 +61,12 @@ The OpenAI key stays in Supabase Edge Function secrets. The image is resized in 
 
 ## Deployment
 
-The production site is published with GitHub Actions from the Vite `dist` directory. GitHub Pages source should be set to **GitHub Actions** in repository Settings → Pages.
+FitFlow supports two separate deployment targets:
+
+- **Netlify production** (`https://fitflow99.netlify.app/`) builds with `npm run build` and publishes `dist`, as declared in `netlify.toml`. The default Vite base path is `/`, which serves assets from the domain root. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in Netlify's environment variables for account access; both are browser-visible configuration values, and the publishable key is intended for this use.
+- **GitHub Pages** (`https://geraldy1st.github.io/fitflow-fitness-app/`) is built by `.github/workflows/deploy.yml` with `VITE_BASE_PATH=/fitflow-fitness-app/` so its assets use the project-site subpath.
+
+Do not copy the Pages base path into Netlify's build environment. OAuth redirects are built from the active app origin and path, so the Supabase redirect allow list must include `https://fitflow99.netlify.app/`. Set the Supabase Auth **Site URL** to `https://fitflow99.netlify.app/` so a rejected or missing `redirect_to` cannot fall back to the old GitHub Pages address. The Supabase Google provider's authorized redirect URI remains `https://<project-ref>.supabase.co/auth/v1/callback` in Google Cloud; it is different from the app URL returned to after authentication. Add the Netlify app URL to Supabase Auth → URL Configuration → Redirect URLs. Keep the GitHub Pages URL there only if that deployment is still intentionally supported.
 
 ## Safety note
 
@@ -72,6 +77,6 @@ Photo-based portion sizes and nutrition values are approximations, not exact mea
 
 The dedicated FitFlow Supabase project stores private profile data separately from its public profile projection. Both tables use Row Level Security. Private profile rows are only available to their owner; the public profile projection is readable only while its owner has enabled sharing. Age, sex, weight, height and account email are never copied to the public profile.
 
-For local builds, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` using the project's URL and **publishable** key. For GitHub Pages builds, add the same names under **Settings → Secrets and variables → Actions → Variables**. Only the publishable key belongs in the browser. Never use a secret or service_role key in Vite, GitHub variables, or browser code.
+For local builds, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` using the project's URL and **publishable** key. For GitHub Pages builds, add the same names under **Settings → Secrets and variables → Actions → Variables**. For Netlify, set them in **Site configuration → Environment variables**. Only the publishable key belongs in the browser. Never use a secret or service_role key in Vite, GitHub variables, Netlify build variables, or browser code.
 
-Users may keep the app local-only, or create a FitFlow account to sync their profile and publish a limited profile link. Email confirmation may need to be enabled/confirmed in Supabase Auth settings, with the GitHub Pages URL added to the allowed redirect URLs.
+Users may keep the app local-only, or create a FitFlow account to sync their profile and publish a limited profile link. Email confirmation may need to be enabled/confirmed in Supabase Auth settings, with the active deployment URL added to the allowed redirect URLs.
